@@ -10,6 +10,9 @@ If the new version does not start properly, the Jooki goes back to the previous 
 Nine times out of ten its memory card (the SD card inside it) is dead.
 [A new card](https://guillain-rdcde.github.io/OpenJooki/sdcard.html#new) brings it back;
 the music has to be added again.
+A new card made before 2 December 2026 that does not start: make it again with the tool.
+Meanwhile, don't keep switching the Jooki off by force on the charger: after ten times, it
+goes back to its 2021 program by itself.
 
 **Can I go back to the original Jooki?**
 Yes: the [SD card tool](https://guillain-rdcde.github.io/OpenJooki/sdcard.html#original)

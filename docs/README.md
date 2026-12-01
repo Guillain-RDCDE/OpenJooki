@@ -60,6 +60,8 @@ python3 tools/openjooki/jooki.py --host <jooki-ip> patch switch <2|3>           
 The SD card: [the tool's page](sdcard.html) and [how it works](../tools/sdcard/README.md); it copies the Jooki's card to a
 bigger one (Windows, Mac, Linux) and grows the music partition (GPT) to the end of the card, or writes a **new card
 from scratch** for a Jooki whose card died ([25-new-sd-card.md](25-new-sd-card.md): what is on it, `tools/sdcard/make_card_image.py`).
+The Jooki then grows the music filesystem at its first start, unmounted (OpenJooki's `S10_init_fs.sh`, since 2.5.20:
+[the first start](25-new-sd-card.md#the-first-start-growing-the-music-space-57), #57).
 
 Wi-Fi without the app: [the page](wifi.html) gives the Jooki a network over Bluetooth (Web Bluetooth: Chrome on
 Android, Windows, Mac, Linux) and [`tools/wifi/jooki_wifi.py`](../tools/wifi/README.md) does the same from a terminal.

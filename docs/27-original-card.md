@@ -58,3 +58,14 @@ releases: the original program does not change any more.
 
 Checked on images and on a card written from the published release (table,
 every file system, the system files). **Not yet started in a real Jooki.**
+
+**A known risk at the first start (#57).** The original system gets the Muuselabs
+`S10_init_fs.sh` back, which grows the music filesystem with `resize2fs -f` while it is
+mounted. On a new card from OpenJooki 2.5.19 that grow never finished and the start
+stopped for good ([25-new-sd-card.md](25-new-sd-card.md#the-first-start-growing-the-music-space-57)).
+OpenJooki 2.5.20 grows it unmounted, but the original program does not. Since 2.5.20 the
+music partition of the image needs about 15 times less writing to grow (one inode per
+64 KiB, `uninit_bg`), so this grow may now finish, but nobody has checked it. Until a
+Jooki has started on this card: if it stays on its heart only, grow the music partition
+on a computer before its first start (`e2fsck -f` then `resize2fs` on partition 7,
+as in #57).

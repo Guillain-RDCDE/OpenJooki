@@ -313,7 +313,11 @@ Two things to know: a card sold as 8 GB can be smaller than the original
 (7.95 GB) and then does not fit; take a bigger one, a *high endurance* model.
 OpenJooki's [bigger SD card tool](sdcard.html) does that copy from a healthy
 card (Windows, Mac, Linux) and grows the music partition; it needs a healthy
-card to copy from. Community images exist (u/nv1t's recovery image, u/Rubman's
+card to copy from, on OpenJooki 2.5.20 or newer (older versions grew the music
+partition while mounted at the first start, which could stop the start for good,
+[25-new-sd-card.md](25-new-sd-card.md#the-first-start-growing-the-music-space-57)).
+A new card made by the tool before 2 December 2026 had that same stuck start
+(#57): made again with the tool, it starts. Community images exist (u/nv1t's recovery image, u/Rubman's
 of September 2026); they contain their author's data.
 
 **A new-old-stock Jooki on an early firmware** (the eBay stock): it asks for an

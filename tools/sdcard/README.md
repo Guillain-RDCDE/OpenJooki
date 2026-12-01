@@ -124,11 +124,20 @@ formats Windows cannot read.
   download, its reuse of good files and its refusal of a corrupted archive; the web page
   driven by a browser from the first screen to "Done" (8 GB card); a card of 2 GB
   refused and a corrupted download refused, both with nothing written.
-- Not yet: a physical card in a card reader, a Jooki started on a bigger card, and a
-  Jooki started on a new card made this way. The bootloader, its settings and the
-  factory partition are byte-for-byte those of a working Jooki, and the system
-  partitions are the release every Jooki runs; the first real start is the test that
-  remains.
+- The first real starts (#57, a Jooki 2 and two SanDisk cards of 32 and 8 GB written with
+  `jooki_sd.py` on a Mac, card image 2.5.19): the card was read back right, the Jooki booted
+  system A, and the start stopped for good at the music partition's grow, done by the
+  original `S10_init_fs.sh` on the mounted filesystem. Grown on the Mac with `resize2fs`, the
+  same card went past it. Since 2.5.20 the Jooki grows it unmounted and the image needs almost
+  no writing for it ([docs/25](../../docs/25-new-sd-card.md#the-first-start-growing-the-music-space-57)).
+- That first start, played on the bench (`tools/openjooki/tests/test_grow_content.py`, also run
+  by `scripts/check-card.sh` on the card it writes): the 2.5.20 image written by the Python tool
+  to cards of 32, 8 and 4 GB, then the card's own `S10_init_fs.sh` run on its own partitions with
+  the Jooki's busybox 1.31.1 and e2fsprogs 1.45.7 under `qemu-mipsel`: the music space fills the
+  card, mounted again, clean, the next start does nothing. A 2.5.19 card fails that check.
+  A bigger card copied from a factory-made music partition (5.2 GB to 29.6 GB) grows the same way,
+  writing 358 MiB of inode tables once.
+- Not yet: a Jooki started on a card of 2.5.20 or later (new or bigger).
 
 Note: the tool never writes to the Jooki's card, but **the computer itself** writes a few
 sectors in the FAT `config` partition of any card it mounts (Windows: a `System Volume

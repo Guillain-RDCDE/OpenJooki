@@ -43,8 +43,8 @@ Free, made by a parent, not affiliated with Muuselabs / Jooki.
 | The lights, the battery, the charger | **[What they mean](guide/lights-and-battery.md)** |
 | Anything else | **[Questions](guide/questions.md)** |
 
-**New in 2.5.19:** a renamed Jooki still answers its first name, the one the Wi-Fi page gives.
-2.5.18: a token stops a song from another app, songs from Google Drive send from Android, and every Jooki gets the new Wi-Fi chip by itself.
+**New in 2.5.20:** a new SD card made with the tool starts, and the music space fills the card at the first start.
+2.5.19: a renamed Jooki still answers its first name, the one the Wi-Fi page gives.
 [All the changes](CHANGELOG.md)
 
 ---

@@ -332,8 +332,11 @@ operation that can brick a Jooki if the power goes during it: plug it in first.
 **"Restart it ten times."** Careful: in Muuselabs' source the hard resets (the heart held ten
 seconds) are counted in the HT chip, read as `/sys/kernel/htdrv/bootcount`, and
 `ht_check_factory_reset.sh` (run at start by `init_ht_pmic.sh`) starts a **factory reset** when
-that count is over 9 **and the Jooki is plugged in**. Not checked on our Jookis; do it off the
-charger. The advice otherwise goes round r/jooki, and it does
+that count is over 9 **and the Jooki is plugged in**. Seen for real in
+[#57](https://github.com/Guillain-RDCDE/OpenJooki/issues/57): a Jooki stuck at its start, switched
+off by force many times on the charger, went through the factory reset (side dots purple, then
+green for about ten minutes, a restart) and came back on the 2021 program from partition 1, OpenJooki
+gone. `ht_reset_bootcount.sh` only clears the count 20 s into a start. Do it off the charger. The advice otherwise goes round r/jooki, and it does
 something real: the boot counter. U-Boot keeps `bootcount` in the HT chip's
 memory, with `bootlimit=1`; a boot that reaches the running system resets it to
 zero (`ht_reset_bootcount.sh`), a boot that is interrupted before that leaves

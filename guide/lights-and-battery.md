@@ -45,6 +45,10 @@ to the left while switching it on does that). Switch it off, then switch it on w
 - **The heart lights up, but the side dots never do and there is no chime**: nine times
   out of ten its memory card is worn out. [A new card](https://guillain-rdcde.github.io/OpenJooki/sdcard.html#new)
   brings it back.
+- **Same thing with a new card made before 2 December 2026**: make it again with the
+  [SD card tool](https://guillain-rdcde.github.io/OpenJooki/sdcard.html#new), it fetches the corrected card by itself.
+- **While it does not start, don't keep switching it off by force on the charger**: after ten
+  times, it goes back to its 2021 program by itself.
 
 ## Charging
 

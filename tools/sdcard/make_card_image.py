@@ -38,6 +38,12 @@ ENV_OFFSETS, ENV_SIZE = (0x800000, 0x1000000), 0x8000   # U-Boot settings, two c
 # ext4 as the Jooki's own partitions (a 2018 e2fsprogs on the device: nothing newer)
 EXT4_FEATURES = ("has_journal,ext_attr,resize_inode,dir_index,filetype,extent,flex_bg,sparse_super,"
                  "large_file,huge_file,dir_nlink,extra_isize,^metadata_csum,^64bit,^orphan_file,^metadata_csum_seed")
+# The music partition (p7) is grown to the card by the Jooki at its first start (S10_init_fs.sh, unmounted):
+# uninit_bg lets resize2fs add its groups without writing their inode tables, and one inode per 64 KiB
+# (music files are big) keeps the tables small. Without them, a 32 GB card meant 1.7 GB of inode tables
+# to write on the Jooki at its first start (#57). Both are known to the Jooki's own e2fsprogs (1.45.7).
+CONTENT_FEATURES = EXT4_FEATURES + ",uninit_bg"
+CONTENT_INODE_RATIO = 65536
 
 
 def run(cmd, **kw):
@@ -242,10 +248,10 @@ def check_factory(img):
           % (fixed, ", ".join(removed) if removed else "nothing", debugfs_cat(img, "/etc/mender/artifact_info").decode().strip()))
 
 
-def mk_ext4(path, size_bytes, staging, label=""):
+def mk_ext4(path, size_bytes, staging, label="", features=EXT4_FEATURES, extra=()):
     with open(path, "wb") as f:
         f.truncate(size_bytes)
-    cmd = ["mke2fs", "-q", "-F", "-t", "ext4", "-b", "4096", "-I", "256", "-O", EXT4_FEATURES,
+    cmd = ["mke2fs", "-q", "-F", "-t", "ext4", "-b", "4096", "-I", "256", "-O", features] + list(extra) + [
            "-E", "lazy_itable_init=0,lazy_journal_init=0,root_owner=0:0", "-d", staging, path]
     if label:
         cmd[1:1] = ["-L", label]
@@ -295,7 +301,7 @@ def build_content(work):
                          ("jooki/assets", 0, 0o755), ("logs", 0, 0o755), ("logs/syslog-ng", 0, 0o755), ("ota2", 0, 0o755)):
         p = os.path.join(st, d); os.makedirs(p); os.chmod(p, mode); os.chown(p, own, own)
     out = os.path.join(work, "p7.img")
-    mk_ext4(out, CONTENT_SECTORS * SECTOR, st)
+    mk_ext4(out, CONTENT_SECTORS * SECTOR, st, features=CONTENT_FEATURES, extra=("-i", str(CONTENT_INODE_RATIO)))
     return out
 
 

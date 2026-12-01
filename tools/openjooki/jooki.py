@@ -344,7 +344,9 @@ CORE_SYSTEM_FILES = {"/jooki/bin/ml-start-app.sh": "ml-start-app.sh",
                      # the broker always starts from its own settings, never from the card's FAT partition
                      "/etc/rcS.d/S58_mosquitto.sh": "S58_mosquitto.sh",
                      # a core that does not answer after the boot: back to the other partition, by itself
-                     "/etc/rcS.d/S95_oj-guard.sh": "oj-guard.sh"}
+                     "/etc/rcS.d/S95_oj-guard.sh": "oj-guard.sh",
+                     # the music partition grown unmounted, never in use: a new or bigger card starts (#57)
+                     "/etc/rcS.d/S10_init_fs.sh": "S10_init_fs.sh"}
 def system_files(core=None): return dict(SYSTEM_FILES, **(CORE_SYSTEM_FILES if core else {}))
 # Only with the core: spotify_ctrl patched to start a playlist at a track and time
 # (spotify_direct.py), built from the Jooki's own copy, and the file that tells the core so.
@@ -355,6 +357,7 @@ SYSTEM_MODES = {"/etc/init.d/rcS": "755", "/jooki/bin/ml-start-app.sh": "755", "
                 SPOTIFY_CTRL: "755",
                 "/etc/rcS.d/S57_oj-security.sh": "755", "/etc/rcS.d/S55_ml-start-wifi.sh": "755",
                 "/etc/rcS.d/S58_mosquitto.sh": "755", "/etc/rcS.d/S95_oj-guard.sh": "755",
+                "/etc/rcS.d/S10_init_fs.sh": "755",
                 "/jooki/bin/oj-esp32-trial": "755"}
 def file_mode(path): return SYSTEM_MODES.get(path, "644")
 

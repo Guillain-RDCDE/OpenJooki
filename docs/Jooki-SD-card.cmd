@@ -490,7 +490,7 @@ function Show-Step {
         $go.Enabled = $true
     } elseif ($state.step -eq 1) {
         $title.Text = T "1. The Jooki's card" "1. La carte du Jooki"
-        $text.Text = T "Take the SD card out of the Jooki and put it in this computer (with a card reader if needed), then choose it below.`nIt is only READ: nothing is ever written on it. A copy is kept in your Documents." "Sors la carte SD du Jooki et mets-la dans cet ordinateur (avec un lecteur de cartes si besoin), puis choisis-la ci-dessous.`nElle est seulement LUE : rien n'y est jamais écrit. Une copie est gardée dans tes Documents."
+        $text.Text = T "Take the SD card out of the Jooki and put it in this computer (with a card reader if needed), then choose it below.`nIt is only READ: nothing is ever written on it. A copy is kept in your Documents. Before: update the Jooki to OpenJooki 2.5.20 or newer, or it may not start on the bigger card." "Sors la carte SD du Jooki et mets-la dans cet ordinateur (avec un lecteur de cartes si besoin), puis choisis-la ci-dessous.`nElle est seulement LUE : rien n'y est jamais écrit. Une copie est gardée dans tes Documents. Avant : mets le Jooki à jour (OpenJooki 2.5.20 ou plus récent), sinon il risque de ne pas démarrer sur la carte plus grande."
         $go.Text = T "Read the Jooki's card" "Lire la carte du Jooki"
     } elseif ($state.step -eq 2) {
         $title.Text = T "2. The new, bigger card" "2. La nouvelle carte, plus grande"

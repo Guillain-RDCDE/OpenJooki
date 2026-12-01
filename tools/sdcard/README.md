@@ -127,8 +127,8 @@ formats Windows cannot read.
 - The first real starts (#57, a Jooki 2 and two SanDisk cards of 32 and 8 GB written with
   `jooki_sd.py` on a Mac, card image 2.5.19): the card was read back right, the Jooki booted
   system A, and the start stopped for good at the music partition's grow, done by the
-  original `S10_init_fs.sh` on the mounted filesystem. Grown on the Mac with `resize2fs`, the
-  same card went past it. Since 2.5.20 the Jooki grows it unmounted and the image needs almost
+  original `S10_init_fs.sh` on the mounted filesystem. Written again and grown on the Mac with
+  `resize2fs` before its first start, the same card started OpenJooki 2.5.19 on that Jooki. Since 2.5.20 the Jooki grows it unmounted and the image needs almost
   no writing for it ([docs/25](../../docs/25-new-sd-card.md#the-first-start-growing-the-music-space-57)).
 - That first start, played on the bench (`tools/openjooki/tests/test_grow_content.py`, also run
   by `scripts/check-card.sh` on the card it writes): the 2.5.20 image written by the Python tool

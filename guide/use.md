@@ -179,7 +179,7 @@ can also wind the song forward or back, and the heart can skip a song on a short
 
 ## Bedtime
 
-*Settings → Night mode*: choose the hours (**From**, **To**). During those hours every
+Night mode is **off** until you turn it on. *Settings → Night mode*: switch it on, then choose the hours (**From**, **To**). During those hours every
 listen stops by itself after the **Automatic timer**, the volume stays under the
 **Maximum volume** (on the speaker too), and the lights are dim (**Dimmed lights**). **Turn off all lights at night**
 switches off the ring, the side lights and the heart during those hours; they come back on

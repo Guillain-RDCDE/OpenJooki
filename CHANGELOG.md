@@ -1,5 +1,9 @@
 # OpenJooki — Changelog
 
+## Next release
+- **Night mode is off until you turn it on.** It used to start by itself every evening from 20:00 to 07:00, and kept the volume at 30 %: in the evening the music was quiet, the knob turned it up and the Jooki took it back down, and it looked broken. It now waits for you: *Settings → Night mode*. If you had already set it up yourself, nothing changes (thank you to the family who told us).
+- For the tinkerers: `services.bedtime` default `enabled = false`. A saved `bedtime.json` stores the whole setting, so a Jooki whose night settings were ever saved keeps its own `enabled`.
+
 ## OpenJooki 2.5.20 (1 December 2026) — A new card starts
 - **A new SD card starts.** A Jooki given a new card with the SD card tool (*A new card: my Jooki does not start any more*) could stay with only its heart lit, no chime, side dots off, forever. At its first start the Jooki makes the music space fill the card, and it did that while already using it: it never finished. It now does it before using it, in a second or two, the way the factory does it, and the new card is made so that there is almost nothing to write. A card made before this version that does not start: make it again with the tool, it fetches the new card by itself (#57, thank you joranwamelink-wq for the detective work).
 - **The same for a bigger card**, once the Jooki has this version: copy the card after updating.

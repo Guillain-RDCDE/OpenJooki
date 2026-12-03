@@ -7,7 +7,8 @@
 local util = require("services.util")
 local bedtime = {}
 
-local DEF = { enabled = true, start = 1200, stop = 420, timer = 20, maxvol = 30, dim = true, lights_off = false, tzbase = 60, tzdst = "EU" }
+-- Off until a parent turns it on (December 2026): a quiet Jooki every evening, unasked, looked broken.
+local DEF = { enabled = false, start = 1200, stop = 420, timer = 20, maxvol = 30, dim = true, lights_off = false, tzbase = 60, tzdst = "EU" }
 local FADE_S, TRACK_FADE_MS = 60, 20000
 bedtime.DEFAULTS = DEF
 

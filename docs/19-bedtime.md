@@ -31,7 +31,7 @@ stop without advancing to the next track. Spotify Connect uses the track duratio
 and its playback clock; if the duration is missing, it pauses when Spotify reports
 the next track instead.
 
-**Night mode** (Settings → Night mode). During a time window (default 20:00–07:00):
+**Night mode** (Settings → Night mode), off by default since 2.5.21 (a Jooki whose parent saved its night settings keeps them). During a time window (default 20:00–07:00):
 
 - every playback started with a token gets the sleep timer on its own
   (default 20 minutes, *None* to disable);

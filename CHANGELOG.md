@@ -1,6 +1,6 @@
 # OpenJooki — Changelog
 
-## Next release
+## OpenJooki 2.5.21 (3 December 2026) — Night mode waits for you
 - **Night mode is off until you turn it on.** It used to start by itself every evening from 20:00 to 07:00, and kept the volume at 30 %: in the evening the music was quiet, the knob turned it up and the Jooki took it back down, and it looked broken. It now waits for you: *Settings → Night mode*. If you had already set it up yourself, nothing changes (thank you to the family who told us).
 - For the tinkerers: `services.bedtime` default `enabled = false`. A saved `bedtime.json` stores the whole setting, so a Jooki whose night settings were ever saved keeps its own `enabled`.
 

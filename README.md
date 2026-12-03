@@ -43,8 +43,8 @@ Free, made by a parent, not affiliated with Muuselabs / Jooki.
 | The lights, the battery, the charger | **[What they mean](guide/lights-and-battery.md)** |
 | Anything else | **[Questions](guide/questions.md)** |
 
-**New in 2.5.20:** a new SD card made with the tool starts, and the music space fills the card at the first start.
-2.5.19: a renamed Jooki still answers its first name, the one the Wi-Fi page gives.
+**New in 2.5.21:** night mode is off until you turn it on, so the Jooki no longer plays quietly every evening by itself.
+2.5.20: a new SD card made with the tool starts, and the music space fills the card at the first start.
 [All the changes](CHANGELOG.md)
 
 ---

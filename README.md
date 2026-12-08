@@ -1,5 +1,7 @@
 ![OpenJooki](docs/img/openjooki-social.png)
 
+<p align="center"><a href="https://ko-fi.com/guillainrdcde"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a></p>
+
 # OpenJooki
 
 <!-- opening -->
@@ -52,7 +54,3 @@ Free, made by a parent, not affiliated with Muuselabs / Jooki.
 **How it works** (for the curious and the technical): [docs/](docs/README.md) ·
 Guillain d'Erceville, guillain@poulpe.us · MIT license. Built to be safe, but use it at
 your own risk.
-
----
-
-<p align="center">If this project is useful to you, you can buy me a coffee :)<br><br><a href="https://ko-fi.com/guillainrdcde"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi"></a></p>

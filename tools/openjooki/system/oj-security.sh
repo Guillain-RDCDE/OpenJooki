@@ -93,7 +93,7 @@ if [ -n "$MPID" ] && [ "$CHANGED" = 1 ]; then
   # a launcher's command line, read from /proc (busybox ps may cut long lines)
   launcher_alive() {
     for f in /proc/[0-9]*/cmdline; do
-      case "$(tr '\000' ' ' 2>/dev/null < "$f")" in *"ml-launch-controller.sh /jooki/bin/$1 "*) return 0 ;; esac
+      case "$(tr '\000' ' ' 2>/dev/null < "$f")" in *"ml-launch-controller.sh "*"/$1 "*) return 0 ;; esac
     done
     return 1
   }
@@ -122,8 +122,11 @@ if [ -n "$MPID" ] && [ "$CHANGED" = 1 ]; then
       launcher_alive "$b" || { start=1; break; }
       sleep 1; i=$((i+1))
     done
-    if [ $start = 1 ] && [ -x "$L" ] && [ -x "/jooki/bin/$b" ]; then
-      "$L" "/jooki/bin/$b" "${c#*:}" </dev/null >/dev/null 2>&1 &
+    # esp32_ctrl: the same one as ml-start-app.sh chose (OpenJooki's with OpenJooki's chip firmware)
+    p=/jooki/bin/$b
+    [ "$b" = esp32_ctrl ] && { e=$(/jooki/bin/oj-esp32-ctrl 2>/dev/null); [ -x "$e" ] && p=$e; }
+    if [ $start = 1 ] && [ -x "$L" ] && [ -x "$p" ]; then
+      "$L" "$p" "${c#*:}" </dev/null >/dev/null 2>&1 &
       n=$((n+1))
     fi
   done

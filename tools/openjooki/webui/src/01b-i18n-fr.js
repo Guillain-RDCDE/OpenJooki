@@ -5,6 +5,7 @@
     colours: 'Couleurs des lumières', col_ring: 'Anneau, quand rien ne joue', col_dots: 'Points des côtés, Wi-Fi connecté', col_token: 'Un jeton posé', col_start: 'Allumage', col_off: 'Extinction',
     col_usual: 'La couleur du Jooki', col_back: 'Habituelle', colours_foot: 'Les alertes gardent leurs couleurs : orange sans Wi-Fi, clignotements rouges ou jaunes.',
     heart_double: 'Deux appuis sur le cœur : sapin de Noël', heart_double_sub: 'Deux appuis rapides le lancent ou l’arrêtent, quoi que fasse l’appui court. L’appui court attend alors une demi-seconde',
+    pl_volume: 'Volume de cette playlist', pl_volume_help: 'Pour une playlist plus forte ou plus faible que les autres.', plv_m20: 'Beaucoup moins fort', plv_m10: 'Moins fort', plv_0: 'Comme d’habitude', plv_p10: 'Plus fort', plv_p20: 'Beaucoup plus fort',
     pl_lights: 'Lumières pendant la lecture', pl_colour: 'Couleur', fx_none: 'Habituelles', fx_colour: 'Une couleur', fx_breathe: 'Respiration', fx_rainbow: 'Arc-en-ciel', fx_tree: 'Sapin de Noël',
     playlists: 'Playlists', tokens: 'Jetons', library: 'Bibliothèque', settings: 'Réglages',
     connecting: 'Connexion au Jooki…', connected: 'Connecté', offline: 'Hors ligne',

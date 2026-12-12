@@ -5,6 +5,30 @@ requested volume. The first reading establishes a baseline; repeated readings
 leave a saved web request alone. An actual movement takes over again. A web
 request above a low dial position therefore remains effective until the dial moves.
 
+## Shipped since 2.5.22: the chip keeps the limits
+
+Since 2.5.18 every Jooki takes OpenJooki's chip firmware by itself (docs/32); that firmware is this
+volume firmware (`0x020C-oj-volume2`) plus Wi-Fi roaming. Until 2.5.22 the original Linux
+controller still ran, and it does not pass `volume_api` on: the chip's limits stayed unused, and a
+knob turned fast to the top played above *Maximum volume* until the core's next `vol_set` brought
+the mixer down (#10).
+
+2.5.22 ships OpenJooki's controller (`tools/firmware/build_mips.sh`, SHA-256
+`f194a890bd097cb0b54b901f552a4d916a4fb7c6204947b2c20fb7d80a5a337f`, the binary of the guarded
+device trial below, rebuilt byte for byte) as `/jooki/lib/esp32_ctrl`. The original
+`/jooki/bin/esp32_ctrl` stays. `/jooki/bin/oj-esp32-ctrl` prints which one to start: OpenJooki's
+only when the chip trial's state is `accepted` (OpenJooki's chip firmware written and judged), the
+original in every other state, and always the original when `/data/openjooki/esp32_ctrl-stock`
+exists. `ml-start-app.sh`, `oj-security.sh` (broker restart) and the core's `broker_start` ask it;
+both files are named `esp32_ctrl`, so `pidof` finds either. Going back to the original chip
+firmware (*Settings → Advanced*) therefore also goes back to the original controller.
+
+A playlist's own `volume` (#59, -30..30 steps) is added to the requested volume before every
+ceiling in `device.effective_volume`: on API 2 it can play louder than the dial, on the original
+chain only lower (the mixer cannot raise the speaker above the dial).
+
+Still not tried on the device with API 2: wired headphones and Bluetooth audio.
+
 ## On today's firmware, without flashing anything
 
 Without `volume_api == 2` the ESP32 sets the speaker from its dial, and no command can raise it.
@@ -93,7 +117,7 @@ operation fails, wired output stays silent until a later apply succeeds.
 | Preliminary hardware trial | Earlier API 1 SDK port boots with working Wi-Fi; real volume acknowledgments, unchanged dial reports and parent limits tested, then stock restored |
 | Global API 2 device trial | Real command acknowledgments, unchanged physical wheel reports, parent/night limits, invalid inputs, mute/fade and full reboot passed |
 | Audible speaker and actual wheel takeover | Confirmed by the device owner |
-| Wired headphones / Bluetooth audio | Not yet tested on the physical device |
+| Wired headphones / Bluetooth audio | Not yet tested on the physical device (shipped in 2.5.22 without it) |
 
 Tested image hashes, source details and remaining device checks are in
 [the SDK port report](31-public-sdk-port.md). The browser bench uses an answering

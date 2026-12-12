@@ -203,7 +203,7 @@
       return [head, h('div', { class: 'actions' },
           h('button', { class: 'btn primary', 'data-k': 'spplay', onclick: function () { playPlaylist(p); } }, icon('play'), t('play'))),
         h('div', { class: 'card empty', 'data-k': 'sphelp' }, h('div', { class: 'big' }, '🎧'), h('div', null, t('sp_playlist')), h('div', { class: 'small' }, t('sp_playlist_help'))),
-        resumeSwitch(p, id), p.resume || p.audiobook ? null : h('div', { class: 'card', style: 'margin-top:16px' }, modeRows(p, id)),
+        resumeSwitch(p, id), h('div', { class: 'card', style: 'margin-top:16px' }, p.resume || p.audiobook ? null : modeRows(p, id), plVolume(p, id)),
         deletePlaylistBtn(p, id)];
     }
     var actions = h('div', { class: 'actions' },
@@ -242,6 +242,7 @@
       p.audiobook || p.spotify || p.deezer ? null : modeRows(p, id),
       // its own lights while it plays (#54)
       typeof S.audio.config.party_s === 'number' ? plLights(p, id) : null,
+      plVolume(p, id),
       p.audiobook && S.bedtime.cfg.start !== undefined && tracks.length ? h('div', { class: 'kv col', 'data-k': 'resume' },
         h('span', { class: 'muted' }, ri >= 0 ? t('resume_at', ri + 1, Number(rs.pos) > 20000 ? fmtTime((Number(rs.pos) - 15000) / 1000) : '') : t('resume_done')),
         ri >= 0 ? h('button', { class: 'btn ghost', 'data-k': 'resumereset', onclick: function () { send('OJ_RESUME_RESET', { playlistId: id }); } }, t('resume_restart')) : null) : null);
@@ -271,6 +272,15 @@
       row(t('repeat'), 'plrepeat', typeof p.repeat_mode === 'number' ? String(p.repeat_mode) : 'settings',
         [['settings', t('pl_settings', repName(Number(c.repeat_mode) || 0))], ['0', t('s_off')], ['1', t('rep_all')], ['2', t('rep_one')]],
         function (v) { send('PLAYLIST_UPDATE', { playlist: { id: id, repeat_mode: v === 'settings' ? 'settings' : Number(v) } }); })];
+  }
+  // a playlist louder or quieter than the others (#59): steps of the volume scale. Louder only where
+  // the Jooki can play it: with the chip's volume API 2 (the new Wi-Fi chip), or already chosen.
+  function plVolume(p, id) {
+    var v = Number(p.volume) || 0, up = S.device.volume_api === 2 || v > 0, L = [-20, -10, 0, 10, 20];
+    return h('label', { class: 'switch', 'data-k': 'plvolume' }, h('div', null, h('div', null, t('pl_volume')), h('div', { class: 'small muted' }, t('pl_volume_help'))),
+      h('select', { class: 'input mini', 'data-k': 'plvol', onchange: function (e) { e.target.blur(); send('PLAYLIST_UPDATE', { playlist: { id: id, volume: Number(e.target.value) } }); } },
+        L.filter(function (o) { return o <= 0 || up; }).concat(L.indexOf(v) < 0 || (v > 0 && !up) ? [v] : [])
+          .map(function (o) { return h('option', { value: String(o), selected: o === v ? 'selected' : null }, L.indexOf(o) < 0 ? (o > 0 ? '+' : '') + o : t('plv_' + (o < 0 ? 'm' + -o : o > 0 ? 'p' + o : '0'))); })));
   }
   // a playlist's lights while it plays (#54): the usual ones, one colour, breathing, rainbow or the tree
   var FXS = ['none', 'colour', 'breathe', 'rainbow', 'tree'];

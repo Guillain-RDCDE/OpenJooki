@@ -60,6 +60,14 @@ slowly round all the colours) or **Christmas tree** (the ring and the side dots,
 For the first two, tap the round colour next to it to choose the colour. **Usual** (the
 default) keeps the Jooki's own lights. Paused, the usual lights come back; at night they are dimmed.
 
+### Volume, playlist by playlist
+
+Some playlists are louder than others. In a playlist, **Volume of this playlist** makes it
+**Quieter** or **Much quieter**, so you don't have to turn the knob each time. When it plays,
+the Jooki changes the level by itself; another playlist plays at the usual volume. **Louder** and
+**Much louder** show up on a Jooki with the new Wi-Fi chip (it comes by itself). Your
+**Maximum volume**, kids mode and night mode still win.
+
 ### Audiobooks
 
 Switch **Audiobook** on in a playlist: it always resumes where it stopped, and is never
@@ -234,9 +242,10 @@ version.
 <img src="../docs/img/shots/phone-settings.webp" width="260" alt="Settings on a phone: the Jooki's name and Rename, battery, storage, version, then a short list of subjects: Volume and headphones, Playback, Jooki buttons, Night mode">
 
 **Listening**
-- *Volume and headphones*: **Limited volume (kids mode)**. Its limit is fixed by the factory.
-  Too quiet with it, too loud without? Turn it off and set **Maximum volume** just below: your
-  own limit, on the speaker and the headphones, the knob won't go above it.
+- *Volume and headphones*: **Limited volume (kids mode)**. Too quiet with it, too loud without?
+  Turn it off and set **Maximum volume** just below: your own limit, on the speaker and the
+  headphones, the knob won't go above it. With the new Wi-Fi chip (it comes by itself), kids mode
+  also has its own **Maximum volume in kids mode**; without it, the kids mode level is the factory's.
 - **Headphones detected**: **Yes** when wired headphones are plugged in. They need a USB-C to
   jack adapter with no chip inside ([which one](lights-and-battery.md#charging)).
 - **Sound to the headphones** (shown while the charger is in): the Jooki can't see headphones

@@ -121,6 +121,10 @@ libraries on the Jooki. Its local MQTT connection does not use TLS. Two rebuilds
 produced the same 379032-byte binary, SHA-256:
 `f194a890bd097cb0b54b901f552a4d916a4fb7c6204947b2c20fb7d80a5a337f`.
 This API 2 controller ran on the Jooki during the guarded speaker-volume trial.
+Since 2.5.22 it is shipped (`tools/openjooki/system/esp32_ctrl-oj`, checked by
+`tools/openjooki/tests/test_esp32_ctrl_choice.py`) and started on Jookis whose chip runs
+OpenJooki's firmware (docs/30). A rebuild on an arm64 host with Ubuntu 20.04's
+`gcc-9-mipsel-linux-gnu` 9.4.0 gave the same SHA-256.
 
 ## Packaging and recovery gate
 

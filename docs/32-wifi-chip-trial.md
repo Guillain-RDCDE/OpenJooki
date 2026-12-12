@@ -139,4 +139,4 @@ on its own: `restore` asked, restart: the original firmware written back in 37 s
 Wi-Fi back, the flag set again. Then `install` and a restart: the new firmware written in 37 s,
 `accepted` by the Jooki about 3 minutes after the Wi-Fi was back; `esp32_cmd get_device_info`
 says `app_version=0x020C-oj-volume2`. Sound, knob, tokens and Bluetooth headphones fine. The
-page's volume works as before (the original Linux controller does not pass the volume API 2 on).
+page's volume works as before (the original Linux controller does not pass the volume API 2 on). Since 2.5.22 OpenJooki's own controller runs with an accepted trial and does (docs/30).

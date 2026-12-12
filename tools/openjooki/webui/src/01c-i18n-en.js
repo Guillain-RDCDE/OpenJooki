@@ -5,6 +5,7 @@
     colours: 'Colours of the lights', col_ring: 'Ring, when nothing plays', col_dots: 'Side dots, Wi-Fi connected', col_token: 'A token put on', col_start: 'Switching on', col_off: 'Switching off',
     col_usual: "The Jooki's own colour", col_back: 'Usual', colours_foot: 'Warnings keep their colours: orange without Wi-Fi, red or yellow blinks.',
     heart_double: 'Two presses on the heart: Christmas tree', heart_double_sub: 'Two quick presses start or stop it, whatever the short press does. The short press then waits half a second',
+    pl_volume: 'Volume of this playlist', pl_volume_help: 'For a playlist louder or quieter than the others.', plv_m20: 'Much quieter', plv_m10: 'Quieter', plv_0: 'As usual', plv_p10: 'Louder', plv_p20: 'Much louder',
     pl_lights: 'Lights while it plays', pl_colour: 'Colour', fx_none: 'Usual', fx_colour: 'One colour', fx_breathe: 'Breathing', fx_rainbow: 'Rainbow', fx_tree: 'Christmas tree',
     playlists: 'Playlists', tokens: 'Tokens', library: 'Library', settings: 'Settings',
     connecting: 'Connecting to the Jooki…', connected: 'Connected', offline: 'Offline',

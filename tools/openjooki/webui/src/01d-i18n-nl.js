@@ -5,6 +5,7 @@
     colours: 'Kleuren van de lampjes', col_ring: 'Ring, als er niets speelt', col_dots: 'Lampjes opzij, wifi verbonden', col_token: 'Een figuurtje erop', col_start: 'Aanzetten', col_off: 'Uitzetten',
     col_usual: 'De eigen kleur van de Jooki', col_back: 'Gewoon', colours_foot: 'Waarschuwingen houden hun kleur: oranje zonder wifi, rood of geel knipperen.',
     heart_double: 'Twee keer op het hart: kerstboom', heart_double_sub: 'Twee snelle drukken starten of stoppen hem, wat de korte druk ook doet. De korte druk wacht dan een halve seconde',
+    pl_volume: 'Volume van deze afspeellijst', pl_volume_help: 'Voor een afspeellijst die harder of zachter is dan de andere.', plv_m20: 'Veel zachter', plv_m10: 'Zachter', plv_0: 'Zoals altijd', plv_p10: 'Harder', plv_p20: 'Veel harder',
     pl_lights: 'Lampjes tijdens het afspelen', pl_colour: 'Kleur', fx_none: 'Gewoon', fx_colour: 'Eén kleur', fx_breathe: 'Ademen', fx_rainbow: 'Regenboog', fx_tree: 'Kerstboom',
     playlists: 'Afspeellijsten', tokens: 'Figuurtjes', library: 'Bibliotheek', settings: 'Instellingen',
     connecting: 'Verbinden met de Jooki…', connected: 'Verbonden', offline: 'Offline',

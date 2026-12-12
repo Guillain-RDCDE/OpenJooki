@@ -10,7 +10,7 @@
 --   state.audiocfg = { volume, headphones_en, shuffle_mode, random_start, repeat_mode, heart_press?, knob_mode?, knob_restart, hp_boost, upnp, toy_safe_maxvol,
 --                     max_volume, lights_off, party_s, heart_double_party, off_token_s?, colours = { ring?, dots?, token?, start?, off? } }
 --   state.limits   = { maxvol, fade, dim }   (set by bedtime; device applies them)
---   state.volume_int = { knob, pending, skipped } (physical position and ordered volume acknowledgments; private)
+--   state.volume_int = { knob, pending, skipped, pl? } (physical position, ordered volume acknowledgments, the playing playlist's own volume last said (#59); private)
 --   state.hp_int   = { mux, fresh, pending }  (wired headphones: usb_mux as last written, a reading to skip, a change waiting for its second reading; private)
 --   state.device.esp32_up, state.device.diskUsage, state.device.hostname, state.device.ip, ...
 -- (state.power and state.activity are power's, state.device.toy_safe / airplane and state.flags radio's.)
@@ -35,15 +35,30 @@ end
 -- ------------------------------------------------------------------ volume
 local function clamp(v) v = math.floor(tonumber(v) or 0) if v < 0 then return 0 elseif v > 100 then return 100 end return v end
 
---- Requested volume through the kids/night ceilings, mute and the fade.
+--- The playing playlist's own volume (#59): steps added to the volume, 0 = as usual.
+function device.playlist_offset(doc)
+  local id = ((doc.playback or {}).now or {}).playlist
+  local p = id and ((doc.library or {}).playlists or {})[id]
+  local o = p and p.volume
+  return type(o) == "number" and o % 1 == 0 and o or 0
+end
+
+--- Requested volume through the playlist's own volume, the kids/night ceilings, mute and the fade.
 function device.effective_volume(doc, requested)
   local test = doc.volume_test_int or {}
-  if test.active and test.phase ~= "restoring" then requested = test.phase == "pausing" and 0 or test.requested end
+  local testing = test.active and test.phase ~= "restoring"
+  if testing then requested = test.phase == "pausing" and 0 or test.requested end
   if (doc.poweroff_int or {}).step then return 0 end
   local v = clamp(requested)
   local find = (doc.streaming_int or {}).find
   if (doc.upnp or {}).muted or (find and (find.skips or 0) > 0) then return 0 end
   if (doc.streaming_int or {}).random_start then return 0 end
+  -- a playlist louder or quieter than the others (#59), before every ceiling; zero stays zero and a
+  -- quieter playlist never goes silent. Not for the audition of a maximum, which plays its own tone.
+  if not testing and v > 0 then
+    local o = device.playlist_offset(doc)
+    if o ~= 0 then v = math.max(1, clamp(v + o)) end
+  end
   local lim = doc.limits or {}
   -- Older firmware still applies its fixed kids attenuation in the sound chip.
   -- Its percentages cannot also be capped on the new global scale.
@@ -251,6 +266,15 @@ function device.update_config(doc, changes, opts)
     cmds[#cmds + 1] = emit("audiocfg.changed", { shuffle_mode = changes.shuffle_mode, repeat_mode = changes.repeat_mode })
   end
   return { state = { audiocfg = a }, commands = cmds }
+end
+
+--- Another playlist plays (#59): its own volume, said once when it differs from the last one's.
+function device.on_playlist_volume(doc)
+  local o = device.playlist_offset(doc)
+  local v = doc.volume_int or {}
+  if (v.pl or 0) == o then return nil end
+  v = copy(v); v.pl = o ~= 0 and o or nil
+  return { state = { volume_int = v }, commands = { device.volume_command(doc, device.effective_volume(doc, audiocfg_of(doc).volume)) } }
 end
 
 --- limits changed (bedtime): re-apply the current volume through the new chain.
@@ -636,6 +660,7 @@ function device.install(api, dispatch)
   dispatch.on("volume.sent", "device", device.on_volume_sent)
   dispatch.on("volume.ack", "device", device.on_volume_ack)
   dispatch.on("volume.apply", "device", device.on_apply_volume)
+  dispatch.on("playback.changed", "device.playlist_volume", device.on_playlist_volume)   -- #59
   dispatch.on("limits.changed", "device", device.on_apply_volume)   -- then lights repaints (installed below)
   dispatch.on("upload.done", "device", device.on_disk_request)
   dispatch.on("boot", "device.disk", device.on_disk_request)

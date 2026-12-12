@@ -17,6 +17,7 @@
     colours: 'Couleurs des lumières', col_ring: 'Anneau, quand rien ne joue', col_dots: 'Points des côtés, Wi-Fi connecté', col_token: 'Un jeton posé', col_start: 'Allumage', col_off: 'Extinction',
     col_usual: 'La couleur du Jooki', col_back: 'Habituelle', colours_foot: 'Les alertes gardent leurs couleurs : orange sans Wi-Fi, clignotements rouges ou jaunes.',
     heart_double: 'Deux appuis sur le cœur : sapin de Noël', heart_double_sub: 'Deux appuis rapides le lancent ou l’arrêtent, quoi que fasse l’appui court. L’appui court attend alors une demi-seconde',
+    pl_volume: 'Volume de cette playlist', pl_volume_help: 'Pour une playlist plus forte ou plus faible que les autres.', plv_m20: 'Beaucoup moins fort', plv_m10: 'Moins fort', plv_0: 'Comme d’habitude', plv_p10: 'Plus fort', plv_p20: 'Beaucoup plus fort',
     pl_lights: 'Lumières pendant la lecture', pl_colour: 'Couleur', fx_none: 'Habituelles', fx_colour: 'Une couleur', fx_breathe: 'Respiration', fx_rainbow: 'Arc-en-ciel', fx_tree: 'Sapin de Noël',
     playlists: 'Playlists', tokens: 'Jetons', library: 'Bibliothèque', settings: 'Réglages',
     connecting: 'Connexion au Jooki…', connected: 'Connecté', offline: 'Hors ligne',
@@ -250,6 +251,7 @@
     colours: 'Colours of the lights', col_ring: 'Ring, when nothing plays', col_dots: 'Side dots, Wi-Fi connected', col_token: 'A token put on', col_start: 'Switching on', col_off: 'Switching off',
     col_usual: "The Jooki's own colour", col_back: 'Usual', colours_foot: 'Warnings keep their colours: orange without Wi-Fi, red or yellow blinks.',
     heart_double: 'Two presses on the heart: Christmas tree', heart_double_sub: 'Two quick presses start or stop it, whatever the short press does. The short press then waits half a second',
+    pl_volume: 'Volume of this playlist', pl_volume_help: 'For a playlist louder or quieter than the others.', plv_m20: 'Much quieter', plv_m10: 'Quieter', plv_0: 'As usual', plv_p10: 'Louder', plv_p20: 'Much louder',
     pl_lights: 'Lights while it plays', pl_colour: 'Colour', fx_none: 'Usual', fx_colour: 'One colour', fx_breathe: 'Breathing', fx_rainbow: 'Rainbow', fx_tree: 'Christmas tree',
     playlists: 'Playlists', tokens: 'Tokens', library: 'Library', settings: 'Settings',
     connecting: 'Connecting to the Jooki…', connected: 'Connected', offline: 'Offline',
@@ -483,6 +485,7 @@
     colours: 'Farben der Lichter', col_ring: 'Ring, wenn nichts spielt', col_dots: 'Seitenpunkte, WLAN verbunden', col_token: 'Eine Figur aufgesetzt', col_start: 'Einschalten', col_off: 'Ausschalten',
     col_usual: 'Die eigene Farbe des Jooki', col_back: 'Wie immer', colours_foot: 'Warnungen behalten ihre Farben: Orange ohne WLAN, rotes oder gelbes Blinken.',
     heart_double: 'Zweimal auf das Herz: Weihnachtsbaum', heart_double_sub: 'Zwei schnelle Drücke starten oder stoppen ihn, egal was der kurze Druck tut. Der kurze Druck wartet dann eine halbe Sekunde',
+    pl_volume: 'Lautstärke dieser Wiedergabeliste', pl_volume_help: 'Für eine Wiedergabeliste, die lauter oder leiser ist als die anderen.', plv_m20: 'Viel leiser', plv_m10: 'Leiser', plv_0: 'Wie immer', plv_p10: 'Lauter', plv_p20: 'Viel lauter',
     pl_lights: 'Lichter beim Abspielen', pl_colour: 'Farbe', fx_none: 'Wie immer', fx_colour: 'Eine Farbe', fx_breathe: 'Atmen', fx_rainbow: 'Regenbogen', fx_tree: 'Weihnachtsbaum',
     playlists: 'Wiedergabelisten', tokens: 'Figuren', library: 'Mediathek', settings: 'Einstellungen',
     connecting: 'Verbindung zum Jooki wird hergestellt…', connected: 'Verbunden', offline: 'Offline',
@@ -604,6 +607,7 @@
     colours: 'Kleuren van de lampjes', col_ring: 'Ring, als er niets speelt', col_dots: 'Lampjes opzij, wifi verbonden', col_token: 'Een figuurtje erop', col_start: 'Aanzetten', col_off: 'Uitzetten',
     col_usual: 'De eigen kleur van de Jooki', col_back: 'Gewoon', colours_foot: 'Waarschuwingen houden hun kleur: oranje zonder wifi, rood of geel knipperen.',
     heart_double: 'Twee keer op het hart: kerstboom', heart_double_sub: 'Twee snelle drukken starten of stoppen hem, wat de korte druk ook doet. De korte druk wacht dan een halve seconde',
+    pl_volume: 'Volume van deze afspeellijst', pl_volume_help: 'Voor een afspeellijst die harder of zachter is dan de andere.', plv_m20: 'Veel zachter', plv_m10: 'Zachter', plv_0: 'Zoals altijd', plv_p10: 'Harder', plv_p20: 'Veel harder',
     pl_lights: 'Lampjes tijdens het afspelen', pl_colour: 'Kleur', fx_none: 'Gewoon', fx_colour: 'Eén kleur', fx_breathe: 'Ademen', fx_rainbow: 'Regenboog', fx_tree: 'Kerstboom',
     playlists: 'Afspeellijsten', tokens: 'Figuurtjes', library: 'Bibliotheek', settings: 'Instellingen',
     connecting: 'Verbinden met de Jooki…', connected: 'Verbonden', offline: 'Offline',
@@ -2288,7 +2292,7 @@
       return [head, h('div', { class: 'actions' },
           h('button', { class: 'btn primary', 'data-k': 'spplay', onclick: function () { playPlaylist(p); } }, icon('play'), t('play'))),
         h('div', { class: 'card empty', 'data-k': 'sphelp' }, h('div', { class: 'big' }, '🎧'), h('div', null, t('sp_playlist')), h('div', { class: 'small' }, t('sp_playlist_help'))),
-        resumeSwitch(p, id), p.resume || p.audiobook ? null : h('div', { class: 'card', style: 'margin-top:16px' }, modeRows(p, id)),
+        resumeSwitch(p, id), h('div', { class: 'card', style: 'margin-top:16px' }, p.resume || p.audiobook ? null : modeRows(p, id), plVolume(p, id)),
         deletePlaylistBtn(p, id)];
     }
     var actions = h('div', { class: 'actions' },
@@ -2327,6 +2331,7 @@
       p.audiobook || p.spotify || p.deezer ? null : modeRows(p, id),
       // its own lights while it plays (#54)
       typeof S.audio.config.party_s === 'number' ? plLights(p, id) : null,
+      plVolume(p, id),
       p.audiobook && S.bedtime.cfg.start !== undefined && tracks.length ? h('div', { class: 'kv col', 'data-k': 'resume' },
         h('span', { class: 'muted' }, ri >= 0 ? t('resume_at', ri + 1, Number(rs.pos) > 20000 ? fmtTime((Number(rs.pos) - 15000) / 1000) : '') : t('resume_done')),
         ri >= 0 ? h('button', { class: 'btn ghost', 'data-k': 'resumereset', onclick: function () { send('OJ_RESUME_RESET', { playlistId: id }); } }, t('resume_restart')) : null) : null);
@@ -2356,6 +2361,15 @@
       row(t('repeat'), 'plrepeat', typeof p.repeat_mode === 'number' ? String(p.repeat_mode) : 'settings',
         [['settings', t('pl_settings', repName(Number(c.repeat_mode) || 0))], ['0', t('s_off')], ['1', t('rep_all')], ['2', t('rep_one')]],
         function (v) { send('PLAYLIST_UPDATE', { playlist: { id: id, repeat_mode: v === 'settings' ? 'settings' : Number(v) } }); })];
+  }
+  // a playlist louder or quieter than the others (#59): steps of the volume scale. Louder only where
+  // the Jooki can play it: with the chip's volume API 2 (the new Wi-Fi chip), or already chosen.
+  function plVolume(p, id) {
+    var v = Number(p.volume) || 0, up = S.device.volume_api === 2 || v > 0, L = [-20, -10, 0, 10, 20];
+    return h('label', { class: 'switch', 'data-k': 'plvolume' }, h('div', null, h('div', null, t('pl_volume')), h('div', { class: 'small muted' }, t('pl_volume_help'))),
+      h('select', { class: 'input mini', 'data-k': 'plvol', onchange: function (e) { e.target.blur(); send('PLAYLIST_UPDATE', { playlist: { id: id, volume: Number(e.target.value) } }); } },
+        L.filter(function (o) { return o <= 0 || up; }).concat(L.indexOf(v) < 0 || (v > 0 && !up) ? [v] : [])
+          .map(function (o) { return h('option', { value: String(o), selected: o === v ? 'selected' : null }, L.indexOf(o) < 0 ? (o > 0 ? '+' : '') + o : t('plv_' + (o < 0 ? 'm' + -o : o > 0 ? 'p' + o : '0'))); })));
   }
   // a playlist's lights while it plays (#54): the usual ones, one colour, breathing, rainbow or the tree
   var FXS = ['none', 'colour', 'breathe', 'rainbow', 'tree'];

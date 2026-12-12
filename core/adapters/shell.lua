@@ -92,8 +92,10 @@ sleep 1
 L=/jooki/bin/ml-launch-controller.sh; n=0
 for c in "gpio_ctrl -5" "ht_ctrl -1" "esp32_ctrl -5"; do
   set -- $c
-  if [ -x "$L" ] && [ -x "/jooki/bin/$1" ] && ! pidof "$1" >/dev/null 2>&1; then
-    "$L" "/jooki/bin/$1" "$2" </dev/null >/dev/null 2>&1 &
+  p=/jooki/bin/$1
+  [ "$1" = esp32_ctrl ] && { e=$(/jooki/bin/oj-esp32-ctrl 2>/dev/null); [ -x "$e" ] && p=$e; }
+  if [ -x "$L" ] && [ -x "$p" ] && ! pidof "$1" >/dev/null 2>&1; then
+    "$L" "$p" "$2" </dev/null >/dev/null 2>&1 &
     n=$((n+1))
   fi
 done

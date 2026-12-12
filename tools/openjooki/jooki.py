@@ -341,6 +341,9 @@ CORE_SYSTEM_FILES = {"/jooki/bin/ml-start-app.sh": "ml-start-app.sh",
                      "/etc/rcS.d/S55_ml-start-wifi.sh": "S55_ml-start-wifi.sh",
                      # a Wi-Fi chip firmware on trial, written and undone by S55 (docs/32)
                      "/jooki/bin/oj-esp32-trial": "oj-esp32-trial.sh",
+                     # OpenJooki's esp32_ctrl (volume API 2) and the script that says which one to start (docs/30)
+                     "/jooki/lib/esp32_ctrl": "esp32_ctrl-oj",
+                     "/jooki/bin/oj-esp32-ctrl": "oj-esp32-ctrl.sh",
                      # the broker always starts from its own settings, never from the card's FAT partition
                      "/etc/rcS.d/S58_mosquitto.sh": "S58_mosquitto.sh",
                      # a core that does not answer after the boot: back to the other partition, by itself
@@ -358,7 +361,7 @@ SYSTEM_MODES = {"/etc/init.d/rcS": "755", "/jooki/bin/ml-start-app.sh": "755", "
                 "/etc/rcS.d/S57_oj-security.sh": "755", "/etc/rcS.d/S55_ml-start-wifi.sh": "755",
                 "/etc/rcS.d/S58_mosquitto.sh": "755", "/etc/rcS.d/S95_oj-guard.sh": "755",
                 "/etc/rcS.d/S10_init_fs.sh": "755",
-                "/jooki/bin/oj-esp32-trial": "755"}
+                "/jooki/bin/oj-esp32-trial": "755", "/jooki/lib/esp32_ctrl": "755", "/jooki/bin/oj-esp32-ctrl": "755"}
 def file_mode(path): return SYSTEM_MODES.get(path, "644")
 
 def ssh_bytes(host, remote_cmd, data=None, timeout=120):

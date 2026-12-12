@@ -171,6 +171,76 @@ describe("maximum volume with kids mode off (max_volume, #10)", function()
   end)
 end)
 
+describe("a playlist's own volume (volume, #59)", function()
+  local library = require("services.library")
+  local function pl(api, offset)
+    local d = doc(); d.device.volume_api = api; d.device.toy_safe = false
+    d.library = { playlists = { a = { title = "A", tracks = {}, volume = offset }, b = { title = "B", tracks = {} } }, tracks = {}, tokens = {}, stars = {} }
+    d.playback = { state = "playing", now = { playlist = "a" } }
+    return d
+  end
+  it("moves the volume before every ceiling, keeps zero at zero and never makes a quieter one silent", function()
+    for _, api in ipairs({ false, 2 }) do
+      local d = pl(api or nil, -10)
+      assert_eq(device.effective_volume(d, 80), 70)
+      assert_eq(device.effective_volume(d, 0), 0)
+      assert_eq(device.effective_volume(d, 5), 1)
+      d.library.playlists.a.volume = 10
+      assert_eq(device.effective_volume(d, 80), 90); assert_eq(device.effective_volume(d, 95), 100)
+      d.audiocfg.max_volume = 70; assert_eq(device.effective_volume(d, 80), 70)   -- the parent's maximum still holds
+      d.audiocfg.max_volume = 100; d.limits = { maxvol = 30, fade = 1 }; assert_eq(device.effective_volume(d, 80), 30)
+      d.limits = { maxvol = 100, fade = 0.5 }; assert_eq(device.effective_volume(d, 80), 45)
+      d.limits = { maxvol = 100, fade = 1 }; d.upnp = { muted = true }; assert_eq(device.effective_volume(d, 80), 0)
+      d.upnp = nil; d.playback.now = { playlist = "b" }; assert_eq(device.effective_volume(d, 80), 80)
+      d.playback.now = nil; assert_eq(device.effective_volume(d, 80), 80)
+    end
+  end)
+  it("on stock firmware it can only take the speaker below the dial; the chip's API 2 plays it louder", function()
+    local d = pl(nil, -10); d.volume_int = { knob = 80 }
+    local c = device.on_apply_volume(d).commands[1]; assert_eq(c.percent, 70); assert_eq(c.mixer, 90)
+    d.library.playlists.a.volume = 10
+    c = device.on_apply_volume(d).commands[1]; assert_eq(c.percent, 90); assert_eq(c.mixer, 100)
+    d = pl(2, 10)
+    c = device.on_apply_volume(d).commands[1]; assert_eq(c.percent, 90); assert_true(c.global_volume); assert_eq(c.maximum, 100)
+    d.library.playlists.a.volume = -20
+    c = device.on_apply_volume(d).commands[1]; assert_eq(c.percent, 60); assert_eq(c.maximum, 80)
+  end)
+  it("is said once when another playlist plays, not again for the same one", function()
+    local d = pl(2, -10)
+    local r = device.on_playlist_volume(d); apply(d, r)
+    assert_eq(has(r, "host.volume").percent, 70); assert_eq(d.volume_int.pl, -10)
+    assert_nil(device.on_playlist_volume(d))
+    d.playback.now = { playlist = "b" }
+    r = device.on_playlist_volume(d); apply(d, r)
+    assert_eq(has(r, "host.volume").percent, 80); assert_nil(d.volume_int.pl)
+    assert_nil(device.on_playlist_volume(d))
+    d.playback.now = { uri = "http://radio" }; assert_nil(device.on_playlist_volume(d))
+  end)
+  it("the audition of a maximum plays its own level", function()
+    local d = pl(2, -20); d.volume_test_int = { active = true, phase = "playing", requested = 50 }
+    assert_eq(device.effective_volume(d, 80), 50)
+  end)
+  it("is saved from both interfaces and heard at once; invalid values write nothing", function()
+    local d = pl(nil, nil)
+    local r = v1.on_cmd(d, { name = "PLAYLIST_UPDATE", raw = json.encode({ playlist = { id = "a", volume = -10 } }) })
+    assert_eq(r.state.library.playlists.a.volume, -10)
+    local e = has(r, "emit"); assert_true(e ~= nil)
+    local seen = false
+    for _, c in ipairs(r.commands) do if c.kind == "emit" and c.event.type == "volume.apply" then seen = true end end
+    assert_true(seen)
+    apply(d, r)
+    r = v1.on_cmd(d, { name = "PLAYLIST_UPDATE", raw = json.encode({ playlist = { id = "a", volume = 0 } }) })
+    assert_nil(r.state.library.playlists.a.volume)
+    for _, v in ipairs({ -31, 31, 2.5, "10", false }) do
+      assert_false(schema.validate({ id = "a", volume = v }, library.schemas.playlist_update))
+      local l = { playlists = { a = { title = "A", tracks = {} } }, tracks = {}, tokens = {}, stars = {} }
+      local ok, err = library.ops.playlist_update(l, { id = "a", volume = v })
+      assert_nil(ok); assert_eq(err.field, "volume"); assert_nil(l.playlists.a.volume)
+    end
+    for _, v in ipairs({ -30, -10, 0, 10, 30 }) do assert_true(schema.validate({ id = "a", volume = v }, library.schemas.playlist_update)) end
+  end)
+end)
+
 describe("device configuration contract", function()
   it("both interfaces reject invalid maximums without writing anything", function()
     local d = doc()

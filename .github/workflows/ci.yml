@@ -33,7 +33,7 @@ jobs:
         run: python3 tools/openjooki/webui/build.py --check
       - name: Translations (keys, placeholders, German detection, characters, picture search)
         run: node tools/openjooki/tests/test_i18n.js
-      - name: The page parses and stays small (app.js <= 320 KiB, app.css <= 64 KiB)
+      - name: The page parses and stays small (app.js <= 328 KiB, app.css <= 64 KiB)
         run: |
           node --check tools/openjooki/webui/app.js && node --check tools/openjooki/webui/mp3-worker.js && node --check docs/mp3-worker.js
           for f in tools/openjooki/webui/src/*.js; do node --check "$f" || exit 1; done
@@ -42,7 +42,7 @@ jobs:
           node --check /tmp/sdcard-page.js
           python3 - <<'EOF'
           import os, sys
-          caps = {"tools/openjooki/webui/app.js": 320, "tools/openjooki/webui/app.css": 64}
+          caps = {"tools/openjooki/webui/app.js": 328, "tools/openjooki/webui/app.css": 64}
           bad = [(p, os.path.getsize(p) // 1024) for p, k in caps.items() if os.path.getsize(p) > k * 1024]
           print("sizes:", {p: "%d KiB" % (os.path.getsize(p) // 1024) for p in caps})
           sys.exit("over the cap: %r" % bad if bad else 0)
@@ -52,6 +52,8 @@ jobs:
           for f in tools/openjooki/system/*.sh docs/*.sh scripts/*.sh tools/openjooki/tests/*.sh; do
             case "$(head -c 20 "$f")" in *bash*) bash -n "$f";; *) dash -n "$f";; esac || { echo "syntax: $f"; exit 1; }
           done
+      - name: Which esp32_ctrl a Jooki starts (OpenJooki's with OpenJooki's chip firmware only, docs/30)
+        run: python3 tools/openjooki/tests/test_esp32_ctrl_choice.py
 
   volume-protocol:
     runs-on: ubuntu-24.04

@@ -4,7 +4,7 @@
 --                 (mutate the table they are given; the handlers copy first)
 --   handlers      boot + api commands, returning state changes and file writes
 -- Data shapes are those of 1.x (docs/22 §4) so that 1.x and 2.0 share files.
---   playlists[id] = { title, tracks = {trackId...}, star?, audiobook?, resume?, shuffle_mode?, random_start?, repeat_mode?, image?, plType?, spotify?, deezer? }
+--   playlists[id] = { title, tracks = {trackId...}, star?, audiobook?, resume?, shuffle_mode?, random_start?, repeat_mode?, volume?, image?, plType?, spotify?, deezer? }
 --   (shuffle_mode / random_start / repeat_mode: the playlist's own; absent = the Settings')
 --   lights?: { fx = "colour" | "breathe" | "rainbow" | "tree", colour? = "#rrggbb" }, its own lights while it
 --   plays (#54, services.device.lights); absent = the Jooki's usual ones
@@ -209,6 +209,8 @@ function ops.playlist_add_stream(lib, id, title, url, now)
 end
 
 --- Update title / character / audiobook / resume / playback modes / track order. Returns true, { removed_files = {...} }.
+local VOLUME_STEP_MAX = 30   -- a playlist's own volume (#59): at most 30 steps (12 dB) either way
+ops.VOLUME_STEP_MAX = VOLUME_STEP_MAX
 function ops.playlist_update(lib, args)
   local id = args.id
   if id == TRASH and (args.title ~= nil or args.star ~= nil or args.audiobook ~= nil) then
@@ -243,6 +245,14 @@ function ops.playlist_update(lib, args)
   if args.repeat_mode == "settings" then p.repeat_mode = nil
   elseif args.repeat_mode == 0 or args.repeat_mode == 1 or args.repeat_mode == 2 then p.repeat_mode = args.repeat_mode
   elseif args.repeat_mode ~= nil then return nil, { code = "invalid_argument", field = "repeat_mode", message = "invalid repeat_mode" } end
+  -- louder or quieter than the others while it plays (#59): steps of the volume scale, 0 = as usual
+  if args.volume ~= nil then
+    local v = args.volume
+    if type(v) ~= "number" or v % 1 ~= 0 or v < -VOLUME_STEP_MAX or v > VOLUME_STEP_MAX then
+      return nil, { code = "invalid_argument", field = "volume", message = "expected an integer from -" .. VOLUME_STEP_MAX .. " to " .. VOLUME_STEP_MAX }
+    end
+    p.volume = v ~= 0 and v or nil
+  end
   -- its own lights while it plays (#54); false (or "") gives it the usual ones back
   if args.lights == false or args.lights == "" then p.lights = nil
   elseif args.lights ~= nil then
@@ -401,7 +411,7 @@ S.playlist_new = { type = "object", properties = { title = { type = "string", ma
 S.playlist_id = { type = "object", required = { "id" }, properties = { id = S.id }, additionalProperties = false }
 S.playlist_update = { type = "object", required = { "id" }, additionalProperties = false,
   properties = { id = S.id, title = { type = "string", maxLength = 200 }, star = { type = { "string", "boolean" } }, audiobook = { type = "boolean" }, resume = { type = "boolean" },
-                 shuffle_mode = { type = { "boolean", "string" } }, random_start = { type = { "boolean", "string" }, enum = { true, false, "settings" } }, repeat_mode = { type = { "integer", "string" } },
+                 shuffle_mode = { type = { "boolean", "string" } }, random_start = { type = { "boolean", "string" }, enum = { true, false, "settings" } }, repeat_mode = { type = { "integer", "string" } }, volume = { type = "integer", minimum = -VOLUME_STEP_MAX, maximum = VOLUME_STEP_MAX },
                  tracks = { type = "array", items = { type = "string" }, maxItems = 2000 },
                  lights = { type = { "object", "boolean" }, additionalProperties = false,
                             properties = { fx = { type = "string", enum = { "colour", "breathe", "rainbow", "tree" } }, colour = { type = "string", pattern = "^#%x%x%x%x%x%x$" } } } } }
@@ -432,6 +442,7 @@ function library.install(api, dispatch)
   api.command("playlist.update", S.playlist_update, function(doc, p)
     local r, e, ok = mutate(doc, { playlists = true, tracks = true }, function(lib) return ops.playlist_update(lib, p) end)
     if r and p.lights ~= nil then r.commands[#r.commands + 1] = util.emit("lights.refresh", {}) end   -- #54
+    if r and p.volume ~= nil then r.commands[#r.commands + 1] = util.emit("volume.apply", {}) end   -- #59
     return r, e, ok
   end)
   api.command("playlist.add_track", S.add_track, function(doc, p)

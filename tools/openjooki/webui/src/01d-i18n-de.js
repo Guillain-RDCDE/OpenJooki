@@ -5,6 +5,7 @@
     colours: 'Farben der Lichter', col_ring: 'Ring, wenn nichts spielt', col_dots: 'Seitenpunkte, WLAN verbunden', col_token: 'Eine Figur aufgesetzt', col_start: 'Einschalten', col_off: 'Ausschalten',
     col_usual: 'Die eigene Farbe des Jooki', col_back: 'Wie immer', colours_foot: 'Warnungen behalten ihre Farben: Orange ohne WLAN, rotes oder gelbes Blinken.',
     heart_double: 'Zweimal auf das Herz: Weihnachtsbaum', heart_double_sub: 'Zwei schnelle Drücke starten oder stoppen ihn, egal was der kurze Druck tut. Der kurze Druck wartet dann eine halbe Sekunde',
+    pl_volume: 'Lautstärke dieser Wiedergabeliste', pl_volume_help: 'Für eine Wiedergabeliste, die lauter oder leiser ist als die anderen.', plv_m20: 'Viel leiser', plv_m10: 'Leiser', plv_0: 'Wie immer', plv_p10: 'Lauter', plv_p20: 'Viel lauter',
     pl_lights: 'Lichter beim Abspielen', pl_colour: 'Farbe', fx_none: 'Wie immer', fx_colour: 'Eine Farbe', fx_breathe: 'Atmen', fx_rainbow: 'Regenbogen', fx_tree: 'Weihnachtsbaum',
     playlists: 'Wiedergabelisten', tokens: 'Figuren', library: 'Mediathek', settings: 'Einstellungen',
     connecting: 'Verbindung zum Jooki wird hergestellt…', connected: 'Verbunden', offline: 'Offline',

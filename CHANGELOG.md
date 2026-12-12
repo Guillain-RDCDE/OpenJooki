@@ -1,6 +1,6 @@
 # OpenJooki — Changelog
 
-## Next release
+## OpenJooki 2.5.22 (12 December 2026) — The knob keeps your limit
 - **The knob keeps your limit, even turned fast.** With *Maximum volume* set (kids mode off), turning the knob quickly to the top could play louder for a moment before the Jooki brought it back down. On a Jooki with the new Wi-Fi chip (it comes by itself since 2.5.18), the chip now keeps the limit itself: the knob can't go above it, not even for a moment. The same for kids mode and night mode (#10, thank you vojtechj).
 - **Kids mode, your own level.** On those Jookis, *Limited volume (kids mode)* gets its own *Maximum volume in kids mode* slider: the factory level to start with, higher or lower as you like.
 - **A volume for each playlist.** Some playlists are louder than others: in a playlist, *Volume of this playlist* makes it quieter, or louder, than the others. The Jooki changes the level by itself when that playlist plays, and goes back to the usual one with another playlist. Louder works with the new Wi-Fi chip; quieter works on every Jooki (#59, thank you vojtechj).

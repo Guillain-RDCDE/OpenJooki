@@ -699,6 +699,11 @@ Payload schema:
       },
       "maxItems": 2000,
       "type": "array"
+    },
+    "volume": {
+      "maximum": 30,
+      "minimum": -30,
+      "type": "integer"
     }
   },
   "required": ["id"],

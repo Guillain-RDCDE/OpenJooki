@@ -324,7 +324,7 @@
   /* ---- the page */
   var chosen = null, nets = [];
   function show(id, on) { $(id).hidden = !on; }
-  function err(title, text) { $('etitle').textContent = title; $('etext').textContent = text || ''; show('err', true); note('shown: ' + title); offerHelp(true); }
+  function err(title, text) { $('etitle').textContent = title; $('etext').textContent = text || ''; show('err', true); note('shown: ' + title + (text ? ' / ' + text : '')); offerHelp(true); }
   function noerr() { show('err', false); offerHelp(false); }
   // "Email these details": the plain log above, ready in the parent's own mail app
   function offerHelp(on) {
@@ -344,7 +344,8 @@
   function words(rssi) { return rssi >= -65 ? 'good signal' : rssi >= -75 ? 'fair signal' : 'weak signal'; }
   function explain(e, chooser) {
     var m = String(e && e.message || e);
-    if (e && e.name === 'NotFoundError' && chooser) return null;      // the list was closed without a choice
+    note('error ' + errText(e));                                         // the browser's own words, for "Email these details"
+    if (e && e.name === 'NotFoundError' && chooser) return null;     // the list was closed without a choice
     // Anywhere else NotFoundError = the Jooki's set-up service was not there on a new link. It ends that
     // service once it has joined a network (factory chip code), so it may well be on the Wi-Fi already.
     if (e && e.name === 'NotFoundError') return 'The Jooki stopped answering over Bluetooth. It may have joined your Wi-Fi already: look in your internet box\'s list of connected devices: ' + spotIt() + '. If it is there, it worked: go on and install OpenJooki. If not, switch the Jooki off and on, then try again.';

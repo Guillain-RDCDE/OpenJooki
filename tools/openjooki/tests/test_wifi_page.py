@@ -6,7 +6,7 @@ Covers: no Web Bluetooth, find + scan (sorted, one per name, open network, empty
 remembered networks, password guard, good password, wrong password (chip says AuthError), network
 not found, chip silent (timeout), a Bluetooth read failing once, the link dropping while looking for networks, a typed hidden name kept, the handshake before every set-up,
 forget (confirmed / cancelled), Bluetooth off."""
-import os, threading, http.server, functools
+import os, threading, http.server, functools, urllib.parse
 from playwright.sync_api import sync_playwright
 import bench as B
 
@@ -84,7 +84,7 @@ MOCK = r"""
     disconnect: function () { this.connected = false; } } };
   var bt = { available: true,
     getAvailability: async function () { return bt.available; },
-    requestDevice: async function (opts) { J.request = opts; if (J.cancel) throw err('NotFoundError', 'User cancelled the requestDevice() chooser.'); return device; } };
+    requestDevice: async function (opts) { J.request = opts; if (J.cancel) throw err('NotFoundError', 'User cancelled the requestDevice() chooser.'); if (J.chooserErr) throw err(J.chooserErr[0], J.chooserErr[1]); return device; } };
   Object.defineProperty(navigator, 'bluetooth', { value: bt, configurable: true });   // over the real one, if any
 })();
 """
@@ -301,6 +301,15 @@ with sync_playwright() as p:
     # its MAC address, so the success card tells which line of the box's list it is
     check("W23 success card: the box's line ending with the Bluetooth name's MAC (04:66:10)", "04:66:10" in pg4.locator("#rtext").inner_text() and "Generic" in pg4.locator("#rtext").inner_text(), pg4.locator("#rtext").inner_text())
     check("W22 the details say the list is missing, once", sum("no list of remembered networks" in l for l in pg4.evaluate("window.OJ_LOG")) == 1, pg4.evaluate("window.OJ_LOG"))
+    # W24 the chooser fails another way (mail of 13/12/2026, Chromebook: only "No Jooki found" in the
+    # details): the browser's own error and the text shown both go in the details
+    pg5 = ctx.new_page(); pg5.on("pageerror", lambda e: errs.append("PAGEERROR " + str(e)))
+    pg5.goto(URL); pg5.evaluate("window.__jooki.chooserErr = ['NetworkError', 'Bluetooth adapter is busy.']"); pg5.click("#find")
+    pg5.wait_for_selector("#err:not([hidden])")
+    log5 = pg5.evaluate("window.OJ_LOG")
+    check("W24 the details keep the browser's error", any("NetworkError: Bluetooth adapter is busy." in l for l in log5), log5)
+    check("W24 ... and the text shown under the title", any(l.endswith("shown: No Jooki found / " + pg5.locator("#etext").inner_text()) for l in log5), log5)
+    check("W24 ... and the mail holds them", "NetworkError: Bluetooth adapter is busy." in urllib.parse.unquote(pg5.locator("#mailme").get_attribute("href")), pg5.locator("#mailme").get_attribute("href")[:300])
     check("W13 no page error", not errs, errs)
     b.close()
 R.finish()

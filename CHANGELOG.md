@@ -1,6 +1,6 @@
 # OpenJooki — Changelog
 
-## Next release
+## OpenJooki 2.5.23 (24 December 2026) — Moving a song in a long list
 - **Moving a song in a long playlist.** When the page had to scroll, the song you were moving slipped away from your mouse or finger and stopped. It now stays under it, and the list keeps scrolling while you hold the song near the top or the bottom of the screen, faster closer to the edge (#60, thank you Stitch10925).
 - For the tinkerers: `12-drag-reorder.js` counts the row's position in the page (`clientY + scrollY`), scrolls from `requestAnimationFrame` at a speed in pixels per second, and keeps the row inside the list. e2e E6b: a list of 40 songs, up and down.
 

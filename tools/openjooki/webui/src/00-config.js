@@ -1,3 +1,3 @@
   var CFG = window.OJ_CONFIG || {};
-  var VERSION = '2.5.22';
+  var VERSION = '2.5.23';
 

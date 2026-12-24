@@ -45,8 +45,8 @@ Free, made by a parent, not affiliated with Muuselabs / Jooki.
 | The lights, the battery, the charger | **[What they mean](guide/lights-and-battery.md)** |
 | Anything else | **[Questions](guide/questions.md)** |
 
-**New in 2.5.22:** the new Wi-Fi chip keeps your volume limit even when the knob turns fast, and each playlist can have its own volume.
-2.5.21: night mode is off until you turn it on, so the Jooki no longer plays quietly every evening by itself.
+**New in 2.5.23:** moving a song in a long playlist no longer slips away when the page scrolls.
+2.5.22: the new Wi-Fi chip keeps your volume limit even when the knob turns fast, and each playlist can have its own volume.
 [All the changes](CHANGELOG.md)
 
 ---

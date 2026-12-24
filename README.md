@@ -45,8 +45,8 @@ Free, made by a parent, not affiliated with Muuselabs / Jooki.
 | The lights, the battery, the charger | **[What they mean](guide/lights-and-battery.md)** |
 | Anything else | **[Questions](guide/questions.md)** |
 
-**New in 2.5.23:** moving a song in a long playlist no longer slips away when the page scrolls.
-2.5.22: the new Wi-Fi chip keeps your volume limit even when the knob turns fast, and each playlist can have its own volume.
+**New in 2.6.0:** the Jooki can now play music straight from your own Nextcloud or WebDAV server, without the phone.
+2.5.23: moving a song in a long playlist no longer slips away when the page scrolls.
 [All the changes](CHANGELOG.md)
 
 ---

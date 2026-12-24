@@ -13,6 +13,7 @@ local uploads = require("services.uploads")
 local bedtime = require("services.bedtime")
 local security = require("services.security")
 local bluetooth = require("services.bluetooth")
+local webdav = require("services.webdav")
 local util = require("services.util")
 -- optional module (ADR-0009): absent from a `--without services.streaming` build
 local has_streaming, streaming = pcall(require, "services.streaming")
@@ -74,18 +75,21 @@ function PARTS.bluetooth(doc) return doc.bluetooth or {} end
 function PARTS.maintenance(doc) return doc.maintenance or {} end
 -- the Jooki's Spotify account and what it plays (services.streaming): the page's Spotify settings follow it
 function PARTS.spotify(doc) return doc.spotify or { active = false } end
+-- the WebDAV / Nextcloud music server (#61): address, user and the folder browser; never the password
+function PARTS.webdav(doc) return webdav.view(doc) end
 
 function v1.state(doc)
   return { userMessages = PARTS.userMessages(doc), nfc = PARTS.nfc(doc), audio = PARTS.audio(doc), wifi = PARTS.wifi(doc),
            bt = (doc.bluetooth and doc.bluetooth.connected_mac) or "", bluetooth = PARTS.bluetooth(doc), power = PARTS.power(doc),
            mender = {}, spotify = PARTS.spotify(doc), deezer = doc.deezer or {}, device = PARTS.device(doc),
-           jplay = {}, db = PARTS.db(doc), bedtime = PARTS.bedtime(doc), net = doc.net, maintenance = PARTS.maintenance(doc) }
+           jplay = {}, db = PARTS.db(doc), bedtime = PARTS.bedtime(doc), net = doc.net, maintenance = PARTS.maintenance(doc),
+           webdav = PARTS.webdav(doc) }
 end
 
 -- which 1.x sub-trees change when one of our keys changes
 local MAP = { volume_test = { "audio" }, library = { "db" }, playback = { "audio" }, resume = { "bedtime" }, audiocfg = { "audio" }, device = { "device" }, flags = { "device" },
               health = { "device" }, nfc = { "nfc" }, power = { "power" }, net = { "wifi", "net", "device" }, userMessages = { "userMessages" },
-              bedtime = { "bedtime" }, bluetooth = { "bluetooth" }, maintenance = { "maintenance" }, spotify = { "spotify" } }
+              bedtime = { "bedtime" }, bluetooth = { "bluetooth" }, maintenance = { "maintenance" }, spotify = { "spotify" }, webdav = { "webdav" } }
 
 --- Partial publish for the keys that changed (nil when none of them is visible in v1).
 --- Contract kept from 1.x: a message carrying BOTH `db` and `device` means "an
@@ -278,6 +282,11 @@ H.OJ_MQTT_LAN = function(doc, p) return security.on_mqtt_lan(doc, { on = p.on ==
 H.OJ_WEB_NAMES = function(doc, p) return security.on_web_names(doc, { names = p.names }) end
 H.OJ_PARENT_SET = function(doc, p) return security.on_parent_set(doc, { code = p.code, current = p.current }) end
 H.OJ_PARENT_CLEAR = function(doc, p) return security.on_parent_clear(doc, { current = p.current }) end
+-- WebDAV / Nextcloud music server (#61)
+H.OJ_WEBDAV_CONNECT = function(doc, p) return webdav.on_connect(doc, { url = p.url, user = p.user, password = p.password }) end
+H.OJ_WEBDAV_DISCONNECT = function(doc) return webdav.on_disconnect(doc) end
+H.OJ_WEBDAV_LIST = function(doc, p) return webdav.on_list(doc, { url = p.url }) end
+H.OJ_WEBDAV_ADD = function(doc, p, ev) return webdav.on_add_folder(doc, { url = p.url, playlistId = p.playlistId, title = p.title, now = ev.wall or ev.now or 0 }) end
 
 -- Parent code (docs/adr/0007): when a code is set, the page must carry it to change
 -- anything (delete a playlist, change Wi-Fi, start an update, flip a switch...).
@@ -292,6 +301,7 @@ local PROTECTED = {
   OJ_UPDATE_CHECK = true, OJ_UPDATE_START = true, OJ_CHIP_TRY = true, OJ_CHIP_BACK = true, OJ_SET_NAME = true,
   OJ_SSH_ON = true, OJ_SSH_OFF = true, OJ_SSH_KEY = true, OJ_MQTT_LAN = true, OJ_WEB_NAMES = true, OJ_AIRPLANE = true,
   OJ_BT_CONNECT = true, OJ_BT_FORGET = true, OJ_SPOTIFY_FORGET = true,
+  OJ_WEBDAV_CONNECT = true, OJ_WEBDAV_DISCONNECT = true, OJ_WEBDAV_LIST = true, OJ_WEBDAV_ADD = true,
 }
 v1.PROTECTED = PROTECTED
 

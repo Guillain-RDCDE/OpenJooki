@@ -5,7 +5,7 @@
   'use strict';
 
   var CFG = window.OJ_CONFIG || {};
-  var VERSION = '2.5.23';
+  var VERSION = '2.6.0';
 
   /* ------------------------------------------------------------------ i18n */
   // One table per language (fr, en, nl, de): the same keys in each, checked by the bench.
@@ -135,6 +135,23 @@
     sp_change_text: 'Le Jooki oublie son compte Spotify. Ensuite, dans l’appli Spotify, choisis le Jooki depuis le compte voulu : il devient celui du Jooki, même après un redémarrage.',
     sp_change_btn: 'Oublier le compte', sp_change_done: 'C’est fait. Choisis maintenant le Jooki dans l’appli Spotify.',
     sp_why: 'Spotify ne retient que le premier compte qui configure le Jooki. Un autre compte peut jouer dessus, mais seulement jusqu’au prochain redémarrage.',
+    s_wd: 'Serveur de musique', wd_root: 'Musique',
+    wd_intro: 'Connecte un serveur WebDAV (Nextcloud, ownCloud, Synology…) : le Jooki y lit tes morceaux tout seul, sans passer par le téléphone.',
+    wd_url: 'Adresse du serveur', wd_user: 'Identifiant', wd_pass: 'Mot de passe',
+    wd_pass_help: 'Le mot de passe n’est enregistré que sur le Jooki, dans un fichier que lui seul peut lire. Il ne quitte jamais la maison et n’apparaît nulle part dans l’appli.',
+    wd_connect: 'Connecter', wd_connecting: 'Connexion au serveur…',
+    wd_bad: 'Remplis l’adresse (https://…), l’identifiant et le mot de passe.',
+    wd_connected: 'Serveur connecté', wd_up: 'Dossier parent', wd_loading: 'Lecture du dossier…',
+    wd_timeout: 'Le serveur n’a pas répondu. Vérifie l’adresse et le réseau, puis réessaie.',
+    wd_unreachable: 'Serveur injoignable ou identifiants refusés. Vérifie l’adresse et le mot de passe.',
+    wd_empty: 'Aucun morceau ni dossier ici.',
+    wd_add: function (n) { return 'Ajouter ' + n + (n > 1 ? ' morceaux' : ' morceau') + ' à une playlist'; },
+    wd_adding: 'Ajout en cours…',
+    wd_added: function (n) { return n + (n > 1 ? ' morceaux ajoutés' : ' morceau ajouté') + ' à une nouvelle playlist.'; },
+    wd_add_err: 'Impossible d’ajouter ce dossier. Réessaie.',
+    wd_disc: 'Déconnecter le serveur', wd_disc_q: 'Déconnecter le serveur ?',
+    wd_disc_text: 'Le Jooki oublie l’adresse et le mot de passe. Les playlists déjà créées restent, mais leurs morceaux ne pourront plus être lus tant que le serveur n’est pas reconnecté.',
+    wd_why: 'Le Jooki garde l’adresse et le mot de passe pour lui, et va chercher chaque morceau directement sur ton serveur quand il le joue.',
     live: 'En direct', volume: 'Volume',
     uploading: 'Envoi', processing: 'Analyse sur le Jooki…', done: 'Ajouté', queued: 'En attente',
     up_too_small: 'Fichier vide ou trop petit', up_no_space: 'Plus assez de place sur le Jooki',
@@ -369,6 +386,23 @@
     sp_change_text: 'The Jooki forgets its Spotify account. Then, in the Spotify app, pick the Jooki from the account you want: it becomes the Jooki’s own, even after a restart.',
     sp_change_btn: 'Forget the account', sp_change_done: 'Done. Now pick the Jooki in the Spotify app.',
     sp_why: 'Spotify only remembers the first account that sets up the Jooki. Another account can play on it, but only until the next restart.',
+    s_wd: 'Music server', wd_root: 'Music',
+    wd_intro: 'Connect a WebDAV server (Nextcloud, ownCloud, Synology…): the Jooki reads your tracks from it on its own, without the phone.',
+    wd_url: 'Server address', wd_user: 'Username', wd_pass: 'Password',
+    wd_pass_help: 'The password is kept only on the Jooki, in a file only it can read. It never leaves your home and never shows up anywhere in the app.',
+    wd_connect: 'Connect', wd_connecting: 'Connecting to the server…',
+    wd_bad: 'Fill in the address (https://…), the username and the password.',
+    wd_connected: 'Server connected', wd_up: 'Parent folder', wd_loading: 'Reading the folder…',
+    wd_timeout: 'The server did not answer. Check the address and the network, then try again.',
+    wd_unreachable: 'Server unreachable or login refused. Check the address and the password.',
+    wd_empty: 'No tracks or folders here.',
+    wd_add: function (n) { return 'Add ' + n + (n > 1 ? ' tracks' : ' track') + ' to a playlist'; },
+    wd_adding: 'Adding…',
+    wd_added: function (n) { return n + (n > 1 ? ' tracks added' : ' track added') + ' to a new playlist.'; },
+    wd_add_err: 'Could not add this folder. Try again.',
+    wd_disc: 'Disconnect the server', wd_disc_q: 'Disconnect the server?',
+    wd_disc_text: 'The Jooki forgets the address and the password. Playlists you already made stay, but their tracks can no longer play until the server is connected again.',
+    wd_why: 'The Jooki keeps the address and password to itself, and fetches each track straight from your server when it plays it.',
     live: 'Live', volume: 'Volume',
     uploading: 'Uploading', processing: 'Processing on the Jooki…', done: 'Added', queued: 'Waiting',
     up_too_small: 'Empty or too small file', up_no_space: 'Not enough space left on the Jooki',
@@ -566,6 +600,23 @@
     sp_resume: 'An der letzten Stelle weiterspielen', sp_resume_help: 'Stelle die Figur wieder auf: Die Wiedergabeliste läuft an der letzten Stelle weiter, einige Sekunden zurückgesetzt. Das gilt auch nach einer anderen Figur oder einem Neustart. Ausgeschaltet beginnt sie immer von vorn.', sp_playlist: 'Spotify-Wiedergabeliste', sp_playlist_help: 'Diese Wiedergabeliste kommt von Spotify. Dateien können nicht hinzugefügt werden. Zum Ändern die Musik in Spotify abspielen und der Figur erneut zuweisen.',
     s_sp: 'Spotify', sp_set: 'Eingerichtet', sp_unset: 'Nicht eingerichtet', sp_guest_v: 'Anderes Konto', sp_own_t: 'Spotify ist eingerichtet', sp_own: 'Figuren spielen über das eigene Konto des Jooki, auch nach einem Neustart.', sp_guest_t: 'Ein anderes Konto spielt gerade', sp_guest: 'Der Jooki spielt gerade für ein anderes Spotify-Konto. Nach dem nächsten Neustart verwendet er wieder sein eigenes Konto, auch für Figuren.',
     sp_none_t: 'Noch kein Spotify-Konto', sp_none: 'Wähle den Jooki in der Geräteliste der Spotify-App aus. Dieses Konto wird sein eigenes, auch nach einem Neustart.', sp_acc_own: 'Konto des Jooki', sp_acc_now: 'Aktuelle Wiedergabe', sp_acc_help: 'Das ist der Benutzername, den die Spotify-App unter Einstellungen → Konto anzeigt.', sp_change: 'Konto des Jooki ändern', sp_change_q: 'Spotify-Konto ändern?', sp_change_text: 'Der Jooki vergisst sein Spotify-Konto. Wähle ihn anschließend in der Spotify-App mit dem gewünschten Konto aus. Dieses wird sein eigenes, auch nach einem Neustart.', sp_change_btn: 'Konto vergessen', sp_change_done: 'Fertig. Wähle den Jooki jetzt in der Spotify-App aus.', sp_why: 'Spotify merkt sich nur das erste Konto, das den Jooki einrichtet. Andere Konten können ihn bis zum nächsten Neustart verwenden.',
+    s_wd: 'Musikserver', wd_root: 'Musik',
+    wd_intro: 'Verbinde einen WebDAV-Server (Nextcloud, ownCloud, Synology…): Der Jooki liest deine Titel selbst davon, ohne das Telefon.',
+    wd_url: 'Serveradresse', wd_user: 'Benutzername', wd_pass: 'Passwort',
+    wd_pass_help: 'Das Passwort bleibt nur auf dem Jooki, in einer Datei, die nur er lesen kann. Es verlässt nie dein Zuhause und erscheint nirgends in der App.',
+    wd_connect: 'Verbinden', wd_connecting: 'Verbindung zum Server…',
+    wd_bad: 'Gib die Adresse (https://…), den Benutzernamen und das Passwort ein.',
+    wd_connected: 'Server verbunden', wd_up: 'Übergeordneter Ordner', wd_loading: 'Ordner wird gelesen…',
+    wd_timeout: 'Der Server hat nicht geantwortet. Prüfe Adresse und Netzwerk und versuche es erneut.',
+    wd_unreachable: 'Server nicht erreichbar oder Anmeldung abgelehnt. Prüfe Adresse und Passwort.',
+    wd_empty: 'Hier gibt es keine Titel oder Ordner.',
+    wd_add: function (n) { return n + ' Titel zu einer Playlist hinzufügen'; },
+    wd_adding: 'Wird hinzugefügt…',
+    wd_added: function (n) { return n + ' Titel zu einer neuen Playlist hinzugefügt.'; },
+    wd_add_err: 'Dieser Ordner konnte nicht hinzugefügt werden. Versuche es erneut.',
+    wd_disc: 'Server trennen', wd_disc_q: 'Server trennen?',
+    wd_disc_text: 'Der Jooki vergisst Adresse und Passwort. Bereits erstellte Playlists bleiben, aber ihre Titel können erst wieder abgespielt werden, wenn der Server erneut verbunden ist.',
+    wd_why: 'Der Jooki behält Adresse und Passwort für sich und holt jeden Titel direkt von deinem Server, wenn er ihn abspielt.',
     live: 'Live', volume: 'Lautstärke', uploading: 'Wird übertragen', processing: 'Wird auf dem Jooki verarbeitet…', done: 'Hinzugefügt', queued: 'Wartet',
     up_too_small: 'Datei ist leer oder zu klein', up_no_space: 'Nicht genug Speicherplatz auf dem Jooki', up_net: 'Übertragung fehlgeschlagen (Verbindung unterbrochen?)', up_type: 'Dieses Audioformat wird nicht unterstützt', up_unreadable: 'Datei nicht lesbar. In Google Drive? Lade sie zuerst auf das Telefon herunter', up_fail: 'Der Jooki konnte diese Datei nicht hinzufügen', up_timeout: 'Keine Antwort vom Jooki', uploads_running: 'Übertragungen laufen. Wenn du die Seite verlässt, werden sie abgebrochen.', clear_done: 'Abgeschlossene Übertragungen ausblenden', up_retrying: function (n, m) { return 'Verbindung unterbrochen, neuer Versuch (' + n + '/' + m + ')…'; }, up_retry: 'Erneut versuchen',
     wifi_good: 'Gutes Signal', wifi_fair: 'Mittleres Signal', wifi_weak: 'Schwaches Signal', wifi_advice: 'Stelle den Jooki näher an einen WLAN-Zugangspunkt. Musik funktioniert ohne WLAN. Nur diese Seite und Übertragungen benötigen es.', wifi_bt: 'Umgezogen, neuer Router oder neues Passwort? Verbinde ihn per Bluetooth von einem Android-Handy oder Computer neu: ', wifi_bt_name: function (n) { return 'In der Liste heißt er ' + n + '.'; },
@@ -725,6 +776,23 @@
     sp_change_text: 'De Jooki vergeet zijn Spotify-account. Kies daarna in de Spotify-app de Jooki vanaf het account dat je wilt: dat wordt het eigen account van de Jooki, ook na een herstart.',
     sp_change_btn: 'Account vergeten', sp_change_done: 'Klaar. Kies nu de Jooki in de Spotify-app.',
     sp_why: 'Spotify onthoudt alleen het eerste account dat de Jooki instelt. Een ander account kan erop spelen, maar alleen tot de volgende herstart.',
+    s_wd: 'Muziekserver', wd_root: 'Muziek',
+    wd_intro: 'Verbind een WebDAV-server (Nextcloud, ownCloud, Synology…): de Jooki leest je nummers er zelf van, zonder de telefoon.',
+    wd_url: 'Serveradres', wd_user: 'Gebruikersnaam', wd_pass: 'Wachtwoord',
+    wd_pass_help: 'Het wachtwoord blijft alleen op de Jooki, in een bestand dat alleen hij kan lezen. Het verlaat nooit je huis en verschijnt nergens in de app.',
+    wd_connect: 'Verbinden', wd_connecting: 'Verbinden met de server…',
+    wd_bad: 'Vul het adres (https://…), de gebruikersnaam en het wachtwoord in.',
+    wd_connected: 'Server verbonden', wd_up: 'Bovenliggende map', wd_loading: 'Map wordt gelezen…',
+    wd_timeout: 'De server antwoordde niet. Controleer het adres en het netwerk en probeer opnieuw.',
+    wd_unreachable: 'Server onbereikbaar of aanmelding geweigerd. Controleer het adres en het wachtwoord.',
+    wd_empty: 'Hier staan geen nummers of mappen.',
+    wd_add: function (n) { return n + (n > 1 ? ' nummers' : ' nummer') + ' aan een afspeellijst toevoegen'; },
+    wd_adding: 'Bezig met toevoegen…',
+    wd_added: function (n) { return n + (n > 1 ? ' nummers toegevoegd' : ' nummer toegevoegd') + ' aan een nieuwe afspeellijst.'; },
+    wd_add_err: 'Kan deze map niet toevoegen. Probeer opnieuw.',
+    wd_disc: 'Server loskoppelen', wd_disc_q: 'Server loskoppelen?',
+    wd_disc_text: 'De Jooki vergeet het adres en het wachtwoord. Al gemaakte afspeellijsten blijven, maar hun nummers kunnen pas weer afspelen als de server opnieuw is verbonden.',
+    wd_why: 'De Jooki houdt het adres en wachtwoord voor zich en haalt elk nummer rechtstreeks van je server wanneer het speelt.',
     live: 'Live', volume: 'Volume',
     uploading: 'Uploaden', processing: 'Verwerken op de Jooki…', done: 'Toegevoegd', queued: 'Wachten',
     up_too_small: 'Leeg of te klein bestand', up_no_space: 'Niet genoeg ruimte over op de Jooki',
@@ -3204,7 +3272,7 @@
   var SUBS = { sound: { title: 's_sound', page: soundPage }, play: { title: 's_play', page: playPage }, buttons: { title: 's_buttons', page: buttonsPage }, advanced: { title: 's_advanced', page: advPage }, bluetooth: { title: 's_bt', page: btPage }, night: { title: 'night_mode', page: nightPage }, airplane: { title: 'air_title', page: airPage },
                wifi: { title: 'wifi', page: wifiPage }, update: { title: 's_update', page: updateCard }, language: { title: 'language', page: langPage },
                parent: { title: 'parent_label', page: parentPage }, home: { title: 's_home', page: homePage }, addr: { title: 's_addr', page: addrPage }, maintenance: { title: 's_maint', page: maintPage }, chip: { title: 's_chip', page: chipPage },
-               theme: { title: 's_theme', page: themePage }, lights: { title: 's_lights', page: lightsPage }, mp3: { title: 's_mp3', page: mp3Page }, spotify: { title: 's_sp', page: spPage } };
+               theme: { title: 's_theme', page: themePage }, lights: { title: 's_lights', page: lightsPage }, mp3: { title: 's_mp3', page: mp3Page }, spotify: { title: 's_sp', page: spPage }, webdav: { title: 's_wd', page: wdPage } };
   var shownSub = null; // the topic page on screen: it fades in once, not at each rebuild
   function settingsPage(sub) {
     var body = SUBS[sub] ? SUBS[sub].page() : null;
@@ -3354,7 +3422,8 @@
       sect(t('s_links'), [
         sRow({ icon: 'wifi', label: t('wifi'), value: w.ssid || '—', href: '#/settings/wifi', k: 'wifinav' }),
         typeof b.state === 'number' ? sRow({ icon: 'bt', label: t('s_bt'), value: con.mac ? (con.name || t('bt_unnamed')) : t('s_none'), href: '#/settings/bluetooth', k: 'btrow' }) : null,
-        spOn() ? sRow({ icon: 'note', label: t('s_sp'), value: t(spGuest() ? 'sp_guest_v' : spSaved() ? 'sp_set' : 'sp_unset'), href: '#/settings/spotify', k: 'sprow' }) : null
+        spOn() ? sRow({ icon: 'note', label: t('s_sp'), value: t(spGuest() ? 'sp_guest_v' : spSaved() ? 'sp_set' : 'sp_unset'), href: '#/settings/spotify', k: 'sprow' }) : null,
+        wdOn() ? sRow({ icon: 'globe', label: t('s_wd'), value: obj(S.webdav).connected ? wdHost(obj(S.webdav).url) : t('s_none'), href: '#/settings/webdav', k: 'wdrow' }) : null
       ]),
       sect(t('s_general'), [
         sRow({ icon: 'up', label: t('s_update'), value: avail ? t('s_avail', upd.latest) : upd.state === 'checked' ? t('s_uptodate') : '', vcls: avail ? 'acc' : 'good', href: '#/settings/update', k: 'updnav' }),
@@ -3439,6 +3508,68 @@
         });
       } }, t('sp_change')) : null,
       h('p', { class: 'gfoot' }, t('sp_why'))];
+  }
+  // A WebDAV / Nextcloud music server (#61), only on a core that offers it (state.webdav). Connect once
+  // (address + login), browse the folders, add a whole folder to a playlist. The core fetches each song
+  // itself WITH the login, through the relay; the page lists and never sees the password again.
+  function wdOn() { return S.webdav !== undefined; }
+  function wdHost(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''); }
+  function wdDec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+  function wdName(u) { var p = String(u || '').replace(/\/+$/, ''); return wdDec(p.replace(/^.*\//, '')) || t('wd_root'); }
+  function wdParent(u, root) {
+    var p = String(u || root).replace(/\/+$/, ''), up = p.replace(/\/[^/]*$/, '') + '/';
+    return up.length < root.length ? root : up;
+  }
+  function wdConnectForm(w) {
+    if (ui.wdUrl === undefined) { ui.wdUrl = w.url || ''; ui.wdUser = w.user || ''; ui.wdPass = ''; }
+    function field(k, type, ph, extra) {
+      return h('label', { class: 'srow col' }, h('span', { class: 'lbl' }, h('span', { class: 'l1' }, t('wd_' + k))),
+        h('input', Object.assign({ class: 'input', type: type, 'data-k': 'wd' + k, autocomplete: 'off', value: ui['wd' + k.charAt(0).toUpperCase() + k.slice(1)] || '', placeholder: ph || null,
+          oninput: function (e) { ui['wd' + k.charAt(0).toUpperCase() + k.slice(1)] = e.target.value; } }, extra || {})));
+    }
+    function connect() {
+      var url = (ui.wdUrl || '').trim(), user = (ui.wdUser || '').trim();
+      if (!/^https?:\/\/\S+$/.test(url) || !user || !ui.wdPass) { toast(t('wd_bad')); return; }
+      if (send('OJ_WEBDAV_CONNECT', { url: url, user: user, password: ui.wdPass }) !== false) { ui.wdPass = ''; toast(t('wd_connecting')); }
+    }
+    return [h('p', { class: 'gfoot', style: 'margin:0 16px 14px' }, t('wd_intro')),
+      sGroup(null, [
+        field('url', 'url', 'https://cloud.example.com/remote.php/dav/files/me/Music', { inputmode: 'url', spellcheck: 'false', autocapitalize: 'none' }),
+        field('user', 'text', null, { spellcheck: 'false', autocapitalize: 'none' }),
+        field('pass', 'password')
+      ], t('wd_pass_help')),
+      h('button', { class: 'btn block primary', 'data-k': 'wdconnect', onclick: connect }, t('wd_connect')),
+      h('p', { class: 'gfoot' }, t('wd_why'))];
+  }
+  function wdPage() {
+    if (!wdOn()) return null;
+    var w = obj(S.webdav);
+    if (!w.connected && !w.url) return wdConnectForm(w);
+    var b = obj(w.browse), atRoot = !b.url || b.url === w.url, here = wdName(b.url || w.url);
+    var folders = arr(b.folders), files = arr(b.files), rows = [];
+    if (!atRoot) rows.push(sRow({ icon: 'up', label: t('wd_up'), nochev: true, k: 'wdup', disabled: b.pending ? 'disabled' : null,
+      onclick: function () { send('OJ_WEBDAV_LIST', { url: wdParent(b.url, w.url) }); } }));
+    folders.forEach(function (f) {
+      rows.push(sRow({ icon: 'list', label: f.name, k: 'wdf-' + f.url, disabled: b.pending ? 'disabled' : null,
+        onclick: function () { send('OJ_WEBDAV_LIST', { url: f.url }); } }));
+    });
+    files.forEach(function (f) { rows.push(sRow({ icon: 'note', label: f.name, value: f.size ? fmtBytes(f.size) : null, k: 'wdfile-' + f.url })); });
+    return [
+      h('div', { class: 'statuscard', 'data-k': 'wdcard' }, h('div', { class: 'bigico green' }, icon('globe')),
+        h('b', { 'data-k': 'wdstate' }, t('wd_connected')), h('p', null, wdHost(w.url) + (w.user ? ' · ' + w.user : ''))),
+      h('div', { class: 'gtitle', 'data-k': 'wdhere' }, here),
+      b.pending ? h('p', { class: 'gfoot', 'data-k': 'wdload' }, t('wd_loading'))
+        : b.error ? h('p', { class: 'gfoot accent-text', 'data-k': 'wderr' }, t(b.error === 'timeout' ? 'wd_timeout' : 'wd_unreachable')) : null,
+      rows.length ? sGroup(null, rows) : (!b.pending && !b.error ? h('p', { class: 'gfoot', 'data-k': 'wdempty' }, t('wd_empty')) : null),
+      files.length && !b.pending ? h('button', { class: 'btn block primary', 'data-k': 'wdadd', onclick: function () {
+        if (send('OJ_WEBDAV_ADD', { url: b.url, title: here }) !== false) toast(t('wd_adding'));
+      } }, t('wd_add', files.length)) : null,
+      b.added ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdadded' }, t('wd_added', b.added)) : null,
+      b.add_error ? h('p', { class: 'gfoot accent-text', 'data-k': 'wdadderr' }, t('wd_add_err')) : null,
+      h('button', { class: 'btn block danger', 'data-k': 'wddisc', onclick: function () {
+        confirmBox(t('wd_disc_q'), t('wd_disc_text'), t('wd_disc'), true).then(function (ok) { if (ok) send('OJ_WEBDAV_DISCONNECT', {}); });
+      } }, t('wd_disc')),
+      h('p', { class: 'gfoot' }, t('wd_why'))];
   }
   // Bluetooth speaker or headphones (docs/26), only on a core that offers it. The ESP32 plays to the
   // speaker by itself once connected, and reconnects to it when it comes back.

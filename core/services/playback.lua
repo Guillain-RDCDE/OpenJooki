@@ -68,7 +68,7 @@ local function describe(doc, playlist_id, p, index, queue_pos, n)
   if t.isUrl then uri = t.filename else uri = "file://" .. tostring(t.filename or "") end
   return {
     playlist = playlist_id, index = index, queue_pos = queue_pos, track = tid, uri = uri,
-    service = t.isUrl and "STREAM" or "FILE", audiobook = p.audiobook == true,
+    service = t.isUrl and "STREAM" or "FILE", webdav = t.webdav == true or nil, audiobook = p.audiobook == true,
     title = t.title, album = t.album, artist = t.artist,
     duration_ms = math.floor((tonumber(t.duration) or 0) * 1000),
     has_next = queue_pos < n, has_prev = queue_pos > 1,
@@ -170,7 +170,20 @@ local function start(doc, pb, playlist_id, opts)
   pb.resume_ms = seek_ms
   pb.paused_by, pb.paused_at, pb.song_replaced = nil, nil, nil
   if pb.sys and not pb.sys.after then pb.sys = nil end   -- "play" ends a sound still going
-  cmds[#cmds + 1] = cmd_audio("play", MUSIC, now.uri)
+  -- WebDAV (#61): the server speaks http(s) with a password; the player has no TLS and must not
+  -- see the credentials. curl (-K cred) fetches the song and our web server hands it over as it
+  -- comes (adapters.httpd /relay/), exactly like the UPNP relay but authenticated.
+  if now.webdav and type(now.uri) == "string" and now.uri:match("^https?://") then
+    local cfg = doc.config or {}
+    local cred = cfg.webdav_cred_file
+    if cred and cred ~= "" then
+      pb.relay_seq = (tonumber(pb.relay_seq) or 0) % 1000000000 + 1
+      now.relay_uri = string.format("http://127.0.0.1:%d/relay/%d", tonumber(cfg.http_port) or 80, pb.relay_seq)
+      cmds[#cmds + 1] = { kind = "shell", action = "relay_start", args = { dir = cfg.relay_dir, id = pb.relay_seq, url = now.uri,
+                          max_bytes = math.floor((tonumber(cfg.relay_max_mb) or 600) * 1048576), cred = cred } }
+    end
+  end
+  cmds[#cmds + 1] = cmd_audio("play", MUSIC, now.relay_uri or now.uri)
   cmds[#cmds + 1] = emit("playback.changed", { state = "starting" })
   return { state = st(pb), commands = cmds }
 end

@@ -31,7 +31,7 @@
   var SUBS = { sound: { title: 's_sound', page: soundPage }, play: { title: 's_play', page: playPage }, buttons: { title: 's_buttons', page: buttonsPage }, advanced: { title: 's_advanced', page: advPage }, bluetooth: { title: 's_bt', page: btPage }, night: { title: 'night_mode', page: nightPage }, airplane: { title: 'air_title', page: airPage },
                wifi: { title: 'wifi', page: wifiPage }, update: { title: 's_update', page: updateCard }, language: { title: 'language', page: langPage },
                parent: { title: 'parent_label', page: parentPage }, home: { title: 's_home', page: homePage }, addr: { title: 's_addr', page: addrPage }, maintenance: { title: 's_maint', page: maintPage }, chip: { title: 's_chip', page: chipPage },
-               theme: { title: 's_theme', page: themePage }, lights: { title: 's_lights', page: lightsPage }, mp3: { title: 's_mp3', page: mp3Page }, spotify: { title: 's_sp', page: spPage } };
+               theme: { title: 's_theme', page: themePage }, lights: { title: 's_lights', page: lightsPage }, mp3: { title: 's_mp3', page: mp3Page }, spotify: { title: 's_sp', page: spPage }, webdav: { title: 's_wd', page: wdPage } };
   var shownSub = null; // the topic page on screen: it fades in once, not at each rebuild
   function settingsPage(sub) {
     var body = SUBS[sub] ? SUBS[sub].page() : null;
@@ -181,7 +181,8 @@
       sect(t('s_links'), [
         sRow({ icon: 'wifi', label: t('wifi'), value: w.ssid || '—', href: '#/settings/wifi', k: 'wifinav' }),
         typeof b.state === 'number' ? sRow({ icon: 'bt', label: t('s_bt'), value: con.mac ? (con.name || t('bt_unnamed')) : t('s_none'), href: '#/settings/bluetooth', k: 'btrow' }) : null,
-        spOn() ? sRow({ icon: 'note', label: t('s_sp'), value: t(spGuest() ? 'sp_guest_v' : spSaved() ? 'sp_set' : 'sp_unset'), href: '#/settings/spotify', k: 'sprow' }) : null
+        spOn() ? sRow({ icon: 'note', label: t('s_sp'), value: t(spGuest() ? 'sp_guest_v' : spSaved() ? 'sp_set' : 'sp_unset'), href: '#/settings/spotify', k: 'sprow' }) : null,
+        wdOn() ? sRow({ icon: 'globe', label: t('s_wd'), value: obj(S.webdav).connected ? wdHost(obj(S.webdav).url) : t('s_none'), href: '#/settings/webdav', k: 'wdrow' }) : null
       ]),
       sect(t('s_general'), [
         sRow({ icon: 'up', label: t('s_update'), value: avail ? t('s_avail', upd.latest) : upd.state === 'checked' ? t('s_uptodate') : '', vcls: avail ? 'acc' : 'good', href: '#/settings/update', k: 'updnav' }),
@@ -266,6 +267,68 @@
         });
       } }, t('sp_change')) : null,
       h('p', { class: 'gfoot' }, t('sp_why'))];
+  }
+  // A WebDAV / Nextcloud music server (#61), only on a core that offers it (state.webdav). Connect once
+  // (address + login), browse the folders, add a whole folder to a playlist. The core fetches each song
+  // itself WITH the login, through the relay; the page lists and never sees the password again.
+  function wdOn() { return S.webdav !== undefined; }
+  function wdHost(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''); }
+  function wdDec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+  function wdName(u) { var p = String(u || '').replace(/\/+$/, ''); return wdDec(p.replace(/^.*\//, '')) || t('wd_root'); }
+  function wdParent(u, root) {
+    var p = String(u || root).replace(/\/+$/, ''), up = p.replace(/\/[^/]*$/, '') + '/';
+    return up.length < root.length ? root : up;
+  }
+  function wdConnectForm(w) {
+    if (ui.wdUrl === undefined) { ui.wdUrl = w.url || ''; ui.wdUser = w.user || ''; ui.wdPass = ''; }
+    function field(k, type, ph, extra) {
+      return h('label', { class: 'srow col' }, h('span', { class: 'lbl' }, h('span', { class: 'l1' }, t('wd_' + k))),
+        h('input', Object.assign({ class: 'input', type: type, 'data-k': 'wd' + k, autocomplete: 'off', value: ui['wd' + k.charAt(0).toUpperCase() + k.slice(1)] || '', placeholder: ph || null,
+          oninput: function (e) { ui['wd' + k.charAt(0).toUpperCase() + k.slice(1)] = e.target.value; } }, extra || {})));
+    }
+    function connect() {
+      var url = (ui.wdUrl || '').trim(), user = (ui.wdUser || '').trim();
+      if (!/^https?:\/\/\S+$/.test(url) || !user || !ui.wdPass) { toast(t('wd_bad')); return; }
+      if (send('OJ_WEBDAV_CONNECT', { url: url, user: user, password: ui.wdPass }) !== false) { ui.wdPass = ''; toast(t('wd_connecting')); }
+    }
+    return [h('p', { class: 'gfoot', style: 'margin:0 16px 14px' }, t('wd_intro')),
+      sGroup(null, [
+        field('url', 'url', 'https://cloud.example.com/remote.php/dav/files/me/Music', { inputmode: 'url', spellcheck: 'false', autocapitalize: 'none' }),
+        field('user', 'text', null, { spellcheck: 'false', autocapitalize: 'none' }),
+        field('pass', 'password')
+      ], t('wd_pass_help')),
+      h('button', { class: 'btn block primary', 'data-k': 'wdconnect', onclick: connect }, t('wd_connect')),
+      h('p', { class: 'gfoot' }, t('wd_why'))];
+  }
+  function wdPage() {
+    if (!wdOn()) return null;
+    var w = obj(S.webdav);
+    if (!w.connected && !w.url) return wdConnectForm(w);
+    var b = obj(w.browse), atRoot = !b.url || b.url === w.url, here = wdName(b.url || w.url);
+    var folders = arr(b.folders), files = arr(b.files), rows = [];
+    if (!atRoot) rows.push(sRow({ icon: 'up', label: t('wd_up'), nochev: true, k: 'wdup', disabled: b.pending ? 'disabled' : null,
+      onclick: function () { send('OJ_WEBDAV_LIST', { url: wdParent(b.url, w.url) }); } }));
+    folders.forEach(function (f) {
+      rows.push(sRow({ icon: 'list', label: f.name, k: 'wdf-' + f.url, disabled: b.pending ? 'disabled' : null,
+        onclick: function () { send('OJ_WEBDAV_LIST', { url: f.url }); } }));
+    });
+    files.forEach(function (f) { rows.push(sRow({ icon: 'note', label: f.name, value: f.size ? fmtBytes(f.size) : null, k: 'wdfile-' + f.url })); });
+    return [
+      h('div', { class: 'statuscard', 'data-k': 'wdcard' }, h('div', { class: 'bigico green' }, icon('globe')),
+        h('b', { 'data-k': 'wdstate' }, t('wd_connected')), h('p', null, wdHost(w.url) + (w.user ? ' · ' + w.user : ''))),
+      h('div', { class: 'gtitle', 'data-k': 'wdhere' }, here),
+      b.pending ? h('p', { class: 'gfoot', 'data-k': 'wdload' }, t('wd_loading'))
+        : b.error ? h('p', { class: 'gfoot accent-text', 'data-k': 'wderr' }, t(b.error === 'timeout' ? 'wd_timeout' : 'wd_unreachable')) : null,
+      rows.length ? sGroup(null, rows) : (!b.pending && !b.error ? h('p', { class: 'gfoot', 'data-k': 'wdempty' }, t('wd_empty')) : null),
+      files.length && !b.pending ? h('button', { class: 'btn block primary', 'data-k': 'wdadd', onclick: function () {
+        if (send('OJ_WEBDAV_ADD', { url: b.url, title: here }) !== false) toast(t('wd_adding'));
+      } }, t('wd_add', files.length)) : null,
+      b.added ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdadded' }, t('wd_added', b.added)) : null,
+      b.add_error ? h('p', { class: 'gfoot accent-text', 'data-k': 'wdadderr' }, t('wd_add_err')) : null,
+      h('button', { class: 'btn block danger', 'data-k': 'wddisc', onclick: function () {
+        confirmBox(t('wd_disc_q'), t('wd_disc_text'), t('wd_disc'), true).then(function (ok) { if (ok) send('OJ_WEBDAV_DISCONNECT', {}); });
+      } }, t('wd_disc')),
+      h('p', { class: 'gfoot' }, t('wd_why'))];
   }
   // Bluetooth speaker or headphones (docs/26), only on a core that offers it. The ESP32 plays to the
   // speaker by itself once connected, and reconnects to it when it comes back.

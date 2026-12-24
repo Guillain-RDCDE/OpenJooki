@@ -109,7 +109,8 @@ describe("relay (#50) — the shell action", function()
   it("takes an https address and nothing a shell could read as more", function()
     local ok = { dir = "/jooki/external/oj-relay", id = 3, url = "https://cdn.example/a.flac?t=1&s=x%20y", max_bytes = 1000 }
     local a = argv(ok)
-    assert_eq(a[1], "sh"); assert_eq(a[#a - 1], ok.url); assert_eq(a[#a], "1000")
+    -- argv tail: ... url, max_bytes, cred-or-"", protos (#61 added the last two; https-only without a login)
+    assert_eq(a[1], "sh"); assert_eq(a[#a - 3], ok.url); assert_eq(a[#a - 2], "1000"); assert_eq(a[#a - 1], ""); assert_eq(a[#a], "=https")
     for _, bad in ipairs({ "http://cdn.example/a.flac", "https://a/b c", "https://a/b'c", "https://a/$(x)`y`", "file:///etc/shadow", "https://a/\nb" }) do
       local u = {}; for k, v in pairs(ok) do u[k] = v end
       u.url = bad

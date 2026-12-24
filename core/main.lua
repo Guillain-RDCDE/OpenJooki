@@ -123,6 +123,8 @@ require("services.network").install(api, dispatch)
 require("services.bluetooth").install(api, dispatch)
 -- the UPnP player (#29): off until Settings > Play from other apps; its network side is adapters.upnp
 require("services.upnp").install(api, dispatch)
+-- the WebDAV / Nextcloud music server (#61): off until an account is set in Settings > Integrations
+require("services.webdav").install(api, dispatch)
 mark("services")
 
 -- health: every 60 s, memory and bus statistics into the state
@@ -230,6 +232,7 @@ local boot_event = {
   library = { playlists = read_or_empty(data_dir .. "/playlists.json"), tracks = read_or_empty(data_dir .. "/tracks.json"),
               tokens = read_or_empty(data_dir .. "/tokens.json") },
   audiocfg = read_or_empty(data_dir .. "/audiocfg.json"),
+  webdav = read_or_empty(data_dir .. "/webdav.json"),
   resume = read_or_empty(data_dir .. "/resume.json"),
   bedtime = read_or_empty(data_dir .. "/bedtime.json"),
   system = { tracks = system_tracks },

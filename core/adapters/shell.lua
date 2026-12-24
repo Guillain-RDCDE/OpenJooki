@@ -24,6 +24,12 @@ local function is_relay_url(s)
   return type(s) == "string" and #s <= 2048 and s:match("^https://[%w%[]") ~= nil and not s:find("[%c%s'\"\\`]")
 end
 shell.is_relay_url = is_relay_url
+-- a WebDAV music server (#61): like the relay, but http is allowed too (a server on the home network).
+-- The login never rides here: it is in a curl config file (-K), out of the process list.
+local function is_webdav_url(s)
+  return type(s) == "string" and #s <= 2048 and s:match("^https?://[%w%[]") ~= nil and not s:find("[%c%s'\"\\`]")
+end
+shell.is_webdav_url = is_webdav_url
 
 -- name -> { argv = function(args) -> list | nil, err ; background = bool }
 shell.ACTIONS = {
@@ -181,11 +187,21 @@ esac]], "chip_trial", a.out, a.op, a.url or "" } end, background = true },
   -- a song an app sent over https (#50): the player has no TLS, curl has. curl writes it to the music
   -- card as it comes, and the web server hands it to the player over http while it grows
   -- (adapters.httpd /relay/). One at a time: the one before is stopped and removed.
+  -- `cred` (a curl config file, #61 WebDAV): present -> the song needs a login (http allowed, the
+  -- login stays in the file, never in the process list); absent -> the #50 relay, https only.
   relay_start    = { argv = function(a)
-    if not is_path(a.dir) or not is_relay_id(a.id) or not is_relay_url(a.url) then return nil, "bad relay" end
+    if not is_path(a.dir) or not is_relay_id(a.id) then return nil, "bad relay" end
     if type(a.max_bytes) ~= "number" or a.max_bytes < 1 or a.max_bytes % 1 ~= 0 then return nil, "bad relay" end
+    local protos
+    if a.cred ~= nil then
+      if not is_path(a.cred) or not is_webdav_url(a.url) then return nil, "bad relay" end
+      protos = "=http,https"
+    else
+      if not is_relay_url(a.url) then return nil, "bad relay" end
+      protos = "=https"
+    end
     return { "sh", "-c", [=[
-D="$1"; F="$1/r-$2"; U="$3"; M="$4"
+D="$1"; F="$1/r-$2"; U="$3"; M="$4"; K="$5"; P="$6"
 mkdir -p "$D" || exit 1
 for p in "$D"/r-*.pid; do
   C=$(cat "$p" 2>/dev/null)
@@ -193,13 +209,42 @@ for p in "$D"/r-*.pid; do
 done
 rm -f "$D"/r-*
 : > "$F"
-(
-  curl -sSL --fail --proto =https --proto-redir =https --connect-timeout 15 --max-filesize "$M" -D "$F.h" -o "$F" "$U" </dev/null >/dev/null 2>"$F.err" &
-  C=$!; echo "$C" > "$F.pid"
-  wait "$C"; echo "$?" > "$F.end"; rm -f "$F.pid"
-) </dev/null >/dev/null 2>&1 &
-exit 0]=], "relay_start", a.dir, tostring(a.id), a.url, string.format("%d", a.max_bytes) }
+if [ -n "$K" ]; then
+  (
+    curl -sSL --fail --proto "$P" --proto-redir "$P" --connect-timeout 15 --max-filesize "$M" -K "$K" -D "$F.h" -o "$F" "$U" </dev/null >/dev/null 2>"$F.err" &
+    C=$!; echo "$C" > "$F.pid"
+    wait "$C"; echo "$?" > "$F.end"; rm -f "$F.pid"
+  ) </dev/null >/dev/null 2>&1 &
+else
+  (
+    curl -sSL --fail --proto "$P" --proto-redir "$P" --connect-timeout 15 --max-filesize "$M" -D "$F.h" -o "$F" "$U" </dev/null >/dev/null 2>"$F.err" &
+    C=$!; echo "$C" > "$F.pid"
+    wait "$C"; echo "$?" > "$F.end"; rm -f "$F.pid"
+  ) </dev/null >/dev/null 2>&1 &
+fi
+exit 0]=], "relay_start", a.dir, tostring(a.id), a.url, string.format("%d", a.max_bytes), a.cred or "", protos }
   end, background = true },
+  -- WebDAV music server (#61): the Jooki lists a folder itself (PROPFIND depth 1), login in the curl
+  -- config file (-K, out of the process list), the XML answer written atomically for the core to read.
+  -- `<oj-error/>` is written instead when the server could not be reached or refused.
+  webdav_list    = { argv = function(a)
+    if not is_webdav_url(a.url) or not is_path(a.cred) or not is_path(a.out) then return nil, "bad webdav" end
+    return { "sh", "-c", [=[
+U="$1"; K="$2"; O="$3"
+if curl -sS --fail --proto =http,https --proto-redir =http,https --connect-timeout 10 --max-time 25 \
+  -X PROPFIND -H 'Depth: 1' -H 'Content-Type: application/xml' \
+  --data '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:getcontentlength/><d:getcontenttype/></d:prop></d:propfind>' \
+  -K "$K" "$U" -o "$O.tmp" 2>"$O.err"; then
+  mv -f "$O.tmp" "$O"
+else
+  printf '<oj-error/>' > "$O.tmp" && mv -f "$O.tmp" "$O"
+fi]=], "webdav_list", a.url, a.cred, a.out }
+  end, background = true },
+  -- the WebDAV login file written by the core (files.write_text): make it readable by root only
+  webdav_cred_finalize = { argv = function(a)
+    if not is_path(a.path) then return nil, "bad path" end
+    return { "sh", "-c", 'chmod 600 "$1" 2>/dev/null; echo ok', "webdav_cred_finalize", a.path }
+  end },
   -- the logs the original system piled up (docs/20): the Papertrail queue and the never-rotated file, once at boot;
   -- and the Wi-Fi chip's dumps of its network slots (name and password in hex), which syslog-ng.conf now drops:
   -- rewritten in place (cat >), as syslog-ng keeps today's file open

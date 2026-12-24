@@ -208,6 +208,19 @@ function ops.playlist_add_stream(lib, id, title, url, now)
   return tid
 end
 
+-- A song on a WebDAV / Nextcloud music server (#61, services.webdav): a stream track the Jooki pulls
+-- itself WITH the account's login, so it is marked `webdav` -> services.playback fetches it through
+-- the relay (adapters.shell relay_start with the curl config file), never straight like a web radio.
+function ops.add_webdav_track(lib, id, title, url, now)
+  local p = lib.playlists[id]
+  if not p or id == TRASH or is_jplay(p) then return nil end
+  if not is_url(url) then return nil end
+  local tid = unique_id(lib, "stream_", now)
+  lib.tracks[tid] = { title = (clean_title(title, 200) or url), filename = url, isUrl = true, webdav = true }
+  table.insert(p.tracks, tid)
+  return tid
+end
+
 --- Update title / character / audiobook / resume / playback modes / track order. Returns true, { removed_files = {...} }.
 local VOLUME_STEP_MAX = 30   -- a playlist's own volume (#59): at most 30 steps (12 dB) either way
 ops.VOLUME_STEP_MAX = VOLUME_STEP_MAX

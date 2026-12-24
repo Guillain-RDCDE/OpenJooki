@@ -1,5 +1,9 @@
 # OpenJooki — Changelog
 
+## Next release
+- **A Jooki waiting for music that never comes switches off.** A web radio whose address no longer works, a song missing from the card, a song from another app whose server is gone: the Jooki believed it was still playing, and on battery it stayed on until the battery ran low. It now switches off after 15 minutes without a sound, as when nothing plays. Music that really plays never switches it off, however long; plugged in, it stays on as before.
+- For the tinkerers: in `device.power`, a file, a web radio or a song from an app counts as activity only while its position moves (`audio_ctrl` reports it about every second while it plays), checked every 30 s; `playing` without any position yet still counts. A song started from an app (UPnP) counts as activity once, like a token or the page, so it always has 15 minutes to be heard. Spotify and Deezer are believed as before. The log line `device.inactivity_off` then says `stalled=STREAM` (or `FILE`, `UPNP`).
+
 ## OpenJooki 2.5.23 (24 December 2026) — Moving a song in a long list
 - **Moving a song in a long playlist.** When the page had to scroll, the song you were moving slipped away from your mouse or finger and stopped. It now stays under it, and the list keeps scrolling while you hold the song near the top or the bottom of the screen, faster closer to the edge (#60, thank you Stitch10925).
 - For the tinkerers: `12-drag-reorder.js` counts the row's position in the page (`clientY + scrollY`), scrolls from `requestAnimationFrame` at a speed in pixels per second, and keeps the row inside the list. e2e E6b: a list of 40 songs, up and down.

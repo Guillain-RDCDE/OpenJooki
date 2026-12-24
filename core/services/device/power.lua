@@ -1,7 +1,8 @@
 -- services.device.power: battery, cable, charging, heat, inactivity, and the power-off sequence.
 -- Owns:
 --   state.power    = { connected, charging, level = { mv, p, t }, warned_at }
---   state.activity = { last, warned, buttons = { [name] = down_at } }   (buttons is services.device.buttons')
+--   state.activity = { last, warned, place, buttons = { [name] = down_at } }   (buttons is services.device.buttons';
+--     place = where the music was at the last inactivity check)
 --   state.token_off_int = { waiting } | { quiet }   (switch off when the token is taken off, #52)
 -- The volume chain (audiocfg) stays the facade's, services.device: it is asked for at call time, never
 -- at load time, since the facade requires this module. Installed by services.device, which re-exports
@@ -97,6 +98,23 @@ function power.on_charging(doc, ev)
   return { state = { power = p }, commands = cmds }
 end
 
+-- The services audio_ctrl plays. While its pipeline plays, it reports the position about every second
+-- (a file, a web radio, a song from an app alike), and a pipeline that starts to play always says
+-- "playing" first (audio_ctrl.c: gstj_update_position, cb_state_changed). Spotify and Deezer are
+-- closed programs: nothing proves that they are silent, so their word is taken as it is.
+local AUDIO_CTRL = { FILE = true, STREAM = true, UPNP = true }
+
+--- Does what plays keep the Jooki awake? Not a song that never starts (a dead address, an app gone
+--- during a pause) or that stands still: the state alone would hold the Jooki on until its battery
+--- runs low. `place` is the position at the last check; "playing" without a position yet counts.
+local function sounding(doc, place)
+  if not util.is_playing(doc) then return false end
+  local pb = doc.playback
+  if not (pb.now and AUDIO_CTRL[pb.now.service]) then return true end
+  local ms = tonumber(pb.position_ms) or 0
+  return ms ~= place or (ms == 0 and pb.state == "playing")
+end
+
 --- Inactivity (every 30 s): 14 min -> warning lights, 15 min -> power off, unless kept awake.
 function power.on_inactivity(doc, ev)
   if doc.flags and doc.flags.STAY_ON then return nil end
@@ -104,16 +122,20 @@ function power.on_inactivity(doc, ev)
   -- a connected Bluetooth speaker no longer keeps it awake (1.x did): the chip reconnects it
   -- by itself, so a Jooki idle next to its speaker would never switch off (docs/26)
   local plugged = doc.power and doc.power.connected
-  if util.is_playing(doc) or plugged then
+  if sounding(doc, act.place) or plugged then
     if act.last ~= ev.now then
-      local a2 = activity_of(doc); a2.last = ev.now
+      local a2 = activity_of(doc)
+      -- warned: a radio that comes back by itself is warned again before the next power-off
+      a2.last, a2.warned, a2.place = ev.now, nil, tonumber((doc.playback or {}).position_ms) or 0
       return { state = { activity = a2 } }
     end
     return nil
   end
   local idle = ev.now - (act.last or 0)
   if idle >= cfg(doc, "inactivity_off_s", 900) then
-    return { commands = { { kind = "log", level = "info", key = "device.inactivity_off", fields = { idle_s = math.floor(idle) } },
+    -- stalled: what was still said to play, without a sound (sounding)
+    local stalled = util.is_playing(doc) and doc.playback.now.service or nil
+    return { commands = { { kind = "log", level = "info", key = "device.inactivity_off", fields = { idle_s = math.floor(idle), stalled = stalled } },
                           emit("power.off_request", { reason = "inactivity" }) } }
   end
   if idle >= cfg(doc, "inactivity_warn_s", 840) and not act.warned then

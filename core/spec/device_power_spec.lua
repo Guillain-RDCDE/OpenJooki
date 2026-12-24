@@ -209,3 +209,182 @@ describe("services.device.power — an open page does not keep the Jooki awake (
     assert_true(has(power.on_inactivity(doc, { now = 1001 }), "emit"))
   end)
 end)
+
+describe("services.device.power — music that never starts, or stands still, does not keep the Jooki awake", function()
+  local playback = require("services.playback")
+  local streaming = require("services.streaming")
+  local upnp = require("services.upnp")
+
+  local function apply(doc, r)
+    for k, v in pairs((r and r.state) or {}) do doc[k] = v end
+    return doc
+  end
+  local function playing(service, state, o)
+    o = o or {}
+    return { config = {}, flags = o.flags or {}, audiocfg = { volume = 40 }, power = { connected = o.plugged == true }, activity = { last = 0 },
+             playback = { state = state or "starting", position_ms = 0, now = { service = service, uri = "x" } } }
+  end
+  local function engine(doc, kind, ms) return apply(doc, playback.on_audio(doc, { type = "audio." .. kind, id = 7, ms = ms })) end
+  -- the inactivity check every 30 s up to `to`; `each(t)` is what happens in between. Returns when it
+  -- switched off (doc.why: the log line's fields).
+  local function live(doc, from, to, each)
+    for t = from + 30, to, 30 do
+      if each then each(t) end
+      local r = power.on_inactivity(doc, { now = t })
+      apply(doc, r)
+      local off = find(r, "emit")
+      if off and off.event.type == "power.off_request" then doc.why = find(r, "log").fields; return t end
+    end
+    return nil
+  end
+  local HOURS = 6 * 3600
+
+  for _, service in ipairs({ "FILE", "STREAM", "UPNP" }) do
+    it(service .. ": hours of music, its position moving: never off", function()
+      local doc = playing(service)
+      engine(doc, "playing")
+      assert_nil(live(doc, 0, HOURS, function(t) engine(doc, "position", t * 1000) end))
+    end)
+
+    it(service .. ": one song again and again, shorter than a check: never off", function()
+      local doc = playing(service)
+      engine(doc, "playing")
+      assert_nil(live(doc, 0, HOURS, function(t) engine(doc, "position", (t * 1000) % 7001) end))
+    end)
+
+    it(service .. ": it never starts: off after 15 minutes, and the log says why", function()
+      local doc = playing(service)
+      engine(doc, "starting")
+      local off = live(doc, 0, HOURS)
+      assert_eq(off, 930); assert_eq(doc.why, { idle_s = 900, stalled = service })
+    end)
+
+    it(service .. ": it stands still after an hour: off 15 minutes later", function()
+      for _, state in ipairs({ "playing", "starting" }) do
+        local doc = playing(service)
+        engine(doc, "playing")
+        assert_nil(live(doc, 0, 3600, function(t) engine(doc, "position", t * 1000) end))
+        engine(doc, state)
+        local off = live(doc, 3600, HOURS)
+        assert_true(off >= 4500 and off <= 4530, "off at " .. tostring(off)); assert_eq(doc.why.stalled, service)
+      end
+    end)
+
+    it(service .. ": it comes back before the 15 minutes: it stays on, and the next silence is warned again", function()
+      local doc = playing(service)
+      engine(doc, "playing"); engine(doc, "position", 5000); engine(doc, "starting")
+      assert_nil(live(doc, 0, 870))
+      assert_true(doc.activity.warned)
+      engine(doc, "playing")
+      assert_nil(live(doc, 870, HOURS, function(t) engine(doc, "position", t * 1000) end))
+      assert_nil(doc.activity.warned)
+    end)
+
+    it(service .. ": \"playing\" without any position is believed, as before", function()
+      local doc = playing(service)
+      engine(doc, "playing")
+      assert_nil(live(doc, 0, HOURS))
+    end)
+
+    it(service .. ": paused: off after 15 minutes, as before", function()
+      local doc = playing(service)
+      engine(doc, "playing"); engine(doc, "position", 5000)
+      apply(doc, power.on_inactivity(doc, { now = 30 }))
+      engine(doc, "paused")
+      local off = live(doc, 30, HOURS)
+      assert_eq(off, 930); assert_eq(doc.why, { idle_s = 900 })
+    end)
+
+    it(service .. ": plugged in, or STAY_ON: never off, even standing still", function()
+      assert_nil(live(playing(service, "starting", { plugged = true }), 0, HOURS))
+      assert_nil(live(playing(service, "starting", { flags = { STAY_ON = true } }), 0, HOURS))
+    end)
+  end
+
+  it("a dead address: the engine says error, then starting, and nothing more", function()
+    for _, service in ipairs({ "FILE", "STREAM", "UPNP" }) do
+      local doc = playing(service)
+      engine(doc, "error"); engine(doc, "starting")
+      assert_eq(live(doc, 0, HOURS), 930, service)
+    end
+  end)
+
+  it("a song from an app paused, its server gone meanwhile: the engine starts it again in vain", function()
+    local doc = playing("UPNP")
+    engine(doc, "playing"); engine(doc, "position", 5000)
+    apply(doc, power.on_inactivity(doc, { now = 30 }))
+    engine(doc, "paused"); engine(doc, "error"); engine(doc, "starting")
+    assert_eq(doc.playback.state, "starting")
+    local off = live(doc, 30, HOURS)
+    assert_true(off and off <= 990, "off at " .. tostring(off))
+  end)
+
+  -- on battery, quiet for almost 15 minutes: something starts at 895 s, still "starting" at the 900 s check
+  local function quiet_then(start)
+    local doc = { config = {}, flags = {}, audiocfg = { volume = 40, upnp = true }, power = { connected = true }, activity = {},
+                  playback = { state = "idle", position_ms = 0 }, library = { tracks = { t = { filename = "http://x/r", isUrl = true } }, playlists = { p = { tracks = { "t" } } } } }
+    apply(doc, power.on_inactivity(doc, { now = 0 }))   -- taken off its charger
+    doc.power = { connected = false }
+    assert_nil(live(doc, 0, 870))
+    start(doc, 895)
+    engine(doc, "starting")
+    assert_eq(doc.playback.state, "starting")
+    return doc
+  end
+  local function app(doc, act, now, uri) return apply(doc, upnp.on_action(doc, { type = "upnp.action", act = act, uri = uri, info = {}, now = now })) end
+  local STARTS = {
+    ["an app (UPnP)"] = function(doc, t) app(doc, "set_uri", t - 1, "http://x/a.mp3"); app(doc, "play", t) end,
+    ["a token"] = function(doc, t)
+      local ev = { type = "playback.request", playlist = "p", now = t }
+      apply(doc, playback.on_request(doc, ev)); apply(doc, power.on_activity(doc, ev))
+    end,
+    ["the page"] = function(doc, t)
+      apply(doc, playback.on_request(doc, { playlist = "p", now = t })); apply(doc, power.on_command(doc, { type = "v1.cmd", name = "PLAYLIST_PLAY", now = t }))
+    end,
+  }
+  for who, start in pairs(STARTS) do
+    it(who .. " starts a song just before the 15 minutes: it has 15 whole minutes to be heard", function()
+      local doc = quiet_then(start)
+      assert_nil(live(doc, 870, 1770))
+      engine(doc, "playing")
+      assert_nil(live(doc, 1770, HOURS, function(t) engine(doc, "position", t * 1000) end))
+    end)
+
+    it(who .. " starts a dead one: 15 minutes, once, however often the engine tries again", function()
+      local doc = quiet_then(start)
+      assert_eq(live(doc, 870, HOURS, function() engine(doc, "starting") end), 1800)
+    end)
+  end
+
+  it("an app says Play again and again to a song that never comes: off all the same; another song: 15 minutes more", function()
+    local doc = quiet_then(STARTS["an app (UPnP)"])
+    assert_eq(live(doc, 870, HOURS, function(t) app(doc, "play", t) end), 1800)
+    doc = quiet_then(STARTS["an app (UPnP)"])
+    assert_nil(live(doc, 870, 1770))
+    app(doc, "set_uri", 1790, "http://x/b.mp3")
+    assert_eq(live(doc, 1770, HOURS), 2700)
+  end)
+
+  it("an app plays its paused song again just before the 15 minutes: not switched off under it", function()
+    local doc = quiet_then(STARTS["an app (UPnP)"])
+    engine(doc, "playing"); engine(doc, "position", 5000); assert_nil(live(doc, 870, 900)); engine(doc, "paused")
+    assert_nil(live(doc, 900, 1770))
+    app(doc, "play", 1795)
+    assert_nil(live(doc, 1770, 1800))
+    engine(doc, "playing")
+    assert_nil(live(doc, 1800, HOURS, function(t) engine(doc, "position", t * 1000) end))
+  end)
+
+  it("Spotify and Deezer are believed: never off while they say they play, even without a position", function()
+    for _, state in ipairs({ "starting", "playing" }) do
+      for _, service in ipairs({ "SPOTIFY", "DEEZER" }) do
+        assert_nil(live(playing(service, state), 0, HOURS), service)
+      end
+    end
+    local doc = playing("SPOTIFY", "playing")
+    doc.spotify = { active = true, playing = true }
+    assert_nil(live(doc, 0, HOURS, function(t) apply(doc, streaming.on_spotify(doc, { type = "spotify.position", ms = t * 1000, now = t })) end))
+    apply(doc, streaming.on_spotify(doc, { type = "spotify.paused", now = HOURS }))
+    assert_eq(live(doc, HOURS, 2 * HOURS), HOURS + 900)
+  end)
+end)

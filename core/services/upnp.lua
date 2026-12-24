@@ -552,19 +552,25 @@ function upnp.on_action(doc, ev)
   local pb = doc.playback or {}
   local n = ours(doc)
   local active = n and n.uri == u.uri and (pb.state == "playing" or pb.state == "starting" or pb.state == "paused")
+  -- a song the app starts is someone using the Jooki: fifteen minutes to be heard, like a token or the
+  -- page. Only a real start: an app saying Play again to a song that never comes does not count.
+  local function start(r)
+    merge(res, r)
+    merge(res, device.on_activity(doc, ev))
+  end
   if ev.act == "set_uri" then
     local was_playing = active and pb.state ~= "paused"
     u.uri, u.info = ev.uri, ev.info or {}
     res.state.upnp = u
     -- a new song while one plays: it plays at once (AVTransport); stopped or paused, it waits for Play
-    if was_playing then merge(res, playback.play_uri(doc, u.uri, u.info)) end
+    if was_playing then start(playback.play_uri(doc, u.uri, u.info)) end
     res.commands[#res.commands + 1] = { kind = "log", level = "info", key = "upnp.song", fields = { title = tostring(u.info.title or "") } }
   elseif ev.act == "play" then
     if not u.uri then return nil end
     if active and pb.state == "paused" then
-      merge(res, playback.on_resume(doc, { now = ev.now }))
+      start(playback.on_resume(doc, { now = ev.now }))
     elseif not (active and (pb.state == "playing" or pb.state == "starting")) then
-      merge(res, playback.play_uri(doc, u.uri, u.info))
+      start(playback.play_uri(doc, u.uri, u.info))
     end
   elseif ev.act == "pause" then
     if active and pb.state ~= "paused" then merge(res, playback.on_pause(doc, { source = "upnp", now = ev.now })) end

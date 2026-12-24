@@ -1,5 +1,9 @@
 # OpenJooki — Changelog
 
+## Next release
+- **Moving a song in a long playlist.** When the page had to scroll, the song you were moving slipped away from your mouse or finger and stopped. It now stays under it, and the list keeps scrolling while you hold the song near the top or the bottom of the screen, faster closer to the edge (#60, thank you Stitch10925).
+- For the tinkerers: `12-drag-reorder.js` counts the row's position in the page (`clientY + scrollY`), scrolls from `requestAnimationFrame` at a speed in pixels per second, and keeps the row inside the list. e2e E6b: a list of 40 songs, up and down.
+
 ## OpenJooki 2.5.22 (12 December 2026) — The knob keeps your limit
 - **The knob keeps your limit, even turned fast.** With *Maximum volume* set (kids mode off), turning the knob quickly to the top could play louder for a moment before the Jooki brought it back down. On a Jooki with the new Wi-Fi chip (it comes by itself since 2.5.18), the chip now keeps the limit itself: the knob can't go above it, not even for a moment. The same for kids mode and night mode (#10, thank you vojtechj).
 - **Kids mode, your own level.** On those Jookis, *Limited volume (kids mode)* gets its own *Maximum volume in kids mode* slider: the factory level to start with, higher or lower as you like.

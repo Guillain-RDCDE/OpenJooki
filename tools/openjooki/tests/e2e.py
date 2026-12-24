@@ -170,6 +170,33 @@ with sync_playwright() as p:
     dp.mouse.up()
     exp = order[1:3] + order[0:1] + order[3:]
     R.expect("E6 drag to reorder", lambda: J.pls[pid]["tracks"] == exp, 5, lambda: (order, J.pls[pid]["tracks"]))
+    # E6b the same, on a long playlist of its own: held still near an edge, the page scrolls and
+    # the row keeps up with the pointer (#60). A separate playlist, so pid is left as E10 expects it.
+    others = sorted({x for q, v in J.pls.items() if q not in (pid, "TRASH") for x in (v.get("tracks") or [])} - set(exp))
+    mine = exp[0]   # a track not among `others`, so it is the only one of its kind in the long list
+    fill = [others[i % len(others)] for i in range(39)]
+    lp = J.newpl("Longue liste")
+    def drag_long(at, y, name, want):
+        long = fill[:at] + [mine] + fill[at:]
+        J.send("PLAYLIST_UPDATE", {"playlist": {"id": lp, "tracks": long}}); J.wait(lambda: J.pls[lp]["tracks"] == long)
+        dp.goto(URL + "/#/p/" + lp)
+        dp.wait_for_function("n => document.querySelectorAll('[data-list=tracks] > li').length === n", arg=40)
+        dp.evaluate("i => document.querySelector(`li[data-i='${i}']`).scrollIntoView({block: 'center'})", at)
+        hb = B.wait_until(lambda: dp.locator("li[data-i='%d'] .handle" % at).bounding_box(), 5, "the long list's row laid out")
+        x0, y0 = hb["x"] + 10, hb["y"] + hb["height"] / 2
+        dp.mouse.move(x0, y0); dp.mouse.down()
+        for k in range(1, 11): dp.mouse.move(x0, y0 + (y - y0) * k / 10)
+        mid = "() => { const r = document.querySelector('li.dragging').getBoundingClientRect(); return r.top + r.height / 2; }"
+        dp.wait_for_timeout(400); gap = abs(dp.evaluate(mid) - y)   # the page scrolls while the pointer stays still
+        check("E6b %s: the row stays under the pointer while the page scrolls" % name, gap < 40, gap)
+        try: dp.wait_for_function("([i, s]) => { const l = [...document.querySelectorAll('[data-list=tracks] > li')], d = l[i]; const y = new DOMMatrix(getComputedStyle(d).transform).m42; return Math.abs(y - (s - i) * d.offsetHeight) < 2; }", arg=[at, want], timeout=15000)
+        except Exception: pass   # the check below says what the list became
+        dp.mouse.up()
+        done = fill[:want] + [mine] + fill[want:]
+        R.expect("E6b %s: dropped at the %s of the list" % (name, "start" if want == 0 else "end"), lambda: J.pls[lp]["tracks"] == done, 5, lambda: J.pls[lp]["tracks"].index(mine))
+    drag_long(30, 40, "up", 0)
+    drag_long(5, 860, "down", 39)
+    J.send("PLAYLIST_DELETE", {"playlistId": lp}); J.wait(lambda: lp not in J.pls)
     # E10 delete playlist -> tracks become unused -> delete forever
     pg.goto(URL + "/#/p/" + pid); pg.wait_for_selector("text=Supprimer la playlist")
     pg.click("text=Supprimer la playlist"); pg.click("[data-k=ok]")

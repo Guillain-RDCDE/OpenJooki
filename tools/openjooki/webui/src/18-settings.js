@@ -30,8 +30,8 @@
   // the topic pages (#/settings/<topic>): the key of each one's title, and what draws it
   var SUBS = { sound: { title: 's_sound', page: soundPage }, play: { title: 's_play', page: playPage }, buttons: { title: 's_buttons', page: buttonsPage }, advanced: { title: 's_advanced', page: advPage }, bluetooth: { title: 's_bt', page: btPage }, night: { title: 'night_mode', page: nightPage }, airplane: { title: 'air_title', page: airPage },
                wifi: { title: 'wifi', page: wifiPage }, update: { title: 's_update', page: updateCard }, language: { title: 'language', page: langPage },
-               parent: { title: 'parent_label', page: parentPage }, home: { title: 's_home', page: homePage }, addr: { title: 's_addr', page: addrPage }, maintenance: { title: 's_maint', page: maintPage }, chip: { title: 's_chip', page: chipPage },
-               theme: { title: 's_theme', page: themePage }, lights: { title: 's_lights', page: lightsPage }, mp3: { title: 's_mp3', page: mp3Page }, spotify: { title: 's_sp', page: spPage }, webdav: { title: 's_wd', page: wdPage } };
+               parent: { title: 'parent_label', page: parentPage }, home: { title: 's_home', page: homePage, up: 'advanced' }, addr: { title: 's_addr', page: addrPage, up: 'advanced' }, maintenance: { title: 's_maint', page: maintPage, up: 'advanced' }, chip: { title: 's_chip', page: chipPage, up: 'advanced' },
+               theme: { title: 's_theme', page: themePage }, lights: { title: 's_lights', page: lightsPage }, mp3: { title: 's_mp3', page: mp3Page, up: 'play' }, spotify: { title: 's_sp', page: spPage }, webdav: { title: 's_wd', page: wdPage } };
   var shownSub = null; // the topic page on screen: it fades in once, not at each rebuild
   function settingsPage(sub) {
     var body = SUBS[sub] ? SUBS[sub].page() : null;
@@ -50,7 +50,8 @@
         disabled: disabled || !online || v.active ? 'disabled' : null,
         onclick: function () { send('OJ_VOLUME_TEST', { target: target }); } }, t(here ? 'volume_testing' : 'volume_test')),
       h('span', { class: 'small muted grow', role: 'status', 'aria-live': 'polite' },
-        here && typeof v.percent === 'number' ? t('volume_test_level', v.percent) : t('volume_test_help')));
+        here && typeof v.percent === 'number' ? t('volume_test_level', v.percent)
+          : t(target === 'kids' && disabled ? 'volume_test_kids_off' : 'volume_test_help')));
   }
   // the topics behind the short page
   function soundPage() {

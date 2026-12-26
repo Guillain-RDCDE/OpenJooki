@@ -1,5 +1,9 @@
 # OpenJooki — Changelog
 
+## Next release
+- **The back arrow goes back one page.** The arrow at the top left jumped to a fixed page: from *Advanced → Maintenance* it went straight back to *Settings*. It now returns to the page you came from, and in your music server's folders to the folder above (#62, thank you Totaalgeflipt).
+- **A Test button you can't press now looks it.** With kids mode off, *Test* under *Maximum volume in kids mode* stayed orange and did nothing. It is now greyed out, and says to turn kids mode on (#63, thank you Totaalgeflipt).
+
 ## OpenJooki 2.6.0 (24 December 2026) — Your own music server
 - **Your own music server.** If you keep your music on a Nextcloud, ownCloud, Synology or another WebDAV server at home, the Jooki can now play straight from it, without the phone. In *Settings → Music server*, give it the address and your login once; it shows your folders, and a tap adds a whole folder to a playlist. Each song stays on your server — the Jooki fetches it itself when it plays, and your password stays with the Jooki (#61, thank you scheuerbauer).
 - Only the music the Jooki can read is offered (MP3, FLAC, OGG, WAV); AAC/MP4 is left out, as the player cannot read it.

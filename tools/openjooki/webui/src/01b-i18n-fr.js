@@ -74,6 +74,7 @@
     volume_test: 'Tester',
     volume_testing: 'Test en cours…',
     volume_test_help: 'Un son court sur le Jooki. Les autres limites de volume actives restent appliquées.',
+    volume_test_kids_off: 'Active le mode enfant pour tester.',
     volume_test_level: function (p) { return 'Test à ' + p + ' %'; },
     volume_test_busy: 'Veuillez attendre que la lecture soit prête.',
     volume_test_muted: 'Réactivez d’abord le son du Jooki.',

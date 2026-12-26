@@ -40,7 +40,7 @@
     else if (r.name === 'settings') {
       var sub = r.arg && SUBS[r.arg] ? r.arg : null;
       title = sub ? t(SUBS[sub].title) : t('settings');
-      if (sub) back = '#/settings';
+      if (sub) back = '#/settings' + (SUBS[sub].up ? '/' + SUBS[sub].up : '');
       body = sub ? settingsPage(sub) : viewSettings();
     }
     else { title = t('playlists'); body = viewPlaylists(); }
@@ -48,7 +48,7 @@
     var conn = h('div', { class: 'conn ' + (online ? 'on' : 'off'), role: 'status', 'aria-live': 'polite' }, h('i'), online ? t('connected') : t('offline'));
     var shell = h('div', { class: 'shell' },
       h('header', { class: 'topbar' },
-        back ? h('a', { class: 'icon-btn', href: back, 'aria-label': t('back') }, icon('back')) : h('div', { class: 'brand' }, h('div', { class: 'dot' }, 'J')),
+        back ? h('a', { class: 'icon-btn', href: back, 'aria-label': t('back'), 'data-k': 'back', onclick: function (e) { if (goBack()) e.preventDefault(); } }, icon('back')) : h('div', { class: 'brand' }, h('div', { class: 'dot' }, 'J')),
         h('div', { class: 'titles' },
           h('a', { class: 'wordmark', href: '#/', 'aria-label': 'OpenJooki' }, 'Open', h('span', null, 'Jooki')),
           h('h1', null, title)), conn),

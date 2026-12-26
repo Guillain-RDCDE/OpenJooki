@@ -388,6 +388,7 @@ main { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; padding: 16px 16p
 .hero .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); flex: none; }
 .hero .dot.on { background: var(--ok); }
 .pillbtn { border: 0; background: var(--panel-2); color: var(--accent); font-weight: 600; font-size: 14px; border-radius: 99px; padding: 7px 13px; flex: none; }
+.pillbtn:disabled { color: var(--muted); opacity: .55; cursor: default; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
 .stat { padding: 0 2px; min-width: 0; }
 .stat .k { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }

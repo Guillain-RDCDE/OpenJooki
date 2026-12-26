@@ -57,6 +57,7 @@
     volume_test: 'Testen',
     volume_testing: 'Test läuft…',
     volume_test_help: 'Kurzer Ton auf dem Jooki. Weitere aktive Lautstärkegrenzen gelten weiter.',
+    volume_test_kids_off: 'Zum Testen den Kindermodus einschalten.',
     volume_test_level: function (p) { return 'Test bei ' + p + ' %'; },
     volume_test_busy: 'Bitte warte, bis die Wiedergabe bereit ist.',
     volume_test_muted: 'Hebe zuerst die Stummschaltung auf.',

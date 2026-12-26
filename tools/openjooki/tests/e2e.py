@@ -443,7 +443,7 @@ with sync_playwright() as p:
     with open(STATUS, "w") as f: f.write("")       # no installer any more: later pages start as usual
     uctx.close()
     # E17 bedtime settings (the page also sends the browser's time zone)
-    pg.goto(URL + "/#/settings/night"); pg.wait_for_selector("[data-k=bedcard]")
+    pg.goto(URL + "/#/settings"); pg.click("a[href='#/settings/night']"); pg.wait_for_selector("[data-k=bedcard]")
     J.wait(lambda: J.get("bedtime.cfg.tzbase") is not None)
     cfg = lambda: J.get("bedtime.cfg", {})
     check("E17 night mode off by default, its hours hidden", cfg().get("enabled") is False and pg.locator("[data-k=nightstart]").count() == 0, cfg())

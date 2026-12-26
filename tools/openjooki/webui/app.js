@@ -86,6 +86,7 @@
     volume_test: 'Tester',
     volume_testing: 'Test en cours…',
     volume_test_help: 'Un son court sur le Jooki. Les autres limites de volume actives restent appliquées.',
+    volume_test_kids_off: 'Active le mode enfant pour tester.',
     volume_test_level: function (p) { return 'Test à ' + p + ' %'; },
     volume_test_busy: 'Veuillez attendre que la lecture soit prête.',
     volume_test_muted: 'Réactivez d’abord le son du Jooki.',
@@ -337,6 +338,7 @@
     volume_test: 'Test',
     volume_testing: 'Testing…',
     volume_test_help: 'A short tone on the Jooki. Other active volume limits still apply.',
+    volume_test_kids_off: 'Turn kids mode on to try it.',
     volume_test_level: function (p) { return 'Testing at ' + p + ' %'; },
     volume_test_busy: 'Please wait until playback is ready.',
     volume_test_muted: 'Unmute the Jooki first.',
@@ -571,6 +573,7 @@
     volume_test: 'Testen',
     volume_testing: 'Test läuft…',
     volume_test_help: 'Kurzer Ton auf dem Jooki. Weitere aktive Lautstärkegrenzen gelten weiter.',
+    volume_test_kids_off: 'Zum Testen den Kindermodus einschalten.',
     volume_test_level: function (p) { return 'Test bei ' + p + ' %'; },
     volume_test_busy: 'Bitte warte, bis die Wiedergabe bereit ist.',
     volume_test_muted: 'Hebe zuerst die Stummschaltung auf.',
@@ -727,6 +730,7 @@
     volume_test: 'Testen',
     volume_testing: 'Bezig met testen…',
     volume_test_help: 'Een korte toon op de Jooki. Andere actieve volumegrenzen blijven gelden.',
+    volume_test_kids_off: 'Zet de kindermodus aan om te testen.',
     volume_test_level: function (p) { return 'Test op ' + p + ' %'; },
     volume_test_busy: 'Wacht tot het afspelen klaar is.',
     volume_test_muted: 'Zet eerst het geluid van de Jooki weer aan.',
@@ -2150,6 +2154,21 @@
     return { name: parts[0] || 'playlists', arg: parts[1] || null };
   }
   function go(hash) { if (location.hash !== hash) location.hash = hash; else render(); }
+  // How many pages of this one lie behind us, kept on each history entry: the top bar's arrow goes
+  // back one of them (#62). None (the page was opened here, or reloaded): it goes to the parent.
+  var depth = (history.state && history.state.oj) || 0;
+  window.addEventListener('hashchange', function () {
+    if (history.state && typeof history.state.oj === 'number') depth = history.state.oj;
+    else history.replaceState({ oj: ++depth }, '');
+  });
+  function goBack() {
+    // the music server's folders are one address: there, one step back is the folder above
+    var w = obj(S.webdav), url = obj(w.browse).url;
+    if (location.hash === '#/settings/webdav' && url && url !== w.url) { send('OJ_WEBDAV_LIST', { url: wdParent(url, w.url) }); return true; }
+    if (!depth) return false;
+    history.back();
+    return true;
+  }
   window.addEventListener('hashchange', function () { ui.sel = {}; ui.search = ''; ui.editTitle = null; ui.addr = undefined; ui.addrBad = false; window.scrollTo(0, 0); render(); });
 
   /* ------------------------------------------------------------------ UI state */
@@ -3271,8 +3290,8 @@
   // the topic pages (#/settings/<topic>): the key of each one's title, and what draws it
   var SUBS = { sound: { title: 's_sound', page: soundPage }, play: { title: 's_play', page: playPage }, buttons: { title: 's_buttons', page: buttonsPage }, advanced: { title: 's_advanced', page: advPage }, bluetooth: { title: 's_bt', page: btPage }, night: { title: 'night_mode', page: nightPage }, airplane: { title: 'air_title', page: airPage },
                wifi: { title: 'wifi', page: wifiPage }, update: { title: 's_update', page: updateCard }, language: { title: 'language', page: langPage },
-               parent: { title: 'parent_label', page: parentPage }, home: { title: 's_home', page: homePage }, addr: { title: 's_addr', page: addrPage }, maintenance: { title: 's_maint', page: maintPage }, chip: { title: 's_chip', page: chipPage },
-               theme: { title: 's_theme', page: themePage }, lights: { title: 's_lights', page: lightsPage }, mp3: { title: 's_mp3', page: mp3Page }, spotify: { title: 's_sp', page: spPage }, webdav: { title: 's_wd', page: wdPage } };
+               parent: { title: 'parent_label', page: parentPage }, home: { title: 's_home', page: homePage, up: 'advanced' }, addr: { title: 's_addr', page: addrPage, up: 'advanced' }, maintenance: { title: 's_maint', page: maintPage, up: 'advanced' }, chip: { title: 's_chip', page: chipPage, up: 'advanced' },
+               theme: { title: 's_theme', page: themePage }, lights: { title: 's_lights', page: lightsPage }, mp3: { title: 's_mp3', page: mp3Page, up: 'play' }, spotify: { title: 's_sp', page: spPage }, webdav: { title: 's_wd', page: wdPage } };
   var shownSub = null; // the topic page on screen: it fades in once, not at each rebuild
   function settingsPage(sub) {
     var body = SUBS[sub] ? SUBS[sub].page() : null;
@@ -3291,7 +3310,8 @@
         disabled: disabled || !online || v.active ? 'disabled' : null,
         onclick: function () { send('OJ_VOLUME_TEST', { target: target }); } }, t(here ? 'volume_testing' : 'volume_test')),
       h('span', { class: 'small muted grow', role: 'status', 'aria-live': 'polite' },
-        here && typeof v.percent === 'number' ? t('volume_test_level', v.percent) : t('volume_test_help')));
+        here && typeof v.percent === 'number' ? t('volume_test_level', v.percent)
+          : t(target === 'kids' && disabled ? 'volume_test_kids_off' : 'volume_test_help')));
   }
   // the topics behind the short page
   function soundPage() {
@@ -4140,7 +4160,7 @@
     else if (r.name === 'settings') {
       var sub = r.arg && SUBS[r.arg] ? r.arg : null;
       title = sub ? t(SUBS[sub].title) : t('settings');
-      if (sub) back = '#/settings';
+      if (sub) back = '#/settings' + (SUBS[sub].up ? '/' + SUBS[sub].up : '');
       body = sub ? settingsPage(sub) : viewSettings();
     }
     else { title = t('playlists'); body = viewPlaylists(); }
@@ -4148,7 +4168,7 @@
     var conn = h('div', { class: 'conn ' + (online ? 'on' : 'off'), role: 'status', 'aria-live': 'polite' }, h('i'), online ? t('connected') : t('offline'));
     var shell = h('div', { class: 'shell' },
       h('header', { class: 'topbar' },
-        back ? h('a', { class: 'icon-btn', href: back, 'aria-label': t('back') }, icon('back')) : h('div', { class: 'brand' }, h('div', { class: 'dot' }, 'J')),
+        back ? h('a', { class: 'icon-btn', href: back, 'aria-label': t('back'), 'data-k': 'back', onclick: function (e) { if (goBack()) e.preventDefault(); } }, icon('back')) : h('div', { class: 'brand' }, h('div', { class: 'dot' }, 'J')),
         h('div', { class: 'titles' },
           h('a', { class: 'wordmark', href: '#/', 'aria-label': 'OpenJooki' }, 'Open', h('span', null, 'Jooki')),
           h('h1', null, title)), conn),

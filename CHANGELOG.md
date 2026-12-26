@@ -1,6 +1,6 @@
 # OpenJooki — Changelog
 
-## Next release
+## OpenJooki 2.6.1 (26 December 2026) — One page back
 - **The back arrow goes back one page.** The arrow at the top left jumped to a fixed page: from *Advanced → Maintenance* it went straight back to *Settings*. It now returns to the page you came from, and in your music server's folders to the folder above (#62, thank you Totaalgeflipt).
 - **A Test button you can't press now looks it.** With kids mode off, *Test* under *Maximum volume in kids mode* stayed orange and did nothing. It is now greyed out, and says to turn kids mode on (#63, thank you Totaalgeflipt).
 

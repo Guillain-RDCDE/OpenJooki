@@ -185,6 +185,7 @@
     night_clock: 'De Jooki haalt de tijd van het internet (inclusief zomertijd).',
     resume_at: function (c, s) { return 'Gaat verder bij hoofdstuk ' + c + (s ? ' · ' + s : ''); },
     resume_restart: 'Opnieuw vanaf het begin', resume_done: 'Gaat verder bij hoofdstuk 1',
+    order_btn: 'Volgorde wijzigen', order_help: 'Houd de greep vast en schuif een lijst omhoog of omlaag.', order_done: 'Klaar', order_az: 'Terug naar A tot Z',
     sort: 'Sorteren', sort_title: 'De afspeellijst op volgorde zetten', sorted: 'Nummers terug op volgorde gezet',
     sort_by_name: 'Bestandsnaam (1, 2, 3…)', sort_by_title: 'Titel', sort_by_artist: 'Artiest', sort_by_album: 'Album', sort_by_duration: 'Duur',
     sort_again: 'Tik nog eens op hetzelfde criterium om de volgorde om te keren.', sort_preview: 'Voorbeeld van de nieuwe volgorde',

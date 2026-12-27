@@ -185,6 +185,7 @@
     night_clock: 'The Jooki gets its time from the Internet (summer time included).',
     resume_at: function (c, s) { return 'Will resume at chapter ' + c + (s ? ' · ' + s : ''); },
     resume_restart: 'Start again from the beginning', resume_done: 'Will resume at chapter 1',
+    order_btn: 'Change the order', order_help: 'Hold the handle and move a playlist up or down.', order_done: 'Done', order_az: 'Back to A to Z',
     sort: 'Sort', sort_title: 'Put the playlist in order', sorted: 'Tracks put back in order',
     sort_by_name: 'File name (1, 2, 3…)', sort_by_title: 'Title', sort_by_artist: 'Artist', sort_by_album: 'Album', sort_by_duration: 'Duration',
     sort_again: 'Tap the same criterion again to reverse the order.', sort_preview: 'Preview of the new order',

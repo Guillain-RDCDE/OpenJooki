@@ -197,6 +197,7 @@
     night_clock: 'L\'heure du Jooki vient d\'Internet (heure d\'été comprise).',
     resume_at: function (c, s) { return 'Reprendra au chapitre ' + c + (s ? ' · ' + s : ''); },
     resume_restart: 'Recommencer au début', resume_done: 'Reprendra au chapitre 1',
+    order_btn: 'Changer l’ordre', order_help: 'Tenez la poignée et montez ou descendez une playlist.', order_done: 'Terminé', order_az: 'Revenir de A à Z',
     sort: 'Trier', sort_title: 'Ranger la playlist', sorted: 'Pistes remises dans l\'ordre',
     sort_by_name: 'Nom de fichier (1, 2, 3…)', sort_by_title: 'Titre', sort_by_artist: 'Artiste', sort_by_album: 'Album', sort_by_duration: 'Durée',
     sort_again: 'Un second appui sur le même critère inverse l\'ordre.', sort_preview: 'Aperçu du nouvel ordre',
@@ -449,6 +450,7 @@
     night_clock: 'The Jooki gets its time from the Internet (summer time included).',
     resume_at: function (c, s) { return 'Will resume at chapter ' + c + (s ? ' · ' + s : ''); },
     resume_restart: 'Start again from the beginning', resume_done: 'Will resume at chapter 1',
+    order_btn: 'Change the order', order_help: 'Hold the handle and move a playlist up or down.', order_done: 'Done', order_az: 'Back to A to Z',
     sort: 'Sort', sort_title: 'Put the playlist in order', sorted: 'Tracks put back in order',
     sort_by_name: 'File name (1, 2, 3…)', sort_by_title: 'Title', sort_by_artist: 'Artist', sort_by_album: 'Album', sort_by_duration: 'Duration',
     sort_again: 'Tap the same criterion again to reverse the order.', sort_preview: 'Preview of the new order',
@@ -630,6 +632,7 @@
     sleep_timer: 'Einschlaftimer', sleep_off: 'Aus', sleep_min: function (n) { return n + ' Min.'; }, sleep_track: 'Am Kapitelende', sleep_song: 'Am Titelende', sleep_left: function (s) { return 'Stoppt in ' + s; }, sleep_at_end: 'Stoppt am Ende dieses Titels', sleep_auto: 'automatisch (Nachtmodus)', sleep_cancel: 'Timer beenden',
     night_mode: 'Nachtmodus', night_help: 'In diesen Zeiten endet jede Wiedergabe automatisch. Die Lautstärke wird begrenzt und die Lichter werden gedimmt.', night_from: 'Von', night_to: 'Bis', night_timer: 'Automatischer Timer', night_timer_none: 'Keiner', night_maxvol: 'Maximale Lautstärke', night_nolimit: 'unbegrenzt', night_dim: 'Gedimmte Lichter', night_now: 'Nachtmodus ist gerade aktiv', night_next: function (h) { return 'Beginnt um ' + h; }, night_clock: 'Der Jooki erhält die Uhrzeit aus dem Internet (einschließlich Sommerzeit).',
     resume_at: function (c, s) { return 'Weiter ab Kapitel ' + c + (s ? ' · ' + s : ''); }, resume_restart: 'Von vorn beginnen', resume_done: 'Beginnt wieder bei Kapitel 1',
+    order_btn: 'Reihenfolge ändern', order_help: 'Halte den Griff fest und schiebe eine Liste nach oben oder unten.', order_done: 'Fertig', order_az: 'Wieder von A bis Z',
     sort: 'Sortieren', sort_title: 'Wiedergabeliste sortieren', sorted: 'Titel wurden neu geordnet', sort_by_name: 'Dateiname (1, 2, 3…)', sort_by_title: 'Titel', sort_by_artist: 'Interpret', sort_by_album: 'Album', sort_by_duration: 'Dauer', sort_again: 'Tippe erneut auf dasselbe Kriterium, um die Reihenfolge umzukehren.', sort_preview: 'Vorschau der neuen Reihenfolge', sort_apply: 'Reihenfolge übernehmen', sort_same: 'Die Wiedergabeliste ist bereits so sortiert',
     my_jooki: 'Mein Jooki', bytes: ['B', 'KB', 'MB', 'GB'], n_tokens: function (n) { return n + (n === 1 ? ' Figur' : ' Figuren'); },
     ssh_label: 'Wartungszugang (SSH)', ssh_help: 'Für Technikinteressierte. Schaltet sich nach einer Stunde aus.', ssh_key_l: 'Öffentlicher SSH-Schlüssel', ssh_key_help: 'Füge deinen öffentlichen Schlüssel ein (eine Zeile, die mit ssh-ed25519 oder ssh-rsa beginnt). Der Jooki behält ihn auch nach Updates.', ssh_key_add: 'Schlüssel hinzufügen', ssh_key_clear: 'Schlüssel vergessen', ssh_key_added: 'Schlüssel hinzugefügt', ssh_keys_n: function (n) { return n ? n + ' Schlüssel gespeichert' : 'Kein Schlüssel gespeichert'; }, err_ssh_key: 'Das ist kein öffentlicher SSH-Schlüssel (eine Zeile mit ssh-ed25519… oder ssh-rsa…).', err_ssh_closed: 'Öffne zuerst den Wartungszugang.',
@@ -841,6 +844,7 @@
     night_clock: 'De Jooki haalt de tijd van het internet (inclusief zomertijd).',
     resume_at: function (c, s) { return 'Gaat verder bij hoofdstuk ' + c + (s ? ' · ' + s : ''); },
     resume_restart: 'Opnieuw vanaf het begin', resume_done: 'Gaat verder bij hoofdstuk 1',
+    order_btn: 'Volgorde wijzigen', order_help: 'Houd de greep vast en schuif een lijst omhoog of omlaag.', order_done: 'Klaar', order_az: 'Terug naar A tot Z',
     sort: 'Sorteren', sort_title: 'De afspeellijst op volgorde zetten', sorted: 'Nummers terug op volgorde gezet',
     sort_by_name: 'Bestandsnaam (1, 2, 3…)', sort_by_title: 'Titel', sort_by_artist: 'Artiest', sort_by_album: 'Album', sort_by_duration: 'Duur',
     sort_again: 'Tik nog eens op hetzelfde criterium om de volgorde om te keren.', sort_preview: 'Voorbeeld van de nieuwe volgorde',
@@ -1134,7 +1138,7 @@
   var posStamp = Date.now(), sleepStamp = Date.now();
   function pls() { return S.db.playlists; }
   // What a render asks again and again (each character tile, each option of a select…), derived
-  // from S.db once: the user's playlists sorted by title, and the one each character starts.
+  // from S.db once: the user's playlists in the parents' order (#64), else by title, and the one each character starts.
   // Dropped (IDX = null) wherever S.db changes: mergeState, optimisticTracks; and by setLang, which changes the sort.
   var IDX = null;
   function index() {
@@ -1145,6 +1149,9 @@
       .sort(function (a, b) { return c.compare(a.title || '', b.title || ''); });
     var byStar = {};
     list.forEach(function (p) { if (typeof p.star === 'string' && p.star && !byStar.hasOwnProperty(p.star)) byStar[p.star] = p; });   // the first in title order, as before
+    // placed ones first, in their places; a new playlist has no place yet and follows, by title (the sort is stable)
+    var place = function (p) { return typeof p.pos === 'number' ? p.pos : 1e9; };
+    list.sort(function (a, b) { return place(a) - place(b); });
     IDX = { userPlaylists: list, byStar: byStar };
     return IDX;
   }
@@ -2169,10 +2176,10 @@
     history.back();
     return true;
   }
-  window.addEventListener('hashchange', function () { ui.sel = {}; ui.search = ''; ui.editTitle = null; ui.addr = undefined; ui.addrBad = false; window.scrollTo(0, 0); render(); });
+  window.addEventListener('hashchange', function () { ui.sel = {}; ui.search = ''; ui.editTitle = null; ui.ordering = false; ui.addr = undefined; ui.addrBad = false; window.scrollTo(0, 0); render(); });
 
   /* ------------------------------------------------------------------ UI state */
-  var ui = { search: '', sel: {}, editTitle: null, dragging: false };
+  var ui = { search: '', sel: {}, editTitle: null, dragging: false, ordering: false };
 
   /* ------------------------------------------------------------------ views */
   function playPlaylist(p) {
@@ -2181,8 +2188,22 @@
     if (p.spotify || (random && !p.audiobook)) args.restart = true;
     send('PLAYLIST_PLAY', args);
   }
+  // the home page while its playlists are being put in order (#64): one row each, moved by the handle
+  function viewOrder(list) {
+    var ids = list.map(function (p) { return p.id; });
+    return [h('div', { class: 'row orderbar' }, h('span', { class: 'grow small muted' }, t('order_help')),
+        h('button', { class: 'btn primary', 'data-k': 'orderdone', onclick: function () { ui.ordering = false; render(); } }, icon('check'), t('order_done'))),
+      h('ul', { class: 'card list', 'data-list': 'playlists' }, list.map(function (p) {
+        return h('li', { 'data-order': p.id },
+          h('span', { class: 'handle', 'aria-hidden': 'true', onpointerdown: function (e) { startDrag(e, function (from, to) { movePlaylist(ids, from, to); }); } }, icon('grip')),
+          tokVisual(p.star, 'sm'), h('div', { class: 'grow' }, h('div', { class: 'title ellipsis' }, p.title || '—')));
+      })),
+      list.some(function (p) { return typeof p.pos === 'number'; }) ? h('div', { class: 'actions' },
+        h('button', { class: 'btn', 'data-k': 'orderaz', onclick: function () { sendOrder([]); } }, icon('sort'), t('order_az'))) : null];
+  }
   function viewPlaylists() {
     var list = userPlaylists();
+    if (ui.ordering && list.length > 1) return viewOrder(list);
     var np = S.audio.nowPlaying;
     var un = unusedIds().length;
     var cards = list.map(function (p) {
@@ -2210,6 +2231,7 @@
         h('a', { href: '#/library/unused' }, t('see'))) : null,
       list.length ? null : h('div', { class: 'empty' }, h('div', { class: 'big' }, '🎵'), t('no_playlists')),
       h('div', { class: 'plgrid' }, cards),
+      list.length > 1 ? h('div', { class: 'actions' }, h('button', { class: 'btn ghost', 'data-k': 'orderbtn', onclick: function () { ui.ordering = true; render(); window.scrollTo(0, 0); } }, icon('sort'), t('order_btn'))) : null,
       discsBlock(),
       addDisc ? h('div', { class: 'actions', style: 'margin-top:14px' }, addDisc) : null,
       discDrop()
@@ -2397,7 +2419,7 @@
         var playing = np.playlistId === id && np.trackIndex === i + 1;
         return h('li', { class: 'clickable' + (playing ? ' playing' : ''), 'data-i': i, 'data-track': tid,
           onclick: function (e) { if (e.target.closest('button,.handle')) return; send('PLAYLIST_PLAY', { playlistId: id, trackIndex: i + 1 }); } },
-          h('span', { class: 'handle', 'aria-hidden': 'true', onpointerdown: function (e) { startDrag(e, id); } }, icon('grip')),
+          h('span', { class: 'handle', 'aria-hidden': 'true', onpointerdown: function (e) { startDrag(e, function (from, to) { moveTrack(id, from, to); }); } }, icon('grip')),
           h('span', { class: 'num' }, playing ? '♪' : String(i + 1)),
           h('div', { class: 'grow' }, h('div', { class: 'title ellipsis' }, trackTitle(tid)), h('div', { class: 'sub ellipsis' }, trackSub(tr))),
           h('button', { class: 'icon-btn', 'aria-label': t('removed_from') + t('colon') + trackTitle(tid), 'data-remove': i, onclick: function () {
@@ -2434,7 +2456,7 @@
   function modeRows(p, id) {
     var c = S.audio.config || {};
     function row(label, k, cur, opts, onch) {
-      return h('label', { class: 'switch' }, h('div', null, label),
+      return h('label', { class: 'switch pick' }, h('div', null, label),
         h('select', { class: 'input mini', 'data-k': k, onchange: function (e) { e.target.blur(); onch(e.target.value); } },
           opts.map(function (o) { return h('option', { value: o[0], selected: o[0] === cur ? 'selected' : null }, o[1]); })));
     }
@@ -2453,7 +2475,7 @@
   // the Jooki can play it: with the chip's volume API 2 (the new Wi-Fi chip), or already chosen.
   function plVolume(p, id) {
     var v = Number(p.volume) || 0, up = S.device.volume_api === 2 || v > 0, L = [-20, -10, 0, 10, 20];
-    return h('label', { class: 'switch', 'data-k': 'plvolume' }, h('div', null, h('div', null, t('pl_volume')), h('div', { class: 'small muted' }, t('pl_volume_help'))),
+    return h('label', { class: 'switch pick', 'data-k': 'plvolume' }, h('div', null, h('div', null, t('pl_volume')), h('div', { class: 'small muted' }, t('pl_volume_help'))),
       h('select', { class: 'input mini', 'data-k': 'plvol', onchange: function (e) { e.target.blur(); send('PLAYLIST_UPDATE', { playlist: { id: id, volume: Number(e.target.value) } }); } },
         L.filter(function (o) { return o <= 0 || up; }).concat(L.indexOf(v) < 0 || (v > 0 && !up) ? [v] : [])
           .map(function (o) { return h('option', { value: String(o), selected: o === v ? 'selected' : null }, L.indexOf(o) < 0 ? (o > 0 ? '+' : '') + o : t('plv_' + (o < 0 ? 'm' + -o : o > 0 ? 'p' + o : '0'))); })));
@@ -2463,7 +2485,7 @@
   function plLights(p, id) {
     var l = obj(p.lights), fx = FXS.indexOf(l.fx) > 0 ? l.fx : 'none', col = l.colour || '#7c4dff';
     function put(f, c) { send('PLAYLIST_UPDATE', { playlist: { id: id, lights: f === 'none' ? false : f === 'colour' || f === 'breathe' ? { fx: f, colour: c } : { fx: f } } }); }
-    return [h('div', { class: 'switch', 'data-k': 'pllights' }, h('div', null, t('pl_lights')),
+    return [h('div', { class: 'switch pick', 'data-k': 'pllights' }, h('div', null, t('pl_lights')),
         h('select', { class: 'input mini', 'data-k': 'plfx', onchange: function (e) { e.target.blur(); put(e.target.value, col); } },
           FXS.map(function (f) { return h('option', { value: f, selected: f === fx ? 'selected' : null }, t('fx_' + f)); }))),
       fx === 'colour' || fx === 'breathe' ? h('div', { class: 'switch' }, h('div', null, t('pl_colour')),
@@ -2473,7 +2495,8 @@
 
   /* drag & drop reorder (mouse + touch through pointer events) */
   var drag = null;
-  function startDrag(e, playlistId) {
+  // drop(from, to): called when a row was moved
+  function startDrag(e, drop) {
     var li = e.target.closest('li');
     if (!li || !e.isPrimary) return;
     e.preventDefault();
@@ -2482,7 +2505,7 @@
     var from = items.indexOf(li);
     var rect = li.getBoundingClientRect();
     // positions are counted in the page, not in the window: the page scrolls under the finger (#60)
-    drag = { li: li, from: from, to: from, y: e.clientY, startY: e.clientY + window.scrollY, h: rect.height, id: playlistId, items: items, raf: 0, at: 0 };
+    drag = { li: li, from: from, to: from, y: e.clientY, startY: e.clientY + window.scrollY, h: rect.height, drop: drop, items: items, raf: 0, at: 0 };
     ui.dragging = true;
     li.classList.add('dragging');
     try { li.setPointerCapture(e.pointerId); } catch (x) {}
@@ -2540,15 +2563,23 @@
     d.li.removeEventListener('pointermove', onDragMove);
     d.li.removeEventListener('pointerup', onDragEnd);
     d.li.removeEventListener('pointercancel', onDragEnd);
-    if (d.to !== d.from && pls()[d.id]) {
-      var nt = arr(pls()[d.id].tracks).slice();
-      var x = nt.splice(d.from, 1)[0];
-      nt.splice(d.to, 0, x);
-      optimisticTracks(d.id, nt);
-      send('PLAYLIST_UPDATE', { playlist: { id: d.id, tracks: nt } });
-    } else render();
+    if (d.to !== d.from) d.drop(d.from, d.to);
+    else render();
   }
-
+  function moved(list, from, to) { var out = list.slice(); out.splice(to, 0, out.splice(from, 1)[0]); return out; }
+  function moveTrack(id, from, to) {
+    if (!pls()[id]) return render();
+    var nt = moved(arr(pls()[id].tracks), from, to);
+    optimisticTracks(id, nt);
+    send('PLAYLIST_UPDATE', { playlist: { id: id, tracks: nt } });
+  }
+  // the playlists' own order on the home page (#64); an empty list: back to A to Z
+  function sendOrder(ids) {
+    Object.keys(pls()).forEach(function (k) { var i = ids.indexOf(k); if (i < 0) delete pls()[k].pos; else pls()[k].pos = i + 1; });
+    IDX = null; render();
+    send('OJ_PLAYLIST_ORDER', { ids: ids });
+  }
+  function movePlaylist(ids, from, to) { sendOrder(moved(ids, from, to)); }
   // the tracks of `ids` whose title, artist or album contains `q`, by album then title
   function filterSortTracks(ids, q) {
     var c = collator(), qq = q.trim().toLowerCase();
@@ -2819,9 +2850,9 @@
     var mm = Number(lsGet('oj.label')); if (LABEL_MM.indexOf(mm) < 0) mm = 30;
     var list = ownTokens();
     return [
-      h('div', { class: 'card noprint' },
+      h('div', { class: 'card noprint gpad', style: 'margin-bottom:12px' },
         h('p', { class: 'small muted', style: 'margin:0 0 10px' }, t('labels_help')),
-        h('div', { class: 'row' }, h('span', { class: 'grow' }, t('labels_size')), h('div', { class: 'tabs', style: 'margin:0' }, LABEL_MM.map(function (v) {
+        h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('span', { style: 'flex:1 0 auto' }, t('labels_size')), h('div', { class: 'tabs', style: 'margin:0' }, LABEL_MM.map(function (v) {
           return h('button', { class: v === mm ? 'on' : '', 'data-k': 'label' + v, onclick: function () { lsSet('oj.label', String(v)); render(); } }, v + ' mm'); }))),
         h('div', { class: 'actions' }, h('button', { class: 'btn primary', 'data-k': 'print', onclick: function () { window.print(); } }, t('print')))),
       list.length ? h('div', { class: 'labels', 'data-k': 'labelsheet', style: '--mm:' + mm + 'mm' }, list.map(function (x) {

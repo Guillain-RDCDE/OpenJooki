@@ -1,5 +1,9 @@
 # OpenJooki — Changelog
 
+## Next release
+- **Your playlists in your order.** Under the playlists, *Change the order*: hold the handle and move a playlist up or down, with your finger or the mouse. *Back to A to Z* undoes it (#64, thank you tuami).
+- **Nothing off the screen on a phone.** In a playlist, the lists to pick from stuck out to the right, above all in German, French and Dutch. On a phone they now sit under their label. Long names no longer run under the play button, long buttons wrap, page titles have more room, and the labels page has its margins back (#64, thank you tuami).
+
 ## OpenJooki 2.6.1 (26 December 2026) — One page back
 - **The back arrow goes back one page.** The arrow at the top left jumped to a fixed page: from *Advanced → Maintenance* it went straight back to *Settings*. It now returns to the page you came from, and in your music server's folders to the folder above (#62, thank you Totaalgeflipt).
 - **A Test button you can't press now looks it.** With kids mode off, *Test* under *Maximum volume in kids mode* stayed orange and did nothing. It is now greyed out, and says to turn kids mode on (#63, thank you Totaalgeflipt).

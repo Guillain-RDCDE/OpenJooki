@@ -182,6 +182,11 @@ H.PLAYLIST_UPDATE = function(doc, p)
   if r and pl.volume ~= nil then r.commands[#r.commands + 1] = util.emit("volume.apply", {}) end
   return r, err, { "db", "device" }
 end
+-- the order of the playlists on the home page (#64)
+H.OJ_PLAYLIST_ORDER = function(doc, p)
+  local r, e = lib(doc, { playlists = true }, function(l) return library.ops.playlist_order(l, p.ids) end)
+  return r, e, { "db" }
+end
 H.PLAYLIST_ADD_UPLOAD = function(doc, p)
   local r = uploads.on_add(doc, { uploadId = p.uploadId, filename = p.filename, playlistId = p.playlistId })
   return r
@@ -295,7 +300,7 @@ H.OJ_WEBDAV_ADD = function(doc, p, ev) return webdav.on_add_folder(doc, { url = 
 local PROTECTED = {
   PLAYLIST_NEW = true, PLAYLIST_NEW_DEEZER = true, PLAYLIST_NEW_SPOTIFY = true,
   PLAYLIST_ADD_TRACK = true, PLAYLIST_ADD_STREAM = true, PLAYLIST_ADD_UPLOAD = true,
-  PLAYLIST_DELETE = true, PLAYLIST_UPDATE = true, TOKEN_EDIT = true, TOKEN_DELETE = true, TOKEN_SET_IMAGE = true,
+  OJ_PLAYLIST_ORDER = true, PLAYLIST_DELETE = true, PLAYLIST_UPDATE = true, TOKEN_EDIT = true, TOKEN_DELETE = true, TOKEN_SET_IMAGE = true,
   OJ_VOLUME_TEST = true, SET_CFG = true, SET_TOY_SAFE = true, OJ_HEADPHONES = true, SET_WIFI = true, SHUTDOWN = true,
   DEEZER_GET_PLAYLISTS = true, SET_CFG_DEEZER = true, OJ_BEDTIME_SET = true,
   OJ_UPDATE_CHECK = true, OJ_UPDATE_START = true, OJ_CHIP_TRY = true, OJ_CHIP_BACK = true, OJ_SET_NAME = true,

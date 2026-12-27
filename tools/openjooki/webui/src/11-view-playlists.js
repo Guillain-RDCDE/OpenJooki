@@ -5,8 +5,22 @@
     if (p.spotify || (random && !p.audiobook)) args.restart = true;
     send('PLAYLIST_PLAY', args);
   }
+  // the home page while its playlists are being put in order (#64): one row each, moved by the handle
+  function viewOrder(list) {
+    var ids = list.map(function (p) { return p.id; });
+    return [h('div', { class: 'row orderbar' }, h('span', { class: 'grow small muted' }, t('order_help')),
+        h('button', { class: 'btn primary', 'data-k': 'orderdone', onclick: function () { ui.ordering = false; render(); } }, icon('check'), t('order_done'))),
+      h('ul', { class: 'card list', 'data-list': 'playlists' }, list.map(function (p) {
+        return h('li', { 'data-order': p.id },
+          h('span', { class: 'handle', 'aria-hidden': 'true', onpointerdown: function (e) { startDrag(e, function (from, to) { movePlaylist(ids, from, to); }); } }, icon('grip')),
+          tokVisual(p.star, 'sm'), h('div', { class: 'grow' }, h('div', { class: 'title ellipsis' }, p.title || '—')));
+      })),
+      list.some(function (p) { return typeof p.pos === 'number'; }) ? h('div', { class: 'actions' },
+        h('button', { class: 'btn', 'data-k': 'orderaz', onclick: function () { sendOrder([]); } }, icon('sort'), t('order_az'))) : null];
+  }
   function viewPlaylists() {
     var list = userPlaylists();
+    if (ui.ordering && list.length > 1) return viewOrder(list);
     var np = S.audio.nowPlaying;
     var un = unusedIds().length;
     var cards = list.map(function (p) {
@@ -34,6 +48,7 @@
         h('a', { href: '#/library/unused' }, t('see'))) : null,
       list.length ? null : h('div', { class: 'empty' }, h('div', { class: 'big' }, '🎵'), t('no_playlists')),
       h('div', { class: 'plgrid' }, cards),
+      list.length > 1 ? h('div', { class: 'actions' }, h('button', { class: 'btn ghost', 'data-k': 'orderbtn', onclick: function () { ui.ordering = true; render(); window.scrollTo(0, 0); } }, icon('sort'), t('order_btn'))) : null,
       discsBlock(),
       addDisc ? h('div', { class: 'actions', style: 'margin-top:14px' }, addDisc) : null,
       discDrop()
@@ -221,7 +236,7 @@
         var playing = np.playlistId === id && np.trackIndex === i + 1;
         return h('li', { class: 'clickable' + (playing ? ' playing' : ''), 'data-i': i, 'data-track': tid,
           onclick: function (e) { if (e.target.closest('button,.handle')) return; send('PLAYLIST_PLAY', { playlistId: id, trackIndex: i + 1 }); } },
-          h('span', { class: 'handle', 'aria-hidden': 'true', onpointerdown: function (e) { startDrag(e, id); } }, icon('grip')),
+          h('span', { class: 'handle', 'aria-hidden': 'true', onpointerdown: function (e) { startDrag(e, function (from, to) { moveTrack(id, from, to); }); } }, icon('grip')),
           h('span', { class: 'num' }, playing ? '♪' : String(i + 1)),
           h('div', { class: 'grow' }, h('div', { class: 'title ellipsis' }, trackTitle(tid)), h('div', { class: 'sub ellipsis' }, trackSub(tr))),
           h('button', { class: 'icon-btn', 'aria-label': t('removed_from') + t('colon') + trackTitle(tid), 'data-remove': i, onclick: function () {
@@ -258,7 +273,7 @@
   function modeRows(p, id) {
     var c = S.audio.config || {};
     function row(label, k, cur, opts, onch) {
-      return h('label', { class: 'switch' }, h('div', null, label),
+      return h('label', { class: 'switch pick' }, h('div', null, label),
         h('select', { class: 'input mini', 'data-k': k, onchange: function (e) { e.target.blur(); onch(e.target.value); } },
           opts.map(function (o) { return h('option', { value: o[0], selected: o[0] === cur ? 'selected' : null }, o[1]); })));
     }
@@ -277,7 +292,7 @@
   // the Jooki can play it: with the chip's volume API 2 (the new Wi-Fi chip), or already chosen.
   function plVolume(p, id) {
     var v = Number(p.volume) || 0, up = S.device.volume_api === 2 || v > 0, L = [-20, -10, 0, 10, 20];
-    return h('label', { class: 'switch', 'data-k': 'plvolume' }, h('div', null, h('div', null, t('pl_volume')), h('div', { class: 'small muted' }, t('pl_volume_help'))),
+    return h('label', { class: 'switch pick', 'data-k': 'plvolume' }, h('div', null, h('div', null, t('pl_volume')), h('div', { class: 'small muted' }, t('pl_volume_help'))),
       h('select', { class: 'input mini', 'data-k': 'plvol', onchange: function (e) { e.target.blur(); send('PLAYLIST_UPDATE', { playlist: { id: id, volume: Number(e.target.value) } }); } },
         L.filter(function (o) { return o <= 0 || up; }).concat(L.indexOf(v) < 0 || (v > 0 && !up) ? [v] : [])
           .map(function (o) { return h('option', { value: String(o), selected: o === v ? 'selected' : null }, L.indexOf(o) < 0 ? (o > 0 ? '+' : '') + o : t('plv_' + (o < 0 ? 'm' + -o : o > 0 ? 'p' + o : '0'))); })));
@@ -287,7 +302,7 @@
   function plLights(p, id) {
     var l = obj(p.lights), fx = FXS.indexOf(l.fx) > 0 ? l.fx : 'none', col = l.colour || '#7c4dff';
     function put(f, c) { send('PLAYLIST_UPDATE', { playlist: { id: id, lights: f === 'none' ? false : f === 'colour' || f === 'breathe' ? { fx: f, colour: c } : { fx: f } } }); }
-    return [h('div', { class: 'switch', 'data-k': 'pllights' }, h('div', null, t('pl_lights')),
+    return [h('div', { class: 'switch pick', 'data-k': 'pllights' }, h('div', null, t('pl_lights')),
         h('select', { class: 'input mini', 'data-k': 'plfx', onchange: function (e) { e.target.blur(); put(e.target.value, col); } },
           FXS.map(function (f) { return h('option', { value: f, selected: f === fx ? 'selected' : null }, t('fx_' + f)); }))),
       fx === 'colour' || fx === 'breathe' ? h('div', { class: 'switch' }, h('div', null, t('pl_colour')),

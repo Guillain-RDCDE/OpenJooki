@@ -139,7 +139,7 @@ main { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; padding: 16px 16p
 .btn.danger.solid { background: var(--danger); color: #fff; border-color: var(--danger); }
 .btn.ghost { border-color: transparent; background: transparent; }
 .btn:disabled { opacity: .45; cursor: default; }
-.btn.block { width: 100%; }
+.btn.block { width: 100%; white-space: normal; padding-top: 8px; padding-bottom: 8px; }   /* long German words wrap (#64) */
 .icon-btn {
   width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; background: transparent;
   display: inline-grid; place-items: center; color: var(--text);
@@ -162,6 +162,14 @@ main { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; padding: 16px 16p
 .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
 .switch input:checked { background: var(--accent); }
 .switch input:checked::after { left: 21px; }
+/* A setting with a list to pick from: a long translated option must not push it off the screen (#64);
+   on a phone the list goes under its label, as wide as the card. */
+.switch.pick > select { min-width: 0; max-width: 60%; }
+@media (max-width: 520px) {
+  .switch.pick { flex-direction: column; align-items: stretch; gap: 6px; padding-top: 10px; padding-bottom: 10px; }
+  .switch.pick > select { width: 100%; max-width: 100%; }
+}
+.orderbar { margin-bottom: 12px; }
 
 /* ---------- lists */
 .list { list-style: none; margin: 0; padding: 0; }
@@ -187,6 +195,9 @@ main { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; padding: 16px 16p
 .pl .meta { font-size: 13px; color: var(--muted); margin-top: auto; }
 .pl.active { outline: 3px solid var(--accent); }
 .pl .play { position: absolute; right: 10px; bottom: 10px; }
+.pl .meta:not(:last-child) { padding: 12px 42px 0 0; min-height: 32px; }   /* the play button sits in that corner (#64) */
+/* a narrow phone: the page's title needs the room; while all is well the green dot says it alone */
+@media (max-width: 400px) { .topbar h1 { font-size: 18px; } .conn.on { font-size: 0; gap: 0; } }
 .newpl { border: 2px dashed var(--line); background: transparent; box-shadow: none; align-items: center; justify-content: center; color: var(--muted); font-weight: 600; }
 
 /* ---------- tokens */
@@ -200,7 +211,7 @@ main { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; padding: 16px 16p
 .tok.none svg { width: 45%; height: 45%; color: var(--muted); }
 .tok.live::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--accent); }
 .chargrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
-.charopt { border: 2px solid transparent; background: var(--panel-2); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; text-align: center; }
+.charopt { min-width: 0; overflow-wrap: anywhere; border: 2px solid transparent; background: var(--panel-2); border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; text-align: center; }
 .charopt.sel { border-color: var(--accent); background: var(--accent-soft); }
 .charopt .taken { font-size: 11px; color: var(--muted); }
 /* the Tokens screen: one tile per character or tag, the name under the visual, its playlist under that */

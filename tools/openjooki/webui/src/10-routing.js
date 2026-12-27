@@ -20,8 +20,8 @@
     history.back();
     return true;
   }
-  window.addEventListener('hashchange', function () { ui.sel = {}; ui.search = ''; ui.editTitle = null; ui.addr = undefined; ui.addrBad = false; window.scrollTo(0, 0); render(); });
+  window.addEventListener('hashchange', function () { ui.sel = {}; ui.search = ''; ui.editTitle = null; ui.ordering = false; ui.addr = undefined; ui.addrBad = false; window.scrollTo(0, 0); render(); });
 
   /* ------------------------------------------------------------------ UI state */
-  var ui = { search: '', sel: {}, editTitle: null, dragging: false };
+  var ui = { search: '', sel: {}, editTitle: null, dragging: false, ordering: false };
 

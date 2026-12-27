@@ -122,7 +122,7 @@ The old page is kept on the device in `/jooki/app/www/public-openjooki-orig/`
 (not served). The old page's service worker is not replaced by a file any more: the
 page unregisters any service worker it finds when it starts (`src/23-boot.js`).
 
-What a render asks again and again (the user's playlists sorted by title, the playlist
+What a render asks again and again (the user's playlists in the parents' order or else by title, the playlist
 each character starts) is derived from the state once and kept in an index
 (`src/04-state.js`, `index()`), dropped whenever the library part of the state or the
 language changes.

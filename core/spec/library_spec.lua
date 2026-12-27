@@ -8,6 +8,24 @@ local function lib_with(tracks, playlists, tokens)
   return l
 end
 
+describe("library.ops — the order of the playlists (#64)", function()
+  local function three() return lib_with({}, { a = { title = "A", tracks = {} }, b = { title = "B", tracks = {} }, c = { title = "C", tracks = {} }, TRASH = { title = "Unused tracks", tracks = {} } }) end
+  it("places the ids named, in order, and skips the unknown, the double and Unused", function()
+    local l = three()
+    assert_true(ops.playlist_order(l, { "c", "gone", TRASH, "a", "c", 7 }))
+    assert_eq(l.playlists.c.pos, 1); assert_eq(l.playlists.a.pos, 2)
+    assert_nil(l.playlists.b.pos); assert_nil(l.playlists[TRASH].pos)
+  end)
+  it("an empty list takes every place away; anything else than a list is refused", function()
+    local l = three()
+    ops.playlist_order(l, { "b", "a" })
+    assert_true(ops.playlist_order(l, {}))
+    assert_nil(l.playlists.a.pos); assert_nil(l.playlists.b.pos)
+    local _, err = ops.playlist_order(l, "a")
+    assert_eq(err.code, "invalid_argument")
+  end)
+end)
+
 describe("library.ops — playlists", function()
   it("creates a playlist with a clean title, unique ids, optional character", function()
     local l = lib_with()

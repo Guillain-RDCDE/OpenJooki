@@ -185,6 +185,7 @@
     night_clock: 'L\'heure du Jooki vient d\'Internet (heure d\'été comprise).',
     resume_at: function (c, s) { return 'Reprendra au chapitre ' + c + (s ? ' · ' + s : ''); },
     resume_restart: 'Recommencer au début', resume_done: 'Reprendra au chapitre 1',
+    order_btn: 'Changer l’ordre', order_help: 'Tenez la poignée et montez ou descendez une playlist.', order_done: 'Terminé', order_az: 'Revenir de A à Z',
     sort: 'Trier', sort_title: 'Ranger la playlist', sorted: 'Pistes remises dans l\'ordre',
     sort_by_name: 'Nom de fichier (1, 2, 3…)', sort_by_title: 'Titre', sort_by_artist: 'Artiste', sort_by_album: 'Album', sort_by_duration: 'Durée',
     sort_again: 'Un second appui sur le même critère inverse l\'ordre.', sort_preview: 'Aperçu du nouvel ordre',

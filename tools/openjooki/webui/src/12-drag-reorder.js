@@ -1,6 +1,7 @@
   /* drag & drop reorder (mouse + touch through pointer events) */
   var drag = null;
-  function startDrag(e, playlistId) {
+  // drop(from, to): called when a row was moved
+  function startDrag(e, drop) {
     var li = e.target.closest('li');
     if (!li || !e.isPrimary) return;
     e.preventDefault();
@@ -9,7 +10,7 @@
     var from = items.indexOf(li);
     var rect = li.getBoundingClientRect();
     // positions are counted in the page, not in the window: the page scrolls under the finger (#60)
-    drag = { li: li, from: from, to: from, y: e.clientY, startY: e.clientY + window.scrollY, h: rect.height, id: playlistId, items: items, raf: 0, at: 0 };
+    drag = { li: li, from: from, to: from, y: e.clientY, startY: e.clientY + window.scrollY, h: rect.height, drop: drop, items: items, raf: 0, at: 0 };
     ui.dragging = true;
     li.classList.add('dragging');
     try { li.setPointerCapture(e.pointerId); } catch (x) {}
@@ -67,12 +68,20 @@
     d.li.removeEventListener('pointermove', onDragMove);
     d.li.removeEventListener('pointerup', onDragEnd);
     d.li.removeEventListener('pointercancel', onDragEnd);
-    if (d.to !== d.from && pls()[d.id]) {
-      var nt = arr(pls()[d.id].tracks).slice();
-      var x = nt.splice(d.from, 1)[0];
-      nt.splice(d.to, 0, x);
-      optimisticTracks(d.id, nt);
-      send('PLAYLIST_UPDATE', { playlist: { id: d.id, tracks: nt } });
-    } else render();
+    if (d.to !== d.from) d.drop(d.from, d.to);
+    else render();
   }
-
+  function moved(list, from, to) { var out = list.slice(); out.splice(to, 0, out.splice(from, 1)[0]); return out; }
+  function moveTrack(id, from, to) {
+    if (!pls()[id]) return render();
+    var nt = moved(arr(pls()[id].tracks), from, to);
+    optimisticTracks(id, nt);
+    send('PLAYLIST_UPDATE', { playlist: { id: id, tracks: nt } });
+  }
+  // the playlists' own order on the home page (#64); an empty list: back to A to Z
+  function sendOrder(ids) {
+    Object.keys(pls()).forEach(function (k) { var i = ids.indexOf(k); if (i < 0) delete pls()[k].pos; else pls()[k].pos = i + 1; });
+    IDX = null; render();
+    send('OJ_PLAYLIST_ORDER', { ids: ids });
+  }
+  function movePlaylist(ids, from, to) { sendOrder(moved(ids, from, to)); }

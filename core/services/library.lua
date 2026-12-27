@@ -4,7 +4,7 @@
 --                 (mutate the table they are given; the handlers copy first)
 --   handlers      boot + api commands, returning state changes and file writes
 -- Data shapes are those of 1.x (docs/22 §4) so that 1.x and 2.0 share files.
---   playlists[id] = { title, tracks = {trackId...}, star?, audiobook?, resume?, shuffle_mode?, random_start?, repeat_mode?, volume?, image?, plType?, spotify?, deezer? }
+--   playlists[id] = { title, tracks = {trackId...}, pos? (place on the home page, #64), star?, audiobook?, resume?, shuffle_mode?, random_start?, repeat_mode?, volume?, image?, plType?, spotify?, deezer? }
 --   (shuffle_mode / random_start / repeat_mode: the playlist's own; absent = the Settings')
 --   lights?: { fx = "colour" | "breathe" | "rainbow" | "tree", colour? = "#rrggbb" }, its own lights while it
 --   plays (#54, services.device.lights); absent = the Jooki's usual ones
@@ -222,6 +222,19 @@ function ops.add_webdav_track(lib, id, title, url, now)
 end
 
 --- Update title / character / audiobook / resume / playback modes / track order. Returns true, { removed_files = {...} }.
+--- The order the parents gave their playlists on the home page (#64): `pos` 1, 2, 3 along `ids`.
+--- A playlist not named loses its place and is listed after the others, by title; an empty list
+--- goes back to the title order for all. Unknown ids (deleted on another phone meanwhile) are skipped.
+function ops.playlist_order(lib, ids)
+  if type(ids) ~= "table" then return nil, { code = "invalid_argument", field = "ids", message = "expected a list of playlist ids" } end
+  local pos, n = {}, 0
+  for _, id in ipairs(ids) do
+    if type(id) == "string" and id ~= TRASH and lib.playlists[id] and not pos[id] then n = n + 1 pos[id] = n end
+  end
+  for id, p in pairs(lib.playlists) do p.pos = pos[id] end
+  return true
+end
+
 local VOLUME_STEP_MAX = 30   -- a playlist's own volume (#59): at most 30 steps (12 dB) either way
 ops.VOLUME_STEP_MAX = VOLUME_STEP_MAX
 function ops.playlist_update(lib, args)

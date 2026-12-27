@@ -39,7 +39,7 @@
   var posStamp = Date.now(), sleepStamp = Date.now();
   function pls() { return S.db.playlists; }
   // What a render asks again and again (each character tile, each option of a select…), derived
-  // from S.db once: the user's playlists sorted by title, and the one each character starts.
+  // from S.db once: the user's playlists in the parents' order (#64), else by title, and the one each character starts.
   // Dropped (IDX = null) wherever S.db changes: mergeState, optimisticTracks; and by setLang, which changes the sort.
   var IDX = null;
   function index() {
@@ -50,6 +50,9 @@
       .sort(function (a, b) { return c.compare(a.title || '', b.title || ''); });
     var byStar = {};
     list.forEach(function (p) { if (typeof p.star === 'string' && p.star && !byStar.hasOwnProperty(p.star)) byStar[p.star] = p; });   // the first in title order, as before
+    // placed ones first, in their places; a new playlist has no place yet and follows, by title (the sort is stable)
+    var place = function (p) { return typeof p.pos === 'number' ? p.pos : 1e9; };
+    list.sort(function (a, b) { return place(a) - place(b); });
     IDX = { userPlaylists: list, byStar: byStar };
     return IDX;
   }

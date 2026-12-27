@@ -134,9 +134,9 @@
     var mm = Number(lsGet('oj.label')); if (LABEL_MM.indexOf(mm) < 0) mm = 30;
     var list = ownTokens();
     return [
-      h('div', { class: 'card noprint' },
+      h('div', { class: 'card noprint gpad', style: 'margin-bottom:12px' },
         h('p', { class: 'small muted', style: 'margin:0 0 10px' }, t('labels_help')),
-        h('div', { class: 'row' }, h('span', { class: 'grow' }, t('labels_size')), h('div', { class: 'tabs', style: 'margin:0' }, LABEL_MM.map(function (v) {
+        h('div', { class: 'row', style: 'flex-wrap:wrap' }, h('span', { style: 'flex:1 0 auto' }, t('labels_size')), h('div', { class: 'tabs', style: 'margin:0' }, LABEL_MM.map(function (v) {
           return h('button', { class: v === mm ? 'on' : '', 'data-k': 'label' + v, onclick: function () { lsSet('oj.label', String(v)); render(); } }, v + ' mm'); }))),
         h('div', { class: 'actions' }, h('button', { class: 'btn primary', 'data-k': 'print', onclick: function () { window.print(); } }, t('print')))),
       list.length ? h('div', { class: 'labels', 'data-k': 'labelsheet', style: '--mm:' + mm + 'mm' }, list.map(function (x) {

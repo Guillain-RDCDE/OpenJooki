@@ -45,8 +45,8 @@ Free, made by a parent, not affiliated with Muuselabs / Jooki.
 | The lights, the battery, the charger | **[What they mean](guide/lights-and-battery.md)** |
 | Anything else | **[Questions](guide/questions.md)** |
 
-**New in 2.6.1:** the back arrow goes back one page, and a Test button you can't press now looks it.
-2.6.0: the Jooki can now play music straight from your own Nextcloud or WebDAV server, without the phone.
+**New in 2.6.2:** put your playlists in the order you like, and nothing sticks out of a phone's screen any more.
+2.6.1: the back arrow goes back one page, and a Test button you can't press now looks it.
 [All the changes](CHANGELOG.md)
 
 ---

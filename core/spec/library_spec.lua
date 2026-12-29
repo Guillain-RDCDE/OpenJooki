@@ -185,6 +185,42 @@ describe("library.ops — tracks and tokens", function()
     local _, err2 = ops.token_forget(l, "04000000F00001"); assert_eq(err2.code, "not_found")
   end)
 
+  it("a token starts its own playlist, else its character's (#65)", function()
+    local l = lib_with({ "t1" }, { a = { title = "A", star = "Jooki.Whale", tracks = {} }, b = { title = "B", tracks = {} }, TRASH = { title = "Unused tracks", tracks = {} } })
+    local one, two = "04000000A00001", "04000000A00002"
+    ops.learn(l, one, "Jooki.Whale"); ops.learn(l, two, "Jooki.Whale")
+    assert_true(ops.token_edit(l, two, nil, nil, "b"))
+    assert_eq(ops.playlist_for(l, "Jooki.Whale", one), "a"); assert_eq(ops.playlist_for(l, "Jooki.Whale", two), "b")
+    -- the character's link, its name and a restart leave it alone
+    ops.link_star(l, "a", "Jooki.Whale"); ops.token_edit(l, two, "Blue"); ops.normalise(l)
+    assert_eq(l.tokens[two].playlist, "b")
+    assert_true(ops.token_edit(l, two, nil, nil, false))
+    assert_eq(ops.playlist_for(l, "Jooki.Whale", two), "a")
+    for id, code in pairs({ gone = "not_found", [TRASH] = "read_only" }) do
+      local ok, err = ops.token_edit(l, two, nil, nil, id)
+      assert_nil(ok); assert_eq(err.code, code); assert_eq(err.field, "playlist")
+    end
+  end)
+
+  it("a deleted playlist gives its tokens back to their character", function()
+    local l = lib_with({}, { a = { title = "A", star = "Jooki.Whale", tracks = {} }, b = { title = "B", tracks = {} } })
+    ops.learn(l, "04000000A00001", "Jooki.Whale"); ops.token_edit(l, "04000000A00001", nil, nil, "b")
+    ops.playlist_delete(l, "b")
+    assert_nil(l.tokens["04000000A00001"].playlist)
+    assert_eq(ops.playlist_for(l, "Jooki.Whale", "04000000A00001"), "a")
+  end)
+
+  it("a character of one token is linked as such; the token's own playlist only fills the gap", function()
+    local uid = "04000000A00001"
+    local l = lib_with({}, { a = { title = "A", tracks = {} }, b = { title = "B", tracks = {} } })
+    ops.learn(l, uid, "Jooki.Whale"); ops.token_edit(l, uid, nil, nil, "b")
+    ops.learn(l, uid, "tag." .. uid)   -- misread once, or written anew
+    assert_eq(ops.playlist_for(l, "tag." .. uid, uid), "b")
+    local _, err = ops.token_edit(l, uid, nil, nil, "a"); assert_eq(err.code, "invalid_argument")
+    ops.link_star(l, "a", "tag." .. uid)
+    assert_eq(ops.playlist_for(l, "tag." .. uid, uid), "a")
+  end)
+
   it("forgetting a token keeps the character's playlist", function()
     local l = lib_with()
     ops.learn(l, "04000000F00001", "Jooki.Fox")

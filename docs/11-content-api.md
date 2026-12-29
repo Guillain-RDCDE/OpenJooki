@@ -32,6 +32,7 @@ Every command = publish a **JSON payload** on the topic **`/j/web/input/<TYPE>`*
 | Delete playlist | `PLAYLIST_DELETE` | `{playlistId}` |
 | Play playlist | `PLAYLIST_PLAY` | `{playlistId}` |
 | Name a token | `TOKEN_EDIT` | `{tagId, name}` |
+| Give a token its own playlist | `TOKEN_EDIT` | `{tagId, playlist}` (`false`: its character's again) |
 | Delete a token | `TOKEN_DELETE` | `{tagId}` |
 | Volume / shuffle / repeat | `SET_VOL` / `SET_CFG` | `{vol}` / `{shuffle_mode}` `{repeat_mode}` |
 | Playback | `DO_PLAY`/`DO_PAUSE`/`DO_NEXT`/`DO_PREV` | (empty) |

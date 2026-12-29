@@ -22,17 +22,21 @@
       live: true,
       sig: function () {
         var g = tokenGroups(); var p = playlistOfChar(sid);
-        return JSON.stringify([g.groups[sid], p && p.id, p && !!p.resume, S.nfc.tagId, (g.groups[sid] || []).map(function (tag) { return (S.db.tokens[tag] || {}).image || ''; })]);
+        return JSON.stringify([g.groups[sid], p && p.id, p && !!p.resume, S.nfc.tagId, (g.groups[sid] || []).map(function (tag) { var tk = S.db.tokens[tag] || {}; return [tk.image || '', tk.playlist || '']; })]);
       },
       render: function () {
-        var p = playlistOfChar(sid);
         var tags = (tokenGroups().groups[sid] || []).sort();
+        // a token written anew as one of its own keeps the playlist it had (#65) until it is given another
+        var kept = own && !playlistOfChar(sid) ? ownPlaylistOf(tags[0]) : null;
+        var p = playlistOfChar(sid) || kept;
+        function plOptions(cur) { return userPlaylists().map(function (x) { return h('option', { value: x.id, selected: cur && cur.id === x.id ? 'selected' : null }, x.title || '—'); }); }
         var sel = h('select', { class: 'input', 'aria-label': t('launches') + ' — ' + charName(sid), 'data-char-select': sid, onchange: function (e) {
           var v = e.target.value;
           e.target.blur();
           // a new playlist, born on this token: named in its own sheet, then opened to add music
           if (v === NEW_PL) { e.target.value = p ? p.id : ''; newPlaylistModal(null, sid); return; }
-          if (!v) { if (p) send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: false } }); return; }
+          if (kept) send('TOKEN_EDIT', { tagId: tags[0], playlist: false });
+          if (!v) { if (p && !kept) send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: false } }); return; }
           var pl = pls()[v]; var other = pl && pl.star && pl.star !== sid ? pl.star : null;
           if (!other) { send('PLAYLIST_UPDATE', { playlist: { id: v, star: sid } }); return; }
           // that playlist is already started by another character: say so before taking it
@@ -40,7 +44,7 @@
             if (ok) send('PLAYLIST_UPDATE', { playlist: { id: v, star: sid } });
             charModal(sid);   // the question replaced the sheet: back to it either way
           });
-        } }, h('option', { value: '' }, t('none_dash')), userPlaylists().map(function (x) { return h('option', { value: x.id, selected: p && p.id === x.id ? 'selected' : null }, x.title || '—'); }),
+        } }, h('option', { value: '' }, t('none_dash')), plOptions(p),
           h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));
         if (p) sel.value = p.id; else sel.value = '';
         return [
@@ -65,8 +69,17 @@
               delete nameDraft[tag];
               if (v !== (tk.name || '')) { send('TOKEN_EDIT', { tagId: tag, name: v }); toast(t('saved')); }
             }
+            // several tokens of one character: each can start a playlist of its own (#65)
+            var mine = own ? null : ownPlaylistOf(tag), plsel = null;
+            if (!own && (mine || tags.length > 1)) {
+              plsel = h('select', { class: 'input', 'aria-label': t('launches') + ' — ' + (tk.name || t('token_n', i + 1)), 'data-tok-select': tag, onchange: function (e) {
+                var v = e.target.value; e.target.blur();
+                send('TOKEN_EDIT', { tagId: tag, playlist: v || false });
+              } }, h('option', { value: '' }, t('tok_as_char')), plOptions(mine));
+              plsel.value = mine ? mine.id : '';
+            }
             // a token of its own (tag, flat token) is its own character: its name IS the card's title, so the field says so
-            return h('div', { class: 'physical', 'data-tag': tag },
+            var row = h('div', { class: 'physical', 'data-tag': tag },
               h('span', { class: 'badge' + (live ? ' accent' : '') }, live ? t('on_jooki') : own ? t(OWN[ownParts(sid).kind]) : t('token_n', i + 1)),
               h('input', { class: 'input grow', 'data-k': key, value: val, maxlength: '60', placeholder: own ? t('tag_name_ph') : t('token_name_ph'), 'aria-label': own ? t('tag_name_ph') : t('token_n', i + 1),
                 oninput: function (e) { nameDraft[tag] = e.target.value; },
@@ -74,6 +87,7 @@
               h('button', { class: 'icon-btn', 'aria-label': t('forget'), title: t('forget'), onclick: function () {
                 confirmBox(t('forget_q'), t('forget_text'), t('forget'), true).then(function (ok) { if (ok) send('TOKEN_DELETE', { tagId: tag }); });
               } }, icon('x')));
+            return plsel ? h('div', null, row, h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('launches')), plsel)) : row;
           }),
           // a token of its own carries a picture: one of the library, or a photo (taken now, from the gallery or a computer)
           own && tags.length ? h('div', { class: 'picrow' },

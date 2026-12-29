@@ -1,5 +1,9 @@
 # OpenJooki — Changelog
 
+## Next release
+- **A playlist for each token.** Two whales no longer have to play the same thing: open the whale on the *Tokens* tab and choose, under each token, what it starts. A token without a playlist of its own starts its character's, as before, so nothing changes until you choose (#65).
+- For the tinkerers: `tokens[uid].playlist`, set by `TOKEN_EDIT { tagId, playlist: "<id>" }` / `token.edit`, taken away by `playlist: false` or when that playlist is deleted; `library.ops.playlist_for` looks at it before the character's link. Old `tagId` links are still turned into character links at boot.
+
 ## OpenJooki 2.6.2 (27 December 2026) — Your playlists, your order
 - **Your playlists in your order.** Under the playlists, *Change the order*: hold the handle and move a playlist up or down, with your finger or the mouse. *Back to A to Z* undoes it (#64, thank you tuami).
 - **Nothing off the screen on a phone.** In a playlist, the lists to pick from stuck out to the right, above all in German, French and Dutch. On a phone they now sit under their label. Long names no longer run under the play button, long buttons wrap, page titles have more room, and the labels page has its margins back (#64, thank you tuami).

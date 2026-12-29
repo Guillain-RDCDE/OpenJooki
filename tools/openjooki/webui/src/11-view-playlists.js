@@ -29,7 +29,7 @@
       var card = h('div', { class: 'card pl' + (np.playlistId === p.id ? ' active' : ''), role: 'link', tabindex: '0', 'data-pl': p.id,
         onclick: function () { go('#/p/' + encodeURIComponent(p.id)); },
         onkeydown: function (e) { if (e.key === 'Enter') go('#/p/' + encodeURIComponent(p.id)); } },
-        h('div', { class: 'ph' }, tokVisual(p.star, 'sm', S.nfc.starId && S.nfc.starId === p.star)),
+        h('div', { class: 'ph' }, tokVisual(starOfPlaylist(p), 'sm', isTokenOn(p))),
         h('div', { class: 'name' }, p.title || '—'),
         h('div', { class: 'meta' }, p.spotify ? t('sp_playlist') : t('n_tracks', n) + (total ? ' · ' + fmtTotal(total) : '') + (p.audiobook ? ' · ' + t('audiobook') : '')),
         n || p.spotify ? h('button', { class: 'icon-btn accent play', 'aria-label': t('play') + ' ' + (p.title || ''), onclick: function (e) {
@@ -201,7 +201,7 @@
     }
     var head = h('div', { class: 'card plhead' },
       h('button', { class: 'tokbtn', 'aria-label': t('choose_token'), onclick: function () { charPickerModal(p); }, 'data-k': 'tokbtn' },
-        tokVisual(p.star, '', S.nfc.starId && S.nfc.starId === p.star)),
+        tokVisual(starOfPlaylist(p), '', isTokenOn(p))),
       h('div', { class: 'grow' },
         editing ? h('div', { class: 'edit-title' },
           h('input', { class: 'input', 'data-k': 'title', maxlength: '100', value: ui.editTitle, 'aria-label': t('name'),
@@ -212,7 +212,7 @@
           : h('h2', { class: 'row' }, h('span', { class: 'grow' }, p.title || '—'),
             h('button', { class: 'icon-btn', 'aria-label': t('rename'), 'data-k': 'renamebtn', onclick: function () { ui.editTitle = p.title || ''; render(); setTimeout(function () {
               var el = document.querySelector('[data-k="title"]'); if (el) { el.focus(); el.select(); } }, 0); } }, icon('edit'))),
-        h('div', { class: 'small muted' }, (p.star ? charName(p.star) : t('no_token')) + ' · ' + (p.spotify ? t('sp_playlist') : t('n_tracks', tracks.length) + (total ? ' · ' + fmtTotal(total) : '')))));
+        h('div', { class: 'small muted' }, ((p.star ? [charName(p.star)] : []).concat(tokensOfPlaylist(id).map(function (uid) { return S.db.tokens[uid].name || charName(S.db.tokens[uid].starId); })).join(', ') || t('no_token')) + ' · ' + (p.spotify ? t('sp_playlist') : t('n_tracks', tracks.length) + (total ? ' · ' + fmtTotal(total) : '')))));
     if (p.spotify) {
       // a Spotify preset: it plays from Spotify, there is nothing of ours to add or sort
       return [head, h('div', { class: 'actions' },

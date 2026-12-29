@@ -152,7 +152,7 @@ H.DEEZER_GET_PLAYLISTS = function() return streaming.on_deezer_get_playlists() e
 H.SET_CFG_DEEZER = function(doc, p) return streaming.on_deezer_set_cfg(doc, p) end
 H.PLAYLIST_ADD_TRACK = function(doc, p) return lib(doc, { playlists = true }, function(l) return library.ops.playlist_add_track(l, p.playlistId, p.trackId) end) end
 H.PLAYLIST_ADD_STREAM = function(doc, p, ev) return lib(doc, { playlists = true, tracks = true }, function(l) return library.ops.playlist_add_stream(l, p.playlistId, p.title, p.url, ev.wall or ev.now or 0) end) end
-H.PLAYLIST_DELETE = function(doc, p) return lib(doc, { playlists = true, tracks = true }, function(l) return library.ops.playlist_delete(l, p.playlistId) end) end
+H.PLAYLIST_DELETE = function(doc, p) return lib(doc, { playlists = true, tracks = true, tokens = true }, function(l) return library.ops.playlist_delete(l, p.playlistId) end) end
 H.PLAYLIST_UPDATE = function(doc, p)
   local pl = p.playlist
   if type(pl) ~= "table" then return nil, { code = "invalid_argument", field = "playlist", message = "missing playlist" } end
@@ -195,7 +195,7 @@ H.PLAYLIST_ADD_FILE = function() return nil, { code = "unavailable", field = "",
 H.TOKEN_EDIT = function(doc, p)
   if type(p.tagId) ~= "string" then return nil, { code = "not_found", field = "tagId", message = "unknown token" } end
   local had = doc.library and doc.library.tokens[p.tagId] and doc.library.tokens[p.tagId].image
-  local r, err = lib(doc, { tokens = true }, function(l) return library.ops.token_edit(l, p.tagId, p.name, p.image) end)
+  local r, err = lib(doc, { tokens = true }, function(l) return library.ops.token_edit(l, p.tagId, p.name, p.image, p.playlist) end)
   -- the photo goes away with its file, whether removed (image = false) or replaced by a library picture
   if r and p.image ~= nil and type(had) == "string" and had:sub(1, 9) == "/artwork/" and p.image ~= had then
     r.commands[#r.commands + 1] = { kind = "files.remove", path = tokens.image_path(doc, p.tagId) }

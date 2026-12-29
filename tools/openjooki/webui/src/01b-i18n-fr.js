@@ -42,7 +42,7 @@
     library_empty: 'Aucun morceau sur le Jooki.', unused_empty: 'Tous les morceaux sont dans une playlist.',
     radio: 'Radio', radio_title: 'Ajouter une radio web', radio_name: 'Nom de la radio', radio_url: 'Adresse du flux (http:// ou https://)',
     radio_url_bad: 'L\'adresse doit commencer par http:// ou https://',
-    tokens_intro: 'Chaque personnage lance une playlist. Tous les jetons d\'un même personnage (par exemple tous tes dragons noirs) font exactement la même chose.',
+    tokens_intro: 'Chaque personnage lance une playlist, la même pour tous ses jetons. Si tu as plusieurs jetons d\'un même personnage, chacun peut aussi avoir la sienne.', tok_as_char: 'La même que son personnage',
     tokens_hint: 'Pose un jeton sur le Jooki pour le faire apparaître ici.',
     nfc_tag: 'Tag NFC', foreign_hint: 'Un autre objet NFC (un amiibo, un autocollant) apparaît aussi ici quand tu le poses : il lance sa playlist, mais le retirer ne met pas en pause, et deux de suite demandent souvent un vrai jeton Jooki entre les deux. Utilise le bouton pour la pause.',
     launches: 'Lance', none_dash: '— Aucune playlist —',

@@ -48,10 +48,17 @@ replacements — each had to match exactly, otherwise nothing was applied — an
 re-encoded it; the original program was patched in place on each Jooki and never
 distributed. It is still kept on the device as `player.lib.openjooki-orig`.
 
-## Tokens: one rule
+## Tokens: one rule, and its exception
 
 **A character is a character.** Every token of the same character (all black
 dragons, all whales…) starts the same playlist. A token's name is only a label.
+
+**Unless you give a token its own playlist** (#65): with two whales, each can
+start another one. It is kept with the token (`tokens.json`, `playlist`), set by
+`TOKEN_EDIT { tagId, playlist: "<id>" }` and taken away with `playlist: false`;
+the token then starts its character's playlist again, as it does when its own is
+deleted. The character's link never changes with it. Tokens that are a character
+of their own (flat tokens, NFC tags) are linked by that character, as before.
 
 The original program silently switched a playlist to "this physical token only"
 as soon as you named a token, so the other tokens of that character stopped

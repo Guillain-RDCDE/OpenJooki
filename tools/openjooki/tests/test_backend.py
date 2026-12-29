@@ -28,6 +28,16 @@ j.upload("media/song1.mp3", p, wait=True)   # a loaded bench imports later: wait
 j.nfc(BD2, "106")
 R.expect("T2 another black dragon plays it", lambda: j.np.get("playlistId") == p, 5, lambda: j.np)
 no_tag(j)
+# a playlist of its own for one of the two (#65); the other keeps the character's
+own = newpl(j, "Mine"); j.upload("media/song1.mp3", own, wait=True)
+j.send("TOKEN_EDIT", {"tagId": BD2, "playlist": own}); j.wait(lambda: j.tokens[BD2].get("playlist") == own)
+j.nfc(BD2, "106")
+R.expect("T2b a token with its own playlist plays it", lambda: j.np.get("playlistId") == own, 5, lambda: j.np)
+no_tag(j); j.nfc(BD1, "106")
+R.expect("T2b the other one still plays the character's", lambda: j.np.get("playlistId") == p, 5, lambda: j.np)
+no_tag(j)
+j.send("PLAYLIST_DELETE", {"playlistId": own}); j.wait(lambda: own not in j.pls)
+check("T2b deleting the playlist gives the token back to its character", "playlist" not in j.tokens[BD2], j.tokens[BD2])
 p2 = newpl(j, "Autre")
 j.send("PLAYLIST_UPDATE", {"playlist": {"id": p2, "tagId": BD1}}); j.wait(lambda: j.pls[p2].get("star"))
 check("T3 old per-token link converted to character link (and unique)",

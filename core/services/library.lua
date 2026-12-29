@@ -9,7 +9,7 @@
 --   lights?: { fx = "colour" | "breathe" | "rainbow" | "tree", colour? = "#rrggbb" }, its own lights while it
 --   plays (#54, services.device.lights); absent = the Jooki's usual ones
 --   tracks[id]    = { filename, userFilename?, title, album, artist, duration, size, hasImage, isUrl? }
---   tokens[uid]   = { starId, seen, name?, image? }
+--   tokens[uid]   = { starId, seen, name?, image?, playlist? (its own, instead of its character's: #65) }
 local util = require("services.util")
 local library = {}
 local ops = {}
@@ -55,15 +55,23 @@ function ops.unused(lib)
   return out
 end
 
---- The playlist a character starts (legacy per-token links are honoured too).
+-- "flat.<uid>", "thanks.<uid>", "tag.<uid>": a character of one token only
+local function is_own_star(star, uid) return type(star) == "string" and star:sub(-#uid - 1) == "." .. uid end
+
+--- The playlist a token starts: its own (#65), else its character's (legacy per-token links are honoured too).
+--- A token that is a character of its own is linked by that character, so there the link comes first.
 function ops.playlist_for(lib, star, uid)
   if uid then
     for id, p in pairs(lib.playlists) do if p.tagId == uid then return id end end
   end
+  local linked
   if star then
-    for id, p in pairs(lib.playlists) do if not p.tagId and p.star == star then return id end end
+    for id, p in pairs(lib.playlists) do if not p.tagId and p.star == star then linked = id break end end
   end
-  return nil
+  local tok = uid and lib.tokens[uid]
+  local own = tok and tok.playlist
+  if own and lib.playlists[own] and not (linked and is_own_star(star, uid)) then return own end
+  return linked
 end
 
 
@@ -141,7 +149,7 @@ local function clean_title(t, max)
   return t:sub(1, max or 100)
 end
 
---- Link a character to a playlist: one playlist per character, always.
+--- Link a character to a playlist: one playlist per character, always. A token can have its own (ops.token_edit).
 function ops.link_star(lib, id, star)
   local p = lib.playlists[id]
   if not p then return nil, { code = "not_found", field = "id", message = "unknown playlist" } end
@@ -180,6 +188,7 @@ function ops.playlist_delete(lib, id)
   if not p then return nil, { code = "not_found", field = "id", message = "unknown playlist" } end
   if is_jplay(p) then return nil, { code = "read_only", field = "id", message = "Jooki Play playlist" } end
   lib.playlists[id] = nil
+  for _, tok in pairs(lib.tokens) do if tok.playlist == id then tok.playlist = nil end end   -- back to their character's
   ops.drop_orphan_streams(lib)
   ops.rebuild_trash(lib)
   return true
@@ -356,7 +365,9 @@ function ops.retag(lib, uid, star)
   return moved
 end
 
-function ops.token_edit(lib, uid, name, image)
+--- Name, picture and own playlist of one token; false takes each away. Without a playlist of its own a
+--- token starts its character's (#65). Several tokens can have the same one.
+function ops.token_edit(lib, uid, name, image, playlist)
   local tok = lib.tokens[uid]
   if not tok then return nil, { code = "not_found", field = "tagId", message = "unknown token" } end
   if name ~= nil then
@@ -368,6 +379,14 @@ function ops.token_edit(lib, uid, name, image)
     if image == false or image == "" then tok.image = nil
     elseif ops.valid_image(image) then tok.image = image
     else return nil, { code = "invalid_argument", field = "image", message = "invalid image" } end
+  end
+  if playlist == false or playlist == "" then tok.playlist = nil
+  elseif playlist ~= nil then
+    local p = type(playlist) == "string" and lib.playlists[playlist]
+    if not p then return nil, { code = "not_found", field = "playlist", message = "unknown playlist" } end
+    if is_jplay(p) or playlist == TRASH then return nil, { code = "read_only", field = "playlist", message = "this playlist cannot be linked" } end
+    if is_own_star(tok.starId, uid) then return nil, { code = "invalid_argument", field = "playlist", message = "this token is a character of its own: link the playlist to it" } end
+    tok.playlist = playlist
   end
   return true
 end
@@ -443,7 +462,7 @@ S.playlist_update = { type = "object", required = { "id" }, additionalProperties
                             properties = { fx = { type = "string", enum = { "colour", "breathe", "rainbow", "tree" } }, colour = { type = "string", pattern = "^#%x%x%x%x%x%x$" } } } } }
 S.add_track = { type = "object", required = { "id", "trackId" }, properties = { id = S.id, trackId = S.id }, additionalProperties = false }
 S.add_stream = { type = "object", required = { "id", "url" }, properties = { id = S.id, url = { type = "string", maxLength = 500 }, title = { type = "string", maxLength = 200 } }, additionalProperties = false }
-S.token_edit = { type = "object", required = { "tagId" }, properties = { tagId = { type = "string", pattern = "^%x+$", minLength = 14, maxLength = 14 }, name = { type = { "string", "boolean" }, maxLength = 100 }, image = { type = { "string", "boolean" } } }, additionalProperties = false }
+S.token_edit = { type = "object", required = { "tagId" }, properties = { tagId = { type = "string", pattern = "^%x+$", minLength = 14, maxLength = 14 }, name = { type = { "string", "boolean" }, maxLength = 100 }, image = { type = { "string", "boolean" } }, playlist = { type = { "string", "boolean" }, maxLength = 80 } }, additionalProperties = false }
 S.token_id = { type = "object", required = { "tagId" }, properties = { tagId = { type = "string", minLength = 14, maxLength = 14 } }, additionalProperties = false }
 library.schemas = S
 
@@ -463,7 +482,7 @@ function library.install(api, dispatch)
     return mutate(doc, { playlists = true }, function(lib) return ops.playlist_new(lib, p, ev.wall or ev.now or 0) end)
   end)
   api.command("playlist.delete", S.playlist_id, function(doc, p)
-    return mutate(doc, { playlists = true, tracks = true }, function(lib) return ops.playlist_delete(lib, p.id) end)
+    return mutate(doc, { playlists = true, tracks = true, tokens = true }, function(lib) return ops.playlist_delete(lib, p.id) end)
   end)
   api.command("playlist.update", S.playlist_update, function(doc, p)
     local r, e, ok = mutate(doc, { playlists = true, tracks = true }, function(lib) return ops.playlist_update(lib, p) end)
@@ -478,7 +497,7 @@ function library.install(api, dispatch)
     return mutate(doc, { playlists = true, tracks = true }, function(lib) return ops.playlist_add_stream(lib, p.id, p.title, p.url, ev.wall or ev.now or 0) end)
   end)
   api.command("token.edit", S.token_edit, function(doc, p)
-    return mutate(doc, { tokens = true }, function(lib) return ops.token_edit(lib, p.tagId, p.name, p.image) end)
+    return mutate(doc, { tokens = true }, function(lib) return ops.token_edit(lib, p.tagId, p.name, p.image, p.playlist) end)
   end)
   api.command("token.forget", S.token_id, function(doc, p)
     return mutate(doc, { tokens = true }, function(lib) return ops.token_forget(lib, p.tagId) end)

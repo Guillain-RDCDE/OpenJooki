@@ -42,7 +42,7 @@ local DESC = {
   ["playlist.update"] = "Renames / links a character (star, or false to unlink) / reorders or removes tracks / sets audiobook. Playback modes override Settings; `random_start` accepts true, false or `\"settings\"` to inherit. On TRASH only `tracks` is allowed: files really unused are deleted.",
   ["playlist.add_track"] = "Appends a known track.",
   ["playlist.add_stream"] = "Adds a web radio (http/https URL).",
-  ["token.edit"] = "Names (or clears the name of) a physical token; optional image.",
+  ["token.edit"] = "Names (or clears the name of) a physical token; optional image; optional playlist of its own (an id, or `false` to start its character's again).",
   ["token.forget"] = "Forgets a physical token. The character's playlist is kept.",
   ["playback.play"] = "Plays a playlist (optional 1-based track index, which takes priority over random start). A fresh start with `random_start` picks a random song, then follows the playback order. Set `restart: true` to draw again for an already loaded playlist (as the playlist Play buttons do); otherwise paused or playing playlists continue their current song. Audiobooks and saved Spotify playlists resume where they stopped. Spotify music playlists support random starts; albums, podcasts and Deezer keep their provider start behavior.",
   ["playback.pause"] = "Pauses (web radios are stopped).", ["playback.resume"] = "Continues (with the rewind rules of docs/19).",

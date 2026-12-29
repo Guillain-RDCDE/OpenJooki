@@ -116,7 +116,7 @@ handler is caught (`ERR_HANDLER`) instead of killing the process.
 | `PLAYLIST_ADD_UPLOAD` | `{playlistId?, uploadId, filename}` | see 4.3 |
 | `PLAYLIST_UPDATE` | `{playlist{id, title?, star?/tagId?, tracks?, audiobook?, resume?, shuffle_mode?, repeat_mode?}}` (`shuffle_mode` / `repeat_mode`: the playlist's own, `"settings"` = the Settings', 2.4.13) | rename / link / reorder / remove / flag; `resume`: a Spotify playlist continues where it stopped: `cont` when it is the paused one, else the preset of its place in `resume.json` (`preset`, noted while it plays and when its token is taken off) and a seek to `pos` |
 | `PLAYLIST_DELETE` | `{playlistId}` | tracks go to "Unused tracks" |
-| `TOKEN_EDIT` | `{tagId, name?, image?}` | label a physical token |
+| `TOKEN_EDIT` | `{tagId, name?, image?, playlist?}` | label a physical token, give it its own playlist (#65) |
 | `TOKEN_DELETE` | `{tagId}` | forget a token |
 | `DO_PAUSE` `DO_PLAY` `DO_NEXT` `DO_PREV` | — | transport (next/prev "forced": work while paused) |
 | `SEEK` | `{position_ms}` | |

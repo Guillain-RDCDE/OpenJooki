@@ -73,5 +73,15 @@
     var byStar = index().byStar;
     return typeof starId === 'string' && byStar.hasOwnProperty(starId) ? byStar[starId] : null;
   }
+  // the playlist one token starts instead of its character's (#65), or null
+  function ownPlaylistOf(uid) {
+    var tk = uid && S.db.tokens[uid], id = tk && tk.playlist;
+    return id && pls()[id] ? Object.assign({ id: id }, pls()[id]) : null;
+  }
+  function tokensOfPlaylist(id) { return Object.keys(S.db.tokens).filter(function (uid) { return S.db.tokens[uid] && S.db.tokens[uid].playlist === id; }).sort(); }
+  // the character shown for a playlist: the one that starts it, else that of a token that does
+  function starOfPlaylist(p) { var uid = p.star ? null : tokensOfPlaylist(p.id)[0]; return p.star || (uid && S.db.tokens[uid].starId) || null; }
+  // is the token on the Jooki the one that starts this playlist?
+  function isTokenOn(p) { var on = S.nfc.starId && (ownPlaylistOf(S.nfc.tagId) || playlistOfChar(S.nfc.starId)); return !!on && on.id === p.id; }
   function unusedIds() { var tr = pls().TRASH; return tr ? arr(tr.tracks).filter(function (x) { return S.db.tracks[x]; }) : []; }
 

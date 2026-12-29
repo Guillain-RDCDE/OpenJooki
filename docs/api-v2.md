@@ -748,7 +748,7 @@ No payload.
 
 ### `token.edit`
 
-Names (or clears the name of) a physical token; optional image.
+Names (or clears the name of) a physical token; optional image; optional playlist of its own (an id, or `false` to start its character's again).
 
 Payload schema:
 
@@ -761,6 +761,10 @@ Payload schema:
     },
     "name": {
       "maxLength": 100,
+      "type": ["string", "boolean"]
+    },
+    "playlist": {
+      "maxLength": 80,
       "type": ["string", "boolean"]
     },
     "tagId": {

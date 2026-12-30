@@ -223,6 +223,13 @@ main { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; padding: 16px 16p
 .charopt .title { font-weight: 600; line-height: 1.2; word-break: break-word; }
 .charopt .sub { font-size: 11px; color: var(--muted); line-height: 1.2; }
 .charopt.nojeton .tok { opacity: .45; }
+/* the Tokens page: cards of one height, whatever the length of a name (2 lines at most) or a playlist (3 lines) */
+.tokgrid { grid-auto-rows: minmax(186px, auto); }
+.tokgrid .title, .tokgrid .sub { width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tokgrid .title { height: 2.4em; }
+.tokgrid .sub { height: 3.6em; -webkit-line-clamp: 3; }
+.tokgrid .charhead .grow { min-width: 0; }
+.tokgrid .charhead .title, .tokgrid .charhead .sub { height: 1.2em; -webkit-line-clamp: 1; }
 /* the tag photo editor: a square canvas on a checkerboard (what is transparent shows), sliders under it */
 .edwrap { display: flex; justify-content: center; margin: 6px 0 8px; }
 .edcanvas { width: min(100%, 320px); aspect-ratio: 1; border-radius: 14px; touch-action: none; cursor: crosshair;

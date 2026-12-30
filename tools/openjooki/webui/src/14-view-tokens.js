@@ -155,7 +155,7 @@
     function charCard(sid) {
       var p = playlistOfChar(sid);
       return h('div', { class: 'charopt wholechar', 'data-group': sid, onclick: function () { charModal(sid); } },
-        h('button', { class: 'charhead', 'data-k': 'char-' + sid }, tokVisual(sid, 'sm'), h('div', { class: 'grow' },
+        h('button', { class: 'charhead', 'data-k': 'char-' + sid }, tokVisual(sid, 'xs'), h('div', { class: 'grow' },
           h('div', { class: 'title' }, charName(sid)), h('div', { class: 'sub' }, p ? p.title || '—' : t('none_dash')))),
         h('div', { class: 'chartokens' }, shown.filter(function (x) { return x.sid === sid; }).map(tile)));
     }
@@ -174,7 +174,7 @@
         : kinds.map(function (k) {
           var last = null;
           return [all.some(function (x) { return tokenKind(x.sid) !== k; }) ? h('h3', { class: 'kindhead', 'data-kind': k }, t('tk_' + k)) : null,
-            h('div', { class: 'chargrid' }, shown.filter(function (x) { return tokenKind(x.sid) === k; }).map(function (x) {
+            h('div', { class: 'chargrid tokgrid' }, shown.filter(function (x) { return tokenKind(x.sid) === k; }).map(function (x) {
               var first = x.sid !== last; last = x.sid;
               return !x.tag || g.groups[x.sid].length < 2 ? tile(x) : first ? charCard(x.sid) : null;
             }))];

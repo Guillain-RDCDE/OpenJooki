@@ -5,7 +5,7 @@
   'use strict';
 
   var CFG = window.OJ_CONFIG || {};
-  var VERSION = '2.6.2';
+  var VERSION = '2.7.0';
 
   /* ------------------------------------------------------------------ i18n */
   // One table per language (fr, en, nl, de): the same keys in each, checked by the bench.

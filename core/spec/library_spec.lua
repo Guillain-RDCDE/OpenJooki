@@ -51,6 +51,38 @@ describe("library.ops — playlists", function()
     assert_nil(ops.playlist_for(l, "Jooki.Fox"))
   end)
 
+  it("lets several characters start one playlist, each still starting only one (#65)", function()
+    local l = lib_with()
+    local a = ops.playlist_new(l, { title = "A", star = "Jooki.Fox" }, 1)
+    local b = ops.playlist_new(l, { title = "B", star = "Jooki.Ghost" }, 2)
+    local function up(id, star, also) return ops.playlist_update(l, { id = id, star = star, also = also }) end
+    assert_true(up(a, "Jooki.Fox", { "Jooki.Ghost", "Jooki.Ghost", "Jooki.Fox" }) ~= nil)
+    assert_eq(l.playlists[a].star, "Jooki.Fox"); assert_eq(l.playlists[a].also, { "Jooki.Ghost" })
+    assert_nil(l.playlists[b].star)
+    assert_eq(ops.playlist_for(l, "Jooki.Fox"), a); assert_eq(ops.playlist_for(l, "Jooki.Ghost"), a)
+    ops.normalise(l); assert_eq(l.playlists[a].also, { "Jooki.Ghost" })
+    -- the first one leaves for another playlist: the other keeps this one
+    up(b, "Jooki.Fox")
+    assert_eq(l.playlists[a].star, "Jooki.Ghost"); assert_nil(l.playlists[a].also)
+    -- a link without `also` takes the playlist over, as a page that knows nothing of sharing expects
+    up(a, "Jooki.Ghost", { "Jooki.Whale" }); up(a, "Jooki.Whale")
+    assert_eq(l.playlists[a].star, "Jooki.Whale"); assert_nil(l.playlists[a].also); assert_nil(ops.playlist_for(l, "Jooki.Ghost"))
+    -- a wrong name changes nothing; none at all frees everyone
+    local _, err = up(a, "Jooki.Ghost", { "" }); assert_eq(err.code, "invalid_argument"); assert_eq(l.playlists[a].star, "Jooki.Whale")
+    up(a, "Jooki.Whale", { "Jooki.Ghost" }); up(a, false)
+    assert_nil(l.playlists[a].star); assert_nil(l.playlists[a].also)
+  end)
+
+  it("a sticker written anew keeps the playlist it shares (#65)", function()
+    local l = lib_with()
+    local uid = "04AAAAAAAAAA01"
+    ops.learn(l, uid, "tag." .. uid)
+    local a = ops.playlist_new(l, { title = "A", star = "Jooki.Fox" }, 1)
+    ops.link_star(l, a, "tag." .. uid, true)
+    assert_true(ops.retag(l, uid, "flat." .. uid))
+    assert_eq(l.playlists[a].also, { "flat." .. uid }); assert_eq(ops.playlist_for(l, "flat." .. uid, uid), a)
+  end)
+
   it("deleting a playlist sends its tracks to Unused and forgets its radios", function()
     local l = lib_with({ "t1", "t2" })
     local p = ops.playlist_new(l, { title = "P" }, 1)

@@ -53,7 +53,6 @@
     ed_tol: 'Tolerantie', ed_rot: 'Draaien', ed_zoom: 'Zoom', ed_undo: 'Laatste ongedaan maken', ed_reset: 'Opnieuw beginnen', ed_save: 'Opslaan',
     ed_sending: 'Foto wordt verstuurd…', photo_fail: 'De foto kon niet worden opgeslagen.', photo_bad: 'Dit bestand is geen leesbare afbeelding.',
     pl_shared: function (pl, n) { return '“' + pl + '” wordt al gestart door ' + n + '. Delen of hierheen verplaatsen?'; }, pl_share: 'Delen', pl_move: 'Hierheen verplaatsen',
-    pl_taken: function (pl, ch) { return '“' + pl + '” wordt gestart door ' + ch + '. Aan dit figuurtje geven?'; },
     on_jooki: 'Op de Jooki',
     forget: 'Vergeten', forget_q: 'Dit figuurtje vergeten?',
     forget_text: 'Het verdwijnt uit de lijst en komt terug zodra het weer gebruikt wordt. Een eigen afspeellijst raakt het kwijt; die van het personage verandert niet.',

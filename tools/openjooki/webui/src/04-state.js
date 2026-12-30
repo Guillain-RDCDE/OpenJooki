@@ -49,13 +49,15 @@
       .map(function (id) { return Object.assign({ id: id }, pls()[id]); })
       .sort(function (a, b) { return c.compare(a.title || '', b.title || ''); });
     var byStar = {};
-    list.forEach(function (p) { if (typeof p.star === 'string' && p.star && !byStar.hasOwnProperty(p.star)) byStar[p.star] = p; });   // the first in title order, as before
+    list.forEach(function (p) { starsOf(p).forEach(function (s) { if (!byStar.hasOwnProperty(s)) byStar[s] = p; }); });   // the first in title order, as before
     // placed ones first, in their places; a new playlist has no place yet and follows, by title (the sort is stable)
     var place = function (p) { return typeof p.pos === 'number' ? p.pos : 1e9; };
     list.sort(function (a, b) { return place(a) - place(b); });
     IDX = { userPlaylists: list, byStar: byStar };
     return IDX;
   }
+  // the characters that start a playlist: the first one, then those it is shared with (#65)
+  function starsOf(p) { return p && typeof p.star === 'string' && p.star ? [p.star].concat(arr(p.also)) : []; }
   function userPlaylists() { return index().userPlaylists; }
   function trackTitle(id) { var tr = S.db.tracks[id]; if (!tr) return '?'; return cleanTitle(tr.title || tr.userFilename || id); }
   function trackSub(tr) {

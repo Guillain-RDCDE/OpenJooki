@@ -296,7 +296,7 @@ with sync_playwright() as p:
     check("E11b a foreign tag gets its own tile, named by the end of its id", card.strip().endswith("1290"), card)
     pg.click("[data-char='%s']" % fch); pg.wait_for_selector("[data-char-select='%s']" % fch)
     pg.select_option("[data-char-select='%s']" % fch, tri)
-    pg.wait_for_selector("[data-k=ok]"); pg.click("[data-k=ok]")   # taken from the Black whale: asks
+    pg.wait_for_selector("[data-k=ok]"); pg.click("[data-k=alt]")   # taken from the Black whale: asks
     J.wait(lambda: J.pls[tri].get("star") == fch)
     # E11c a photo for the tag: a red disc on white -> background removed in the browser -> 128 px PNG on the Jooki
     photo = os.path.join(tempfile.gettempdir(), "oj-e2e-tag_photo.png")

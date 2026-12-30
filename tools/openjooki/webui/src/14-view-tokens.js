@@ -10,7 +10,7 @@
       (groups[tk.starId] = groups[tk.starId] || []).push(tag);
     });
     var ids = Object.keys(groups).sort(function (a, b) { return charInfo(a).order - charInfo(b).order; });
-    var linkedOnly = userPlaylists().filter(function (p) { return p.star && !groups[p.star]; }).map(function (p) { return p.star; });
+    var linkedOnly = [].concat.apply([], userPlaylists().map(starsOf)).filter(function (s) { return !groups[s]; });
     return { groups: groups, ids: ids, linkedOnly: linkedOnly };
   }
   // the details of one character (or foreign tag): its playlist, its physical tokens and their names
@@ -21,9 +21,20 @@
     var tags = (tokenGroups().groups[sid] || []).sort(), name = (S.db.tokens[tag] || {}).name;
     return name || charName(sid) + (tags.length > 1 && tags.indexOf(tag) >= 0 ? ' ' + (tags.indexOf(tag) + 1) : '');
   }
-  // who else starts a playlist, by name; and the tokens that give it up: they follow their character again
-  function startersOf(pl, sid, uids) { return (pl.star && pl.star !== sid ? [charName(pl.star)] : []).concat(uids.length ? tokenNames(uids) : []).join(', '); }
-  function leave(uids) { uids.forEach(function (u) { send('TOKEN_EDIT', { tagId: u, playlist: false }); }); }
+  // A playlist chosen for a character, or for one of its tokens (uid). Already started by others: share it, or
+  // take it over? give(move, stars): stars are the other characters that start it
+  function chooseFor(v, sid, uid, back, give) {
+    var pl = pls()[v] || {}, stars = starsOf(pl), others = stars.filter(function (s) { return s !== sid; });
+    // of the character's own tokens, only one that differs from it counts, and only for another token
+    var users = tokensOfPlaylist(v).filter(function (u) { return u !== uid && (S.db.tokens[u].starId !== sid || (uid && others.length === stars.length)); });
+    if (!others.length && !users.length) { give(true, others); return; }
+    confirmBox(t('launches'), t('pl_shared', pl.title || '—', others.map(charName).concat(tokenNames(users) || []).join(', ')), t('pl_share'), false, t('pl_move')).then(function (ok) {
+      if (ok === 'alt') users.forEach(function (u) { send('TOKEN_EDIT', { tagId: u, playlist: false }); });   // they follow their character again
+      if (ok) give(ok === 'alt', others);
+      back();   // the question replaced the sheet: back to it either way
+    });
+  }
+  function setStars(id, stars) { send('PLAYLIST_UPDATE', { playlist: Object.assign({ id: id, star: stars[0] || false }, stars[1] ? { also: stars.slice(1) } : null) }); }
   function charModal(sid, tag1) {
     var foreign = !!foreignUid(sid), own = !!ownUid(sid);
     openModal({
@@ -47,19 +58,9 @@
           e.target.blur();
           // a new playlist, born on this token: named in its own sheet, then opened to add music
           if (v === NEW_PL) { e.target.value = p ? p.id : ''; newPlaylistModal(null, sid); return; }
-          if (!v) { dropOwnPlaylist(sid); if (p && !kept) send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: false } }); return; }
-          var pl = pls()[v]; var other = pl && pl.star && pl.star !== sid ? pl.star : null;
-          function link() { dropOwnPlaylist(sid); send('PLAYLIST_UPDATE', { playlist: { id: v, star: sid } }); }
-          var users = tokensOfPlaylist(v).filter(function (u) { return S.db.tokens[u].starId !== sid; });
-          if (!other && !users.length) { link(); return; }
-          // already started by another character or by a token of its own: share it, or take it over. A playlist has
-          // one character: only a single token can share another character's, as its own (#65)
-          var share = !other || (one && tags.length && !own);
-          confirmBox(t('launches'), share ? t('pl_shared', pl.title || '—', startersOf(pl, sid, users)) : t('pl_taken', pl.title || '—', charName(other)),
-            share ? t('pl_share') : t('pl_move'), false, share ? t('pl_move') : null).then(function (ok) {
-            if (ok === true && share && other) send('TOKEN_EDIT', { tagId: one, playlist: v });
-            else if (ok) { if (ok === 'alt') leave(users); link(); }
-            charModal(sid, tag1);   // the question replaced the sheet: back to it either way
+          if (!v) { dropOwnPlaylist(sid); if (p && !kept) setStars(p.id, starsOf(p).filter(function (s) { return s !== sid; })); return; }
+          chooseFor(v, sid, null, function () { charModal(sid, tag1); }, function (move, others) {
+            dropOwnPlaylist(sid); setStars(v, (move ? [] : others).concat(sid));
           });
         } }, h('option', { value: '' }, t('none_dash')), plOptions(p),
           h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));
@@ -95,15 +96,9 @@
               plsel = h('select', { class: 'input', 'aria-label': t('launches') + ' — ' + (tk.name || t('token_n', i + 1)), 'data-tok-select': tag, onchange: function (e) {
                 var v = e.target.value; e.target.blur();
                 if (v === NEW_PL) { e.target.value = mine ? mine.id : ''; newPlaylistModal(null, null, tag); return; }
-                function give() { send('TOKEN_EDIT', { tagId: tag, playlist: v || false }); }
-                // already started by another character or token: share it, or take it over
-                var pl = pls()[v], other = pl && pl.star && pl.star !== sid ? pl.star : null;
-                var users = !pl ? [] : tokensOfPlaylist(v).filter(function (u) { return u !== tag && (pl.star !== sid || S.db.tokens[u].starId !== sid); });
-                if (!other && !users.length) { give(); return; }
-                confirmBox(t('tok_this'), t('pl_shared', pl.title || '—', startersOf(pl, sid, users)), t('pl_share'), false, t('pl_move')).then(function (ok) {
-                  if (ok === 'alt') { leave(users); if (other) send('PLAYLIST_UPDATE', { playlist: { id: v, star: false } }); }
-                  if (ok) give();
-                  charModal(sid, tag);
+                chooseFor(v, sid, tag, function () { charModal(sid, tag); }, function (move, others) {
+                  if (move && others.length) setStars(v, starsOf(pls()[v]).filter(function (s) { return s === sid; }));
+                  send('TOKEN_EDIT', { tagId: tag, playlist: v || false });
                 });
               } }, h('option', { value: '' }, t('tok_as_char') + (p ? ' (' + (p.title || '—') + ')' : '')), plOptions(mine),
                 h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));

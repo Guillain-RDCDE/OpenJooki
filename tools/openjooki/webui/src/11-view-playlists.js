@@ -133,8 +133,8 @@
       render: function () {
         var other = chosen ? playlistOfChar(chosen) : null;
         if (other && other.id === p.id) other = null;
-        // tokens with a playlist of their own do not follow their character (#65)
-        var mine = tokenNames(tokensOfPlaylist(p.id));
+        // characters it is shared with, and tokens with a playlist of their own (#65)
+        var mine = starsOf(p).slice(1).map(charName).concat(tokenNames(tokensOfPlaylist(p.id)) || []).join(', ');
         return [h('h3', null, opts.story ? t('story_token_t') : t('token_for')), h('p', { class: 'small muted' }, opts.story ? t('story_token_help') : t('token_help')),
           h('p', { class: 'small tokwait' + (live ? ' accent-text' : ' muted'), 'data-k': 'tokwait' }, live ? t('token_seen', charName(live)) : t('token_live')),
           charGrid(chosen, p.id, function (id) { chosen = id; live = null; }, true),
@@ -227,7 +227,7 @@
           : h('h2', { class: 'row' }, h('span', { class: 'grow' }, p.title || '—'),
             h('button', { class: 'icon-btn', 'aria-label': t('rename'), 'data-k': 'renamebtn', onclick: function () { ui.editTitle = p.title || ''; render(); setTimeout(function () {
               var el = document.querySelector('[data-k="title"]'); if (el) { el.focus(); el.select(); } }, 0); } }, icon('edit'))),
-        h('div', { class: 'small muted' }, ((p.star ? [charName(p.star)] : []).concat(tokensOfPlaylist(id).map(function (uid) { return S.db.tokens[uid].name || charName(S.db.tokens[uid].starId); })).join(', ') || t('no_token')) + ' · ' + (p.spotify ? t('sp_playlist') : t('n_tracks', tracks.length) + (total ? ' · ' + fmtTotal(total) : '')))));
+        h('div', { class: 'small muted' }, (starsOf(p).map(charName).concat(tokensOfPlaylist(id).map(function (uid) { return S.db.tokens[uid].name || charName(S.db.tokens[uid].starId); })).join(', ') || t('no_token')) + ' · ' + (p.spotify ? t('sp_playlist') : t('n_tracks', tracks.length) + (total ? ' · ' + fmtTotal(total) : '')))));
     if (p.spotify) {
       // a Spotify preset: it plays from Spotify, there is nothing of ours to add or sort
       return [head, h('div', { class: 'actions' },

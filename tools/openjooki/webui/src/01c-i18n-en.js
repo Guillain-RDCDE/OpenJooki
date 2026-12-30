@@ -53,7 +53,6 @@
     ed_tol: 'Tolerance', ed_rot: 'Rotation', ed_zoom: 'Zoom', ed_undo: 'Undo last', ed_reset: 'Start over', ed_save: 'Save',
     ed_sending: 'Sending the photo…', photo_fail: 'The photo could not be saved.', photo_bad: 'This file is not a readable image.',
     pl_shared: function (pl, n) { return '“' + pl + '” is already started by ' + n + '. Share it, or move it here?'; }, pl_share: 'Share', pl_move: 'Move here',
-    pl_taken: function (pl, ch) { return '“' + pl + '” is started by ' + ch + '. Give it to this token instead?'; },
     on_jooki: 'On the Jooki',
     forget: 'Forget', forget_q: 'Forget this token?',
     forget_text: 'It leaves the list and comes back next time it is used. If it has a playlist of its own, it loses it; the character\'s does not change.',

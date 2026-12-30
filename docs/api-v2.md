@@ -651,6 +651,14 @@ Payload schema:
 {
   "additionalProperties": false,
   "properties": {
+    "also": {
+      "items": {
+        "maxLength": 64,
+        "type": "string"
+      },
+      "maxItems": 100,
+      "type": "array"
+    },
     "audiobook": {
       "type": "boolean"
     },

@@ -2,7 +2,7 @@
 
 ## Next release
 - **A playlist for each token.** Two whales no longer have to play the same thing: the *Tokens* tab now has one card for each token, with its name and the playlist it starts. Tap a whale to choose what that one starts. A token without a playlist of its own starts its character's, as before, so nothing changes until you choose (#65).
-- **Tokens by kind.** The *Tokens* tab puts characters, coloured tokens, and flat tokens and tags under their own headings, when there is more than one kind.
+- **Tokens by kind.** The *Tokens* tab puts characters, coloured tokens, and flat tokens and tags under their own headings, when there is more than one kind. A character with several tokens has its own box: tap its head to choose what the character starts, or a token to give that one its own playlist.
 - For the tinkerers: `tokens[uid].playlist`, set by `TOKEN_EDIT { tagId, playlist: "<id>" }` / `token.edit`, taken away by `playlist: false` or when that playlist is deleted; `library.ops.playlist_for` looks at it before the character's link. Old `tagId` links are still turned into character links at boot.
 
 ## OpenJooki 2.6.2 (27 December 2026) — Your playlists, your order

@@ -42,7 +42,7 @@
     library_empty: 'No track on the Jooki.', unused_empty: 'Every track is in a playlist.',
     radio: 'Radio', radio_title: 'Add a web radio', radio_name: 'Radio name', radio_url: 'Stream address (http:// or https://)',
     radio_url_bad: 'The address must start with http:// or https://',
-    tokens_intro: 'Each character starts one playlist, the same for all its tokens. If you have several tokens of one character, each can also have its own.', tok_as_char: 'The same as its character', tok_this: 'This token starts', tk_figure: 'Characters', tk_colour: 'Coloured tokens', tk_own: 'Flat tokens and tags', tok_all: function (c) { return 'All “' + c + '” tokens start'; },
+    tokens_intro: 'Each character starts one playlist, the same for all its tokens. If you have several tokens of one character, each can also have its own.', tok_as_char: 'The same as its character', tok_this: 'This token starts', tk_figure: 'Characters', tk_colour: 'Coloured tokens', tk_own: 'Flat tokens and tags',
     tokens_hint: 'Put a token on the Jooki to see it here.',
     nfc_tag: 'NFC tag', foreign_hint: 'Another NFC object (an amiibo, a sticker) also shows up here when you put it on: it starts its playlist, but taking it off does not pause, and two of them in a row often need a real Jooki token in between. Use the button to pause.',
     launches: 'Starts', none_dash: '— No playlist —',

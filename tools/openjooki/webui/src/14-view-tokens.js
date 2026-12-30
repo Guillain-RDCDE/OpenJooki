@@ -54,7 +54,7 @@
         } }, h('option', { value: '' }, t('none_dash')), plOptions(p),
           h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));
         if (p) sel.value = p.id; else sel.value = '';
-        var charField = [h('label', { class: 'field' }, h('span', null, one ? t('tok_all', charName(sid)) : t('launches')), sel),
+        var charField = [h('label', { class: 'field' }, h('span', null, t('launches')), sel),
           p && p.spotify ? resumeSwitch(p, p.id) : null];
         return [
           h('div', { class: 'row', style: 'margin-bottom:8px' }, tokVisual(sid, '', one ? S.nfc.tagId === one : S.nfc.starId === sid),
@@ -98,7 +98,6 @@
               } }, icon('x')));
             return plsel ? h('div', null, row, h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('tok_this')), plsel)) : row;
           }),
-          one ? charField : null,
           // a token of its own carries a picture: one of the library, or a photo (taken now, from the gallery or a computer)
           own && tags.length ? h('div', { class: 'picrow' },
             h('button', { class: 'btn primary', 'data-k': 'libpick', onclick: function () { libraryPicker(sid, tags[0]); } }, icon('sparkle'), t('lib_pick')),
@@ -133,6 +132,16 @@
     var shown = all.filter(matches);
     // under a heading for each kind, unless there is only one
     var kinds = TOKEN_KINDS.filter(function (k) { return shown.some(function (x) { return tokenKind(x.sid) === k; }); });
+    // a character with several tokens: a box with its playlist (a tap on its head changes it) and its tokens
+    var many = g.ids.filter(function (sid) { return g.groups[sid].length > 1 && shown.some(function (x) { return x.sid === sid; }); });
+    function group(sid) {
+      var p = playlistOfChar(sid);
+      return h('div', { class: 'chargroup' },
+        h('button', { class: 'grouphead', 'data-group': sid, onclick: function () { charModal(sid); } }, tokVisual(sid, 'sm'),
+          h('div', { class: 'grow' }, h('div', { class: 'title' }, charName(sid) + ' · ' + t('n_tokens', g.groups[sid].length)),
+            h('div', { class: 'sub' }, t('launches') + ': ' + (p ? p.title || '—' : t('none_dash')))), icon('edit')),
+        h('div', { class: 'chargrid' }, shown.filter(function (x) { return x.sid === sid; }).map(tile)));
+    }
     function tile(x) {
       var sid = x.sid, tag = x.tag, p = ownPlaylistOf(tag) || playlistOfChar(sid);
       return h('button', { class: 'charopt' + (tag ? '' : ' nojeton'), 'data-char': sid, 'data-uid': tag, onclick: function () { charModal(sid, tag); } },
@@ -146,8 +155,9 @@
       !all.length ? h('div', { class: 'card empty' }, h('div', { class: 'big' }, '🐉'), t('no_tokens'))
         : !shown.length ? h('div', { class: 'card empty' }, t('tok_no_match'))
         : kinds.map(function (k) {
+          var single = shown.filter(function (x) { return tokenKind(x.sid) === k && many.indexOf(x.sid) < 0; });
           return [all.some(function (x) { return tokenKind(x.sid) !== k; }) ? h('h3', { class: 'kindhead', 'data-kind': k }, t('tk_' + k)) : null,
-            h('div', { class: 'chargrid' }, shown.filter(function (x) { return tokenKind(x.sid) === k; }).map(tile))];
+            many.filter(function (sid) { return tokenKind(sid) === k; }).map(group), single.length ? h('div', { class: 'chargrid' }, single.map(tile)) : null];
         }),
       h('p', { class: 'small muted', style: 'text-align:center' }, t('tokens_hint')),
       g.ids.some(foreignUid) ? h('p', { class: 'small muted', style: 'text-align:center' }, t('foreign_hint')) : null,

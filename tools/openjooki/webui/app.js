@@ -54,7 +54,7 @@
     library_empty: 'Aucun morceau sur le Jooki.', unused_empty: 'Tous les morceaux sont dans une playlist.',
     radio: 'Radio', radio_title: 'Ajouter une radio web', radio_name: 'Nom de la radio', radio_url: 'Adresse du flux (http:// ou https://)',
     radio_url_bad: 'L\'adresse doit commencer par http:// ou https://',
-    tokens_intro: 'Chaque personnage lance une playlist, la même pour tous ses jetons. Si tu as plusieurs jetons d\'un même personnage, chacun peut aussi avoir la sienne.', tok_as_char: 'La même que son personnage', tok_this: 'Ce jeton lance', tk_figure: 'Personnages', tk_colour: 'Jetons de couleur', tk_own: 'Jetons plats et étiquettes', tok_all: function (c) { return 'Tous les jetons « ' + c + ' » lancent'; },
+    tokens_intro: 'Chaque personnage lance une playlist, la même pour tous ses jetons. Si tu as plusieurs jetons d\'un même personnage, chacun peut aussi avoir la sienne.', tok_as_char: 'La même que son personnage', tok_this: 'Ce jeton lance', tk_figure: 'Personnages', tk_colour: 'Jetons de couleur', tk_own: 'Jetons plats et étiquettes',
     tokens_hint: 'Pose un jeton sur le Jooki pour le faire apparaître ici.',
     nfc_tag: 'Tag NFC', foreign_hint: 'Un autre objet NFC (un amiibo, un autocollant) apparaît aussi ici quand tu le poses : il lance sa playlist, mais le retirer ne met pas en pause, et deux de suite demandent souvent un vrai jeton Jooki entre les deux. Utilise le bouton pour la pause.',
     launches: 'Lance', none_dash: '— Aucune playlist —',
@@ -307,7 +307,7 @@
     library_empty: 'No track on the Jooki.', unused_empty: 'Every track is in a playlist.',
     radio: 'Radio', radio_title: 'Add a web radio', radio_name: 'Radio name', radio_url: 'Stream address (http:// or https://)',
     radio_url_bad: 'The address must start with http:// or https://',
-    tokens_intro: 'Each character starts one playlist, the same for all its tokens. If you have several tokens of one character, each can also have its own.', tok_as_char: 'The same as its character', tok_this: 'This token starts', tk_figure: 'Characters', tk_colour: 'Coloured tokens', tk_own: 'Flat tokens and tags', tok_all: function (c) { return 'All “' + c + '” tokens start'; },
+    tokens_intro: 'Each character starts one playlist, the same for all its tokens. If you have several tokens of one character, each can also have its own.', tok_as_char: 'The same as its character', tok_this: 'This token starts', tk_figure: 'Characters', tk_colour: 'Coloured tokens', tk_own: 'Flat tokens and tags',
     tokens_hint: 'Put a token on the Jooki to see it here.',
     nfc_tag: 'NFC tag', foreign_hint: 'Another NFC object (an amiibo, a sticker) also shows up here when you put it on: it starts its playlist, but taking it off does not pause, and two of them in a row often need a real Jooki token in between. Use the button to pause.',
     launches: 'Starts', none_dash: '— No playlist —',
@@ -551,7 +551,7 @@
     already_in: 'bereits in', add: 'Hinzufügen', add_n: function (n) { return n + ' hinzufügen'; },
     library_empty: 'Noch keine Titel auf dem Jooki.', unused_empty: 'Alle Titel gehören zu einer Wiedergabeliste.',
     radio: 'Radio', radio_title: 'Internetradio hinzufügen', radio_name: 'Name des Senders', radio_url: 'Streamadresse (http:// oder https://)', radio_url_bad: 'Die Adresse muss mit http:// oder https:// beginnen.',
-    tokens_intro: 'Jede Figurenart startet eine Wiedergabeliste, dieselbe für alle Figuren dieser Art. Hast du mehrere Figuren derselben Art, kann jede auch ihre eigene haben.', tok_as_char: 'Dieselbe wie ihre Figurenart', tok_this: 'Diese Figur startet', tk_figure: 'Figuren', tk_colour: 'Farbige Chips', tk_own: 'Flache Chips und Tags', tok_all: function (c) { return 'Alle Figuren „' + c + '“ starten'; },
+    tokens_intro: 'Jede Figurenart startet eine Wiedergabeliste, dieselbe für alle Figuren dieser Art. Hast du mehrere Figuren derselben Art, kann jede auch ihre eigene haben.', tok_as_char: 'Dieselbe wie ihre Figurenart', tok_this: 'Diese Figur startet', tk_figure: 'Figuren', tk_colour: 'Farbige Chips', tk_own: 'Flache Chips und Tags',
     tokens_hint: 'Stelle eine Figur auf den Jooki, damit sie hier erscheint.', nfc_tag: 'NFC-Tag',
     foreign_hint: 'Auch andere NFC-Objekte (Amiibo, Aufkleber) erscheinen hier beim Auflegen. Sie starten ihre Wiedergabeliste. Beim Wegnehmen wird die Wiedergabe jedoch nicht angehalten. Zwischen zwei Verwendungen muss oft eine echte Jooki-Figur aufgelegt werden. Zum Anhalten die Taste drücken.',
     launches: 'Startet', none_dash: '— Keine Wiedergabeliste —', token_n: function (n) { return 'Figur ' + n; }, token_name_ph: 'Spitzname (optional)', tag_name_ph: 'Name für diesen Tag (zum Unterscheiden)',
@@ -701,7 +701,7 @@
     library_empty: 'Geen nummers op de Jooki.', unused_empty: 'Elk nummer zit in een afspeellijst.',
     radio: 'Radio', radio_title: 'Een webradio toevoegen', radio_name: 'Naam van de radio', radio_url: 'Streamadres (http:// of https://)',
     radio_url_bad: 'Het adres moet beginnen met http:// of https://',
-    tokens_intro: 'Elk personage start één afspeellijst, dezelfde voor al zijn figuurtjes. Heb je meerdere figuurtjes van één personage, dan kan elk ook een eigen lijst krijgen.', tok_as_char: 'Dezelfde als zijn personage', tok_this: 'Dit figuurtje start', tk_figure: 'Personages', tk_colour: 'Gekleurde figuurtjes', tk_own: 'Platte figuurtjes en tags', tok_all: function (c) { return 'Alle figuurtjes “' + c + '” starten'; },
+    tokens_intro: 'Elk personage start één afspeellijst, dezelfde voor al zijn figuurtjes. Heb je meerdere figuurtjes van één personage, dan kan elk ook een eigen lijst krijgen.', tok_as_char: 'Dezelfde als zijn personage', tok_this: 'Dit figuurtje start', tk_figure: 'Personages', tk_colour: 'Gekleurde figuurtjes', tk_own: 'Platte figuurtjes en tags',
     tokens_hint: 'Zet een figuurtje op de Jooki om het hier te zien.',
     nfc_tag: 'NFC-tag', foreign_hint: 'Een ander NFC-voorwerp (een amiibo, een sticker) verschijnt hier ook als je het erop zet: het start zijn afspeellijst, maar eraf halen pauzeert niet, en twee na elkaar hebben vaak een echt Jooki-figuurtje ertussen nodig. Gebruik de knop om te pauzeren.',
     launches: 'Start', none_dash: '— Geen afspeellijst —',
@@ -2780,7 +2780,7 @@
         } }, h('option', { value: '' }, t('none_dash')), plOptions(p),
           h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));
         if (p) sel.value = p.id; else sel.value = '';
-        var charField = [h('label', { class: 'field' }, h('span', null, one ? t('tok_all', charName(sid)) : t('launches')), sel),
+        var charField = [h('label', { class: 'field' }, h('span', null, t('launches')), sel),
           p && p.spotify ? resumeSwitch(p, p.id) : null];
         return [
           h('div', { class: 'row', style: 'margin-bottom:8px' }, tokVisual(sid, '', one ? S.nfc.tagId === one : S.nfc.starId === sid),
@@ -2824,7 +2824,6 @@
               } }, icon('x')));
             return plsel ? h('div', null, row, h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('tok_this')), plsel)) : row;
           }),
-          one ? charField : null,
           // a token of its own carries a picture: one of the library, or a photo (taken now, from the gallery or a computer)
           own && tags.length ? h('div', { class: 'picrow' },
             h('button', { class: 'btn primary', 'data-k': 'libpick', onclick: function () { libraryPicker(sid, tags[0]); } }, icon('sparkle'), t('lib_pick')),
@@ -2859,6 +2858,16 @@
     var shown = all.filter(matches);
     // under a heading for each kind, unless there is only one
     var kinds = TOKEN_KINDS.filter(function (k) { return shown.some(function (x) { return tokenKind(x.sid) === k; }); });
+    // a character with several tokens: a box with its playlist (a tap on its head changes it) and its tokens
+    var many = g.ids.filter(function (sid) { return g.groups[sid].length > 1 && shown.some(function (x) { return x.sid === sid; }); });
+    function group(sid) {
+      var p = playlistOfChar(sid);
+      return h('div', { class: 'chargroup' },
+        h('button', { class: 'grouphead', 'data-group': sid, onclick: function () { charModal(sid); } }, tokVisual(sid, 'sm'),
+          h('div', { class: 'grow' }, h('div', { class: 'title' }, charName(sid) + ' · ' + t('n_tokens', g.groups[sid].length)),
+            h('div', { class: 'sub' }, t('launches') + ': ' + (p ? p.title || '—' : t('none_dash')))), icon('edit')),
+        h('div', { class: 'chargrid' }, shown.filter(function (x) { return x.sid === sid; }).map(tile)));
+    }
     function tile(x) {
       var sid = x.sid, tag = x.tag, p = ownPlaylistOf(tag) || playlistOfChar(sid);
       return h('button', { class: 'charopt' + (tag ? '' : ' nojeton'), 'data-char': sid, 'data-uid': tag, onclick: function () { charModal(sid, tag); } },
@@ -2872,8 +2881,9 @@
       !all.length ? h('div', { class: 'card empty' }, h('div', { class: 'big' }, '🐉'), t('no_tokens'))
         : !shown.length ? h('div', { class: 'card empty' }, t('tok_no_match'))
         : kinds.map(function (k) {
+          var single = shown.filter(function (x) { return tokenKind(x.sid) === k && many.indexOf(x.sid) < 0; });
           return [all.some(function (x) { return tokenKind(x.sid) !== k; }) ? h('h3', { class: 'kindhead', 'data-kind': k }, t('tk_' + k)) : null,
-            h('div', { class: 'chargrid' }, shown.filter(function (x) { return tokenKind(x.sid) === k; }).map(tile))];
+            many.filter(function (sid) { return tokenKind(sid) === k; }).map(group), single.length ? h('div', { class: 'chargrid' }, single.map(tile)) : null];
         }),
       h('p', { class: 'small muted', style: 'text-align:center' }, t('tokens_hint')),
       g.ids.some(foreignUid) ? h('p', { class: 'small muted', style: 'text-align:center' }, t('foreign_hint')) : null,

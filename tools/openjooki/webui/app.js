@@ -28,7 +28,7 @@
     n_tracks: function (n) { return n + (n > 1 ? ' pistes' : ' piste'); },
     audiobook: 'Livre audio', audiobook_help: 'Reprend toujours là où on s\'était arrêté, sans lecture aléatoire.',
     no_token: 'Aucun jeton', choose_token: 'Choisir le personnage', token_for: 'Personnage qui lance cette playlist',
-    token_help: 'Tous les jetons d\'un même personnage lancent cette playlist (par exemple tous les dragons noirs).',
+    token_help: 'Tous les jetons d\'un même personnage lancent cette playlist (par exemple tous les dragons noirs), sauf ceux qui ont la leur.',
     used_by: function (t) { return 'déjà sur « ' + t + ' »'; },
     token_moved: function (t) { return 'Ce personnage lançait « ' + t + ' ». Il lancera désormais cette playlist.'; },
     play: 'Lire', pause: 'Pause', next: 'Suivant', prev: 'Précédent',
@@ -54,7 +54,7 @@
     library_empty: 'Aucun morceau sur le Jooki.', unused_empty: 'Tous les morceaux sont dans une playlist.',
     radio: 'Radio', radio_title: 'Ajouter une radio web', radio_name: 'Nom de la radio', radio_url: 'Adresse du flux (http:// ou https://)',
     radio_url_bad: 'L\'adresse doit commencer par http:// ou https://',
-    tokens_intro: 'Chaque personnage lance une playlist, la même pour tous ses jetons. Si tu as plusieurs jetons d\'un même personnage, chacun peut aussi avoir la sienne.', tok_as_char: 'La même que son personnage', tok_this: 'Ce jeton lance', tk_figure: 'Personnages', tk_colour: 'Jetons de couleur', tk_own: 'Jetons plats et étiquettes',
+    tokens_intro: 'Chaque personnage lance une playlist, la même pour tous ses jetons. Si tu as plusieurs jetons d\'un même personnage, chacun peut aussi avoir la sienne.', tok_as_char: 'La même que son personnage', tok_this: 'Ce jeton lance', tok_mine: function (n) { return 'Lancée par ' + n + '. Tu peux changer cela dans Jetons.'; }, tok_apart: function (n) { return 'Pas pour ' + n + ', qui a sa propre playlist (voir Jetons).'; }, tk_figure: 'Personnages', tk_colour: 'Jetons de couleur', tk_own: 'Jetons plats et étiquettes',
     tokens_hint: 'Pose un jeton sur le Jooki pour le faire apparaître ici.',
     nfc_tag: 'Tag NFC', foreign_hint: 'Un autre objet NFC (un amiibo, un autocollant) apparaît aussi ici quand tu le poses : il lance sa playlist, mais le retirer ne met pas en pause, et deux de suite demandent souvent un vrai jeton Jooki entre les deux. Utilise le bouton pour la pause.',
     launches: 'Lance', none_dash: '— Aucune playlist —',
@@ -67,7 +67,7 @@
     pl_taken: function (pl, ch) { return '« ' + pl + ' » est lancée par ' + ch + '. La donner à ce jeton à la place ?'; },
     on_jooki: 'Sur le Jooki',
     forget: 'Oublier', forget_q: 'Oublier ce jeton ?',
-    forget_text: 'Il disparaît de la liste et réapparaîtra la prochaine fois qu\'il sera posé. La playlist du personnage ne change pas.',
+    forget_text: 'Il disparaît de la liste et réapparaîtra la prochaine fois qu\'il sera posé. S\'il a sa propre playlist, il la perd ; celle du personnage ne change pas.',
     saved: 'Enregistré', no_tokens: 'Aucun jeton connu pour l\'instant.',
     device_name: 'Nom', battery: 'Batterie', charging: 'en charge', plugged: 'branché',
     name_title: 'Nom du Jooki sur le réseau',
@@ -281,7 +281,7 @@
     n_tracks: function (n) { return n + (n === 1 ? ' track' : ' tracks'); },
     audiobook: 'Audiobook', audiobook_help: 'Always resumes where it stopped, never shuffled.',
     no_token: 'No token', choose_token: 'Choose the character', token_for: 'Character that starts this playlist',
-    token_help: 'Every token of the same character starts this playlist (e.g. all black dragons).',
+    token_help: 'Every token of the same character starts this playlist (e.g. all black dragons), except those with a playlist of their own.',
     used_by: function (t) { return 'on “' + t + '”'; },
     token_moved: function (t) { return 'This character used to start “' + t + '”. It will now start this playlist.'; },
     play: 'Play', pause: 'Pause', next: 'Next', prev: 'Previous',
@@ -307,7 +307,7 @@
     library_empty: 'No track on the Jooki.', unused_empty: 'Every track is in a playlist.',
     radio: 'Radio', radio_title: 'Add a web radio', radio_name: 'Radio name', radio_url: 'Stream address (http:// or https://)',
     radio_url_bad: 'The address must start with http:// or https://',
-    tokens_intro: 'Each character starts one playlist, the same for all its tokens. If you have several tokens of one character, each can also have its own.', tok_as_char: 'The same as its character', tok_this: 'This token starts', tk_figure: 'Characters', tk_colour: 'Coloured tokens', tk_own: 'Flat tokens and tags',
+    tokens_intro: 'Each character starts one playlist, the same for all its tokens. If you have several tokens of one character, each can also have its own.', tok_as_char: 'The same as its character', tok_this: 'This token starts', tok_mine: function (n) { return 'Started by ' + n + '. You can change that under Tokens.'; }, tok_apart: function (n) { return 'Not for ' + n + ': it has its own playlist (see Tokens).'; }, tk_figure: 'Characters', tk_colour: 'Coloured tokens', tk_own: 'Flat tokens and tags',
     tokens_hint: 'Put a token on the Jooki to see it here.',
     nfc_tag: 'NFC tag', foreign_hint: 'Another NFC object (an amiibo, a sticker) also shows up here when you put it on: it starts its playlist, but taking it off does not pause, and two of them in a row often need a real Jooki token in between. Use the button to pause.',
     launches: 'Starts', none_dash: '— No playlist —',
@@ -320,7 +320,7 @@
     pl_taken: function (pl, ch) { return '“' + pl + '” is started by ' + ch + '. Give it to this token instead?'; },
     on_jooki: 'On the Jooki',
     forget: 'Forget', forget_q: 'Forget this token?',
-    forget_text: 'It leaves the list and comes back next time it is used. The character\'s playlist does not change.',
+    forget_text: 'It leaves the list and comes back next time it is used. If it has a playlist of its own, it loses it; the character\'s does not change.',
     saved: 'Saved', no_tokens: 'No known token yet.',
     device_name: 'Name', battery: 'Battery', charging: 'charging', plugged: 'plugged in',
     name_title: 'Jooki name on the network',
@@ -533,7 +533,7 @@
     n_tracks: function (n) { return n + ' Titel'; },
     audiobook: 'Hörbuch', audiobook_help: 'Spielt immer an der letzten Stelle weiter, ohne Zufallswiedergabe.',
     no_token: 'Keine Figur', choose_token: 'Figur auswählen', token_for: 'Figur, die diese Wiedergabeliste startet',
-    token_help: 'Alle Figuren derselben Art starten diese Wiedergabeliste (zum Beispiel alle schwarzen Drachen).',
+    token_help: 'Alle Figuren derselben Art starten diese Wiedergabeliste (zum Beispiel alle schwarzen Drachen), außer denen mit einer eigenen.',
     used_by: function (t) { return 'bei „' + t + '“'; },
     token_moved: function (t) { return 'Diese Figur hat bisher „' + t + '“ gestartet. Ab jetzt startet sie diese Wiedergabeliste.'; },
     play: 'Abspielen', pause: 'Pause', next: 'Weiter', prev: 'Zurück',
@@ -551,7 +551,7 @@
     already_in: 'bereits in', add: 'Hinzufügen', add_n: function (n) { return n + ' hinzufügen'; },
     library_empty: 'Noch keine Titel auf dem Jooki.', unused_empty: 'Alle Titel gehören zu einer Wiedergabeliste.',
     radio: 'Radio', radio_title: 'Internetradio hinzufügen', radio_name: 'Name des Senders', radio_url: 'Streamadresse (http:// oder https://)', radio_url_bad: 'Die Adresse muss mit http:// oder https:// beginnen.',
-    tokens_intro: 'Jede Figurenart startet eine Wiedergabeliste, dieselbe für alle Figuren dieser Art. Hast du mehrere Figuren derselben Art, kann jede auch ihre eigene haben.', tok_as_char: 'Dieselbe wie ihre Figurenart', tok_this: 'Diese Figur startet', tk_figure: 'Figuren', tk_colour: 'Farbige Chips', tk_own: 'Flache Chips und Tags',
+    tokens_intro: 'Jede Figurenart startet eine Wiedergabeliste, dieselbe für alle Figuren dieser Art. Hast du mehrere Figuren derselben Art, kann jede auch ihre eigene haben.', tok_as_char: 'Dieselbe wie ihre Figurenart', tok_this: 'Diese Figur startet', tok_mine: function (n) { return 'Gestartet von ' + n + '. Das kannst du unter Figuren ändern.'; }, tok_apart: function (n) { return 'Nicht für ' + n + ': mit eigener Wiedergabeliste (siehe Figuren).'; }, tk_figure: 'Figuren', tk_colour: 'Farbige Chips', tk_own: 'Flache Chips und Tags',
     tokens_hint: 'Stelle eine Figur auf den Jooki, damit sie hier erscheint.', nfc_tag: 'NFC-Tag',
     foreign_hint: 'Auch andere NFC-Objekte (Amiibo, Aufkleber) erscheinen hier beim Auflegen. Sie starten ihre Wiedergabeliste. Beim Wegnehmen wird die Wiedergabe jedoch nicht angehalten. Zwischen zwei Verwendungen muss oft eine echte Jooki-Figur aufgelegt werden. Zum Anhalten die Taste drücken.',
     launches: 'Startet', none_dash: '— Keine Wiedergabeliste —', token_n: function (n) { return 'Figur ' + n; }, token_name_ph: 'Spitzname (optional)', tag_name_ph: 'Name für diesen Tag (zum Unterscheiden)',
@@ -560,7 +560,7 @@
     ed_tol: 'Toleranz', ed_rot: 'Drehung', ed_zoom: 'Zoom', ed_undo: 'Letzten Schritt rückgängig machen', ed_reset: 'Neu beginnen', ed_save: 'Speichern',
     ed_sending: 'Foto wird übertragen…', photo_fail: 'Das Foto konnte nicht gespeichert werden.', photo_bad: 'Diese Datei ist kein lesbares Bild.',
     pl_taken: function (pl, ch) { return '„' + pl + '“ wird von ' + ch + ' gestartet. Stattdessen dieser Figur zuweisen?'; }, on_jooki: 'Auf dem Jooki',
-    forget: 'Vergessen', forget_q: 'Diese Figur vergessen?', forget_text: 'Sie verschwindet aus der Liste und erscheint bei der nächsten Verwendung wieder. Die Wiedergabeliste ihrer Figurenart bleibt erhalten.', saved: 'Gespeichert', no_tokens: 'Noch keine Figur bekannt.',
+    forget: 'Vergessen', forget_q: 'Diese Figur vergessen?', forget_text: 'Sie verschwindet aus der Liste und erscheint bei der nächsten Verwendung wieder. Eine eigene Wiedergabeliste verliert sie; die ihrer Figurenart bleibt erhalten.', saved: 'Gespeichert', no_tokens: 'Noch keine Figur bekannt.',
     device_name: 'Name', battery: 'Akku', charging: 'wird geladen', plugged: 'angeschlossen', name_title: 'Name des Jooki im Netzwerk',
     name_help: function (f) { return 'Kleinbuchstaben, Ziffern und Bindestriche. Die Seite ist dann unter name.local erreichbar. Leer lassen für den ursprünglichen Namen (' + f + ').'; },
     name_invalid: 'Nur Kleinbuchstaben, Ziffern und Bindestriche (höchstens 32 Zeichen). Kein Bindestrich am Anfang oder Ende.', name_done: function (n) { return 'Der Jooki heißt jetzt ' + n; },
@@ -675,7 +675,7 @@
     n_tracks: function (n) { return n + (n === 1 ? ' nummer' : ' nummers'); },
     audiobook: 'Luisterboek', audiobook_help: 'Gaat altijd verder waar het gestopt is, nooit in willekeurige volgorde.',
     no_token: 'Geen figuurtje', choose_token: 'Kies het personage', token_for: 'Personage dat deze afspeellijst start',
-    token_help: 'Elk figuurtje van hetzelfde personage start deze afspeellijst (bijv. alle zwarte draken).',
+    token_help: 'Elk figuurtje van hetzelfde personage start deze afspeellijst (bijv. alle zwarte draken), behalve die met een eigen lijst.',
     used_by: function (t) { return 'bij “' + t + '”'; },
     token_moved: function (t) { return 'Dit personage startte “' + t + '”. Voortaan start het deze afspeellijst.'; },
     play: 'Afspelen', pause: 'Pauze', next: 'Volgende', prev: 'Vorige',
@@ -701,7 +701,7 @@
     library_empty: 'Geen nummers op de Jooki.', unused_empty: 'Elk nummer zit in een afspeellijst.',
     radio: 'Radio', radio_title: 'Een webradio toevoegen', radio_name: 'Naam van de radio', radio_url: 'Streamadres (http:// of https://)',
     radio_url_bad: 'Het adres moet beginnen met http:// of https://',
-    tokens_intro: 'Elk personage start één afspeellijst, dezelfde voor al zijn figuurtjes. Heb je meerdere figuurtjes van één personage, dan kan elk ook een eigen lijst krijgen.', tok_as_char: 'Dezelfde als zijn personage', tok_this: 'Dit figuurtje start', tk_figure: 'Personages', tk_colour: 'Gekleurde figuurtjes', tk_own: 'Platte figuurtjes en tags',
+    tokens_intro: 'Elk personage start één afspeellijst, dezelfde voor al zijn figuurtjes. Heb je meerdere figuurtjes van één personage, dan kan elk ook een eigen lijst krijgen.', tok_as_char: 'Dezelfde als zijn personage', tok_this: 'Dit figuurtje start', tok_mine: function (n) { return 'Gestart door ' + n + '. Dat kun je wijzigen bij Figuurtjes.'; }, tok_apart: function (n) { return 'Niet voor ' + n + ': met een eigen afspeellijst (zie Figuurtjes).'; }, tk_figure: 'Personages', tk_colour: 'Gekleurde figuurtjes', tk_own: 'Platte figuurtjes en tags',
     tokens_hint: 'Zet een figuurtje op de Jooki om het hier te zien.',
     nfc_tag: 'NFC-tag', foreign_hint: 'Een ander NFC-voorwerp (een amiibo, een sticker) verschijnt hier ook als je het erop zet: het start zijn afspeellijst, maar eraf halen pauzeert niet, en twee na elkaar hebben vaak een echt Jooki-figuurtje ertussen nodig. Gebruik de knop om te pauzeren.',
     launches: 'Start', none_dash: '— Geen afspeellijst —',
@@ -714,7 +714,7 @@
     pl_taken: function (pl, ch) { return '“' + pl + '” wordt gestart door ' + ch + '. Aan dit figuurtje geven?'; },
     on_jooki: 'Op de Jooki',
     forget: 'Vergeten', forget_q: 'Dit figuurtje vergeten?',
-    forget_text: 'Het verdwijnt uit de lijst en komt terug zodra het weer gebruikt wordt. De afspeellijst van het personage verandert niet.',
+    forget_text: 'Het verdwijnt uit de lijst en komt terug zodra het weer gebruikt wordt. Een eigen afspeellijst raakt het kwijt; die van het personage verandert niet.',
     saved: 'Opgeslagen', no_tokens: 'Nog geen bekend figuurtje.',
     device_name: 'Naam', battery: 'Batterij', charging: 'aan het opladen', plugged: 'aangesloten',
     name_title: 'Naam van de Jooki op het netwerk',
@@ -1177,11 +1177,19 @@
     var tk = uid && S.db.tokens[uid], id = tk && tk.playlist;
     return id && pls()[id] ? Object.assign({ id: id }, pls()[id]) : null;
   }
+  // what a token starts, in the core's order (library.ops.playlist_for): its own playlist, then its
+  // character's; the other way round for a token that is its own character (flat token, sticker)
+  function playlistOfToken(uid) {
+    var sid = (S.db.tokens[uid] || {}).starId, own = ownPlaylistOf(uid), ch = playlistOfChar(sid);
+    return ownParts(sid) ? ch || own : own || ch;
+  }
+  // a token that is its own character is given a playlist: the one it had before being written anew goes
+  function dropOwnPlaylist(sid) { var uid = ownUid(sid); if (uid && (S.db.tokens[uid] || {}).playlist) send('TOKEN_EDIT', { tagId: uid, playlist: false }); }
   function tokensOfPlaylist(id) { return Object.keys(S.db.tokens).filter(function (uid) { return S.db.tokens[uid] && S.db.tokens[uid].playlist === id; }).sort(); }
   // the character shown for a playlist: the one that starts it, else that of a token that does
   function starOfPlaylist(p) { var uid = p.star ? null : tokensOfPlaylist(p.id)[0]; return p.star || (uid && S.db.tokens[uid].starId) || null; }
   // is the token on the Jooki the one that starts this playlist?
-  function isTokenOn(p) { var on = S.nfc.starId && (ownPlaylistOf(S.nfc.tagId) || playlistOfChar(S.nfc.starId)); return !!on && on.id === p.id; }
+  function isTokenOn(p) { var on = playlistOfToken(S.nfc.tagId) || playlistOfChar(S.nfc.starId); return !!on && on.id === p.id; }
   function unusedIds() { var tr = pls().TRASH; return tr ? arr(tr.tracks).filter(function (x) { return S.db.tracks[x]; }) : []; }
 
   /* ------------------------------------------------------------------ MQTT connection */
@@ -2206,7 +2214,7 @@
       h('ul', { class: 'card list', 'data-list': 'playlists' }, list.map(function (p) {
         return h('li', { 'data-order': p.id },
           h('span', { class: 'handle', 'aria-hidden': 'true', onpointerdown: function (e) { startDrag(e, function (from, to) { movePlaylist(ids, from, to); }); } }, icon('grip')),
-          tokVisual(p.star, 'sm'), h('div', { class: 'grow' }, h('div', { class: 'title ellipsis' }, p.title || '—')));
+          tokVisual(starOfPlaylist(p), 'sm'), h('div', { class: 'grow' }, h('div', { class: 'title ellipsis' }, p.title || '—')));
       })),
       list.some(function (p) { return typeof p.pos === 'number'; }) ? h('div', { class: 'actions' },
         h('button', { class: 'btn', 'data-k': 'orderaz', onclick: function () { sendOrder([]); } }, icon('sort'), t('order_az'))) : null];
@@ -2249,13 +2257,15 @@
   }
 
   // star: the character whose sheet asked for it (Tokens): the new playlist is born on that token
-  function newPlaylistModal(prefillTracks, star) {
+  // star: the character it is made for; uid: the one token it is made for (#65)
+  function newPlaylistModal(prefillTracks, star, uid) {
     var name = '';
     function create() {
       var v = name.trim();
       if (!v) return;
       closeModal();
       whenNewPlaylist(notTrash).then(function (fresh) {
+        if (uid) send('TOKEN_EDIT', { tagId: uid, playlist: fresh }); else dropOwnPlaylist(star);
         if (Array.isArray(prefillTracks) && prefillTracks.length) {
           send('PLAYLIST_UPDATE', { playlist: { id: fresh, tracks: prefillTracks } });
           toast(t('added', prefillTracks.length));
@@ -2293,6 +2303,13 @@
     ids.sort(function (a, b) { return (seen[b] ? 1 : 0) - (seen[a] ? 1 : 0) || charInfo(a).order - charInfo(b).order; });
     return h('div', { class: 'chargrid' }, none ? opt(null) : null, ids.map(opt));
   }
+  function tokenNames(uids) { return uids.map(function (u) { return tokenTitle(S.db.tokens[u].starId, u); }).join(', '); }
+  // the tokens of a character that will not start this playlist, as they have one of their own (#65)
+  function apartNote(sid, plId) {
+    var n = !sid || ownParts(sid) ? '' : tokenNames(Object.keys(S.db.tokens).filter(function (u) {
+      var o = ownPlaylistOf(u); return S.db.tokens[u].starId === sid && o && o.id !== plId; }).sort());
+    return n ? h('div', { class: 'banner', style: 'margin-top:12px', 'data-k': 'tokapart' }, t('tok_apart', n)) : null;
+  }
   // The character that starts a playlist: picked in the grid, or the token put on the Jooki while the
   // sheet is open (watchToken). opts.story: the sheet opens for a story that just arrived; opts.cover:
   // the book's cover, which becomes the picture of a token of its own (coverToToken).
@@ -2307,7 +2324,7 @@
     function save() {
       watch.stop();
       var star = chosen || null, changed = star !== (p.star || null);
-      if (changed) send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: star || false } });
+      if (changed) { dropOwnPlaylist(star); send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: star || false } }); }
       closeModal();
       if (star && opts.cover) coverToToken(star, opts.cover, function (ok) { if (ok) toast(t('cover_set', charName(star))); });
     }
@@ -2316,10 +2333,14 @@
       render: function () {
         var other = chosen ? playlistOfChar(chosen) : null;
         if (other && other.id === p.id) other = null;
+        // tokens with a playlist of their own do not follow their character (#65)
+        var mine = tokenNames(tokensOfPlaylist(p.id));
         return [h('h3', null, opts.story ? t('story_token_t') : t('token_for')), h('p', { class: 'small muted' }, opts.story ? t('story_token_help') : t('token_help')),
           h('p', { class: 'small tokwait' + (live ? ' accent-text' : ' muted'), 'data-k': 'tokwait' }, live ? t('token_seen', charName(live)) : t('token_live')),
           charGrid(chosen, p.id, function (id) { chosen = id; live = null; }, true),
           other ? h('div', { class: 'banner', style: 'margin-top:12px' }, t('token_moved', other.title || '—')) : null,
+          mine ? h('div', { class: 'banner', style: 'margin-top:12px', 'data-k': 'tokmine' }, t('tok_mine', mine)) : null,
+          apartNote(chosen, p.id),
           h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: closeModal }, opts.story ? t('later') : t('cancel')),
             h('button', { class: 'btn primary', 'data-k': 'charsave', onclick: save }, t('save')))];
       }
@@ -2338,7 +2359,7 @@
       var star = chosen, over = false;
       var wait = whenNewPlaylist(function (k) { return pls()[k] && pls()[k].spotify; }, 20000);
       wait.then(function (fresh) {
-        over = true; closeModal();
+        over = true; closeModal(); dropOwnPlaylist(star);
         toast(t('sp_saved', charName(star), pls()[fresh].title || v));
         go('#/p/' + encodeURIComponent(fresh));
       }, function () { over = true; saving = false; renderModal(); toast(t('sp_timeout'), 'error'); });
@@ -2356,6 +2377,7 @@
           h('div', { class: 'small muted', style: 'margin:12px 0 6px' }, t('sp_pick_char')),
           charGrid(chosen, null, function (id) { chosen = id; }, false),
           other ? h('div', { class: 'banner', style: 'margin-top:12px' }, t('token_moved', other.title || '—')) : null,
+          apartNote(chosen, null),
           modalFoot(saving ? t('sp_saving') : t('save'), save, { k: 'spsaveok', disabled: saving || !name.trim() || !chosen })];
       }
     });
@@ -2715,7 +2737,7 @@
                 var cur = arr(pls()[p.id] && pls()[p.id].tracks);
                 send('PLAYLIST_UPDATE', { playlist: { id: p.id, tracks: cur.concat(ids) } });
                 ui.sel = {}; closeModal(); toast(t('added', ids.length)); render();
-              } }, tokVisual(p.star, 'xs'), h('div', { class: 'grow' }, h('div', { class: 'title' }, p.title || '—'), h('div', { class: 'sub' }, t('n_tracks', arr(p.tracks).length))));
+              } }, tokVisual(starOfPlaylist(p), 'xs'), h('div', { class: 'grow' }, h('div', { class: 'title' }, p.title || '—'), h('div', { class: 'sub' }, t('n_tracks', arr(p.tracks).length))));
             }),
             h('li', { class: 'clickable', onclick: function () { closeModal(); newPlaylistModal(ids); ui.sel = {}; } },
               h('div', { class: 'tok xs none' }, icon('plus')), h('div', { class: 'grow title' }, t('new_playlist')))),
@@ -2745,7 +2767,7 @@
   // several tokens of one character each have their own card and sheet (`tag`), named by their name or number
   function tokenTitle(sid, tag) {
     var tags = (tokenGroups().groups[sid] || []).sort(), name = (S.db.tokens[tag] || {}).name;
-    return name || charName(sid) + (tags.length > 1 ? ' ' + (tags.indexOf(tag) + 1) : '');
+    return name || charName(sid) + (tags.length > 1 && tags.indexOf(tag) >= 0 ? ' ' + (tags.indexOf(tag) + 1) : '');
   }
   function charModal(sid, tag1) {
     var foreign = !!foreignUid(sid), own = !!ownUid(sid);
@@ -2753,11 +2775,11 @@
       live: true,
       sig: function () {
         var g = tokenGroups(); var p = playlistOfChar(sid);
-        return JSON.stringify([g.groups[sid], p && p.id, p && !!p.resume, S.nfc.tagId, (g.groups[sid] || []).map(function (tag) { var tk = S.db.tokens[tag] || {}; return [tk.image || '', tk.playlist || '']; })]);
+        return JSON.stringify([g.groups[sid], p && p.id, p && !!p.resume, S.nfc.tagId, (g.groups[sid] || []).map(function (tag) { var tk = S.db.tokens[tag] || {}; return [tk.image || '', tk.playlist || '', tk.name || '', !!(pls()[tk.playlist] || {}).resume]; })]);
       },
       render: function () {
         var every = (tokenGroups().groups[sid] || []).sort();
-        var one = tag1 && every.length > 1 ? tag1 : null;   // the sheet of one of several tokens
+        var one = tag1 && (every.length > 1 || every.indexOf(tag1) < 0) ? tag1 : null;   // the sheet of one of several tokens (or of one forgotten meanwhile)
         var tags = one ? every.filter(function (x) { return x === one; }) : every;
         // a token written anew as one of its own keeps the playlist it had (#65) until it is given another
         var kept = own && !playlistOfChar(sid) ? ownPlaylistOf(tags[0]) : null;
@@ -2768,13 +2790,13 @@
           e.target.blur();
           // a new playlist, born on this token: named in its own sheet, then opened to add music
           if (v === NEW_PL) { e.target.value = p ? p.id : ''; newPlaylistModal(null, sid); return; }
-          if (kept) send('TOKEN_EDIT', { tagId: tags[0], playlist: false });
-          if (!v) { if (p && !kept) send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: false } }); return; }
+          if (!v) { dropOwnPlaylist(sid); if (p && !kept) send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: false } }); return; }
           var pl = pls()[v]; var other = pl && pl.star && pl.star !== sid ? pl.star : null;
-          if (!other) { send('PLAYLIST_UPDATE', { playlist: { id: v, star: sid } }); return; }
+          function link() { dropOwnPlaylist(sid); send('PLAYLIST_UPDATE', { playlist: { id: v, star: sid } }); }
+          if (!other) { link(); return; }
           // that playlist is already started by another character: say so before taking it
           confirmBox(t('launches'), t('pl_taken', pl.title || '—', charName(other)), t('save')).then(function (ok) {
-            if (ok) send('PLAYLIST_UPDATE', { playlist: { id: v, star: sid } });
+            if (ok) link();
             charModal(sid, tag1);   // the question replaced the sheet: back to it either way
           });
         } }, h('option', { value: '' }, t('none_dash')), plOptions(p),
@@ -2785,7 +2807,7 @@
         return [
           h('div', { class: 'row', style: 'margin-bottom:8px' }, tokVisual(sid, '', one ? S.nfc.tagId === one : S.nfc.starId === sid),
             h('div', { class: 'grow' }, h('h3', { style: 'margin:0' }, one ? tokenTitle(sid, one) : charName(sid)),
-              h('div', { class: 'small muted' }, one ? charName(sid) : tags.length ? t('n_tokens', tags.length) : t('no_token')))),
+              h('div', { class: 'small muted' }, one && tags.length ? charName(sid) : tags.length ? t('n_tokens', tags.length) : t('no_token')))),
           h('p', { class: 'small muted' }, foreign ? t('foreign_hint') : own ? t('own_hint')
             : sid === 'Jooki.Flat' || sid === 'Jooki.ThankYou' ? t('flat_shared_hint') : t('tokens_intro')),
           // a sticker can be written as a genuine token (docs/tokens.html, Web NFC): it keeps its playlist (library.ops.retag)
@@ -2809,8 +2831,10 @@
             if (!own && (mine || every.length > 1)) {
               plsel = h('select', { class: 'input', 'aria-label': t('launches') + ' — ' + (tk.name || t('token_n', i + 1)), 'data-tok-select': tag, onchange: function (e) {
                 var v = e.target.value; e.target.blur();
+                if (v === NEW_PL) { e.target.value = mine ? mine.id : ''; newPlaylistModal(null, null, tag); return; }
                 send('TOKEN_EDIT', { tagId: tag, playlist: v || false });
-              } }, h('option', { value: '' }, t('tok_as_char') + (p ? ' (' + (p.title || '—') + ')' : '')), plOptions(mine));
+              } }, h('option', { value: '' }, t('tok_as_char') + (p ? ' (' + (p.title || '—') + ')' : '')), plOptions(mine),
+                h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));
               plsel.value = mine ? mine.id : '';
             }
             // a token of its own (tag, flat token) is its own character: its name IS the card's title, so the field says so
@@ -2822,7 +2846,7 @@
               h('button', { class: 'icon-btn', 'aria-label': t('forget'), title: t('forget'), onclick: function () {
                 confirmBox(t('forget_q'), t('forget_text'), t('forget'), true).then(function (ok) { if (ok) send('TOKEN_DELETE', { tagId: tag }); });
               } }, icon('x')));
-            return plsel ? h('div', null, row, h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('tok_this')), plsel)) : row;
+            return plsel ? h('div', null, row, h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('tok_this')), plsel), mine && mine.spotify ? resumeSwitch(mine, mine.id) : null) : row;
           }),
           // a token of its own carries a picture: one of the library, or a photo (taken now, from the gallery or a computer)
           own && tags.length ? h('div', { class: 'picrow' },
@@ -2851,7 +2875,7 @@
     var q = normTxt(tokq.trim());
     function matches(x) {
       if (!q) return true;
-      var p = ownPlaylistOf(x.tag) || playlistOfChar(x.sid);
+      var p = x.tag ? playlistOfToken(x.tag) : playlistOfChar(x.sid);
       var names = [charName(x.sid), p && p.title, x.tag && S.db.tokens[x.tag].name];
       return names.some(function (n) { return n && normTxt(n).indexOf(q) >= 0; });
     }
@@ -2869,7 +2893,7 @@
         h('div', { class: 'chargrid' }, shown.filter(function (x) { return x.sid === sid; }).map(tile)));
     }
     function tile(x) {
-      var sid = x.sid, tag = x.tag, p = ownPlaylistOf(tag) || playlistOfChar(sid);
+      var sid = x.sid, tag = x.tag, p = tag ? playlistOfToken(tag) : playlistOfChar(sid);
       return h('button', { class: 'charopt' + (tag ? '' : ' nojeton'), 'data-char': sid, 'data-uid': tag, onclick: function () { charModal(sid, tag); } },
         tokVisual(sid, '', !!tag && S.nfc.tagId === tag),
         h('div', { class: 'title' }, tag ? tokenTitle(sid, tag) : charName(sid)),
@@ -2893,7 +2917,7 @@
   // the tokens of their own (flat tokens, NFC stickers), each with its name, picture and playlist: what a label shows
   function ownTokens() {
     return Object.keys(S.db.tokens).filter(function (uid) { return ownParts((S.db.tokens[uid] || {}).starId); })
-      .map(function (uid) { var sid = S.db.tokens[uid].starId; return { uid: uid, sid: sid, name: charName(sid), pl: playlistOfChar(sid) }; })
+      .map(function (uid) { var sid = S.db.tokens[uid].starId; return { uid: uid, sid: sid, name: charName(sid), pl: playlistOfToken(uid) }; })
       .sort(function (a, b) { return collator().compare(a.name, b.name); });
   }
   // Labels for the books: one round label per token of its own, to print, cut out and stick on the
@@ -4107,9 +4131,9 @@
   function playerBar() {
     var np = S.audio.nowPlaying;
     var pl = pls()[np.playlistId];
-    var now = hasNow();
+    var now = hasNow(), plStar = pl ? starOfPlaylist(Object.assign({ id: np.playlistId }, pl)) : null;
     var cover = h('div', { class: 'cover' });
-    var fallback = function () { return now && pl && pl.star ? tokVisual(pl.star, 'sm') : icon('note'); };
+    var fallback = function () { return now && plStar ? tokVisual(plStar, 'sm') : icon('note'); };
     if (now && np.image) {
       var ci = h('img', { src: coverSrc(np.image), alt: '' });
       ci.onerror = function () { ci.replaceWith(fallback()); };
@@ -4154,9 +4178,9 @@
         var art = h('div', { class: 'art' });
         if (np.image) {
           var ai = h('img', { src: coverSrc(np.image), alt: '' });
-          ai.onerror = function () { ai.replaceWith(tokVisual(pl && pl.star, '')); };
+          ai.onerror = function () { ai.replaceWith(tokVisual(pl ? starOfPlaylist(Object.assign({ id: S.audio.nowPlaying.playlistId }, pl)) : null, '')); };
           art.appendChild(ai);
-        } else art.appendChild(tokVisual(pl && pl.star, ''));
+        } else art.appendChild(tokVisual(pl ? starOfPlaylist(Object.assign({ id: S.audio.nowPlaying.playlistId }, pl)) : null, ''));
         var vol = volDrag !== null ? volDrag : Number(cfg.volume) || 0;
         return h('div', { class: 'np' }, art,
           h('div', { class: 't' }, nowTitle() || '—'),

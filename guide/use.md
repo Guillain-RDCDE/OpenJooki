@@ -22,7 +22,7 @@ The page has four tabs at the bottom: **Playlists**, **Tokens**, **Library**, **
 - **New playlist**, then **Add files**: pick songs on your phone or computer (MP3, M4A,
   OGG, FLAC, WAV…). Keep the page open while they are sent.
 - **Choose the character** that starts the playlist. Every token of the same character
-  starts it (all your black dragons do the same thing).
+  starts it (all your black dragons do the same thing), unless you gave a token its own playlist.
 - **From the library** adds songs that are already on the Jooki. **Web radio** adds a
   radio by its address.
 - Put the songs in order: drag them, or tap **Sort** (by file name, title, artist, album
@@ -136,8 +136,10 @@ the Jooki from reading the sticker: put it inside the cover instead.
 
 ## Tokens
 
-- The **Tokens** tab shows your characters. Put a token on the Jooki to see it there. Tap
-  a character to choose its playlist and give it a nickname.
+- The **Tokens** tab shows your tokens. Put a token on the Jooki to see it there. Tap it to
+  choose its playlist and give it a nickname.
+- **Several tokens of one character** (two foxes) start the same playlist, until you give one
+  its own: tap it, then choose under **This token starts**.
 - **Flat tokens** (the round ones) and the **Thank-you token** can each have their own
   name, picture and playlist. A flat token without a playlist of its own plays the one
   shared by all flat tokens.
@@ -160,7 +162,7 @@ the Jooki from reading the sticker: put it inside the cover instead.
   the background**).
 - **Choose the character** in a playlist: pick it in the list, or just put the token on the
   Jooki while the sheet is open.
-- **A new playlist for a token**: tap the character, then in its list **+ New playlist…**.
+- **A new playlist for a token**: tap the token, then in its list **+ New playlist…**.
   Give it a name: it is made for that token and opens, ready for its music.
 - **Print the labels**: see *Labels for the books* above.
 

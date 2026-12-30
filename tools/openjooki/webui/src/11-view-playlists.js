@@ -194,10 +194,10 @@
     } }, icon('trash'), t('delete_playlist')));
   }
   // "Pick up where it stopped" of a Spotify playlist: on its page and on its character's sheet
-  function resumeSwitch(p, id) {
+  function resumeSwitch(p, id, k) {
     return h('div', { class: 'card', style: 'margin-top:16px' },
       h('label', { class: 'switch' }, h('div', null, h('div', null, t('sp_resume')), h('div', { class: 'small muted' }, t('sp_resume_help'))),
-        h('input', { type: 'checkbox', role: 'switch', checked: !!p.resume, 'data-k': 'spresume', onchange: function (e) { send('PLAYLIST_UPDATE', { playlist: { id: id, resume: e.target.checked } }); } })));
+        h('input', { type: 'checkbox', role: 'switch', checked: !!p.resume, 'data-k': k || 'spresume', onchange: function (e) { send('PLAYLIST_UPDATE', { playlist: { id: id, resume: e.target.checked } }); } })));
   }
   function viewPlaylist(id) {
     if (id === 'TRASH') { setTimeout(function () { go('#/library/unused'); }, 0); return []; }

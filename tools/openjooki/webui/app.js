@@ -1426,20 +1426,24 @@
     setTimeout(function () { el.remove(); }, action ? 6000 : 3500);
   }
   var modal = null; // {render: fn -> element, onclose}
-  function openModal(m) { modal = m; renderModal(); }
+  // lastSig: as opened, so the next state only redraws a live sheet when something it shows has changed
+  function openModal(m) { modal = m; if (m.sig) m.lastSig = m.sig(); renderModal(); }
   function closeModal() { var m = modal; modal = null; renderModal(); if (m && m.onclose) m.onclose(); }
   var modalRoot, modalRendering = false;   // true while a sheet is rebuilt: its inputs blur without meaning it
   function renderModal() {
     if (!modalRoot) return;
     var keep = captureFocus(modalRoot);
+    // a sheet drawn again stays where it is: no opening animation, same scroll
+    var again = !!modal && modal.shown, was = modalRoot.querySelector('.sheet'), top = again && was ? was.scrollTop : 0;
     modalRendering = true;
     try {
       modalRoot.innerHTML = '';
       if (!modal) { document.body.style.overflow = ''; return; }
       document.body.style.overflow = 'hidden';
       var sheet = h('div', { class: 'sheet' + (modal.cls ? ' ' + modal.cls : ''), role: 'dialog', 'aria-modal': 'true' }, modal.render());
-      var ov = h('div', { class: 'overlay', onclick: function (e) { if (e.target === ov) closeModal(); } }, sheet);
+      var ov = h('div', { class: 'overlay' + (again ? ' still' : ''), onclick: function (e) { if (e.target === ov) closeModal(); } }, sheet);
       modalRoot.appendChild(ov);
+      modal.shown = true; if (top) sheet.scrollTop = top;
       restoreFocus(modalRoot, keep, modal.autofocus);
     } finally { modalRendering = false; }
   }
@@ -2395,10 +2399,10 @@
     } }, icon('trash'), t('delete_playlist')));
   }
   // "Pick up where it stopped" of a Spotify playlist: on its page and on its character's sheet
-  function resumeSwitch(p, id) {
+  function resumeSwitch(p, id, k) {
     return h('div', { class: 'card', style: 'margin-top:16px' },
       h('label', { class: 'switch' }, h('div', null, h('div', null, t('sp_resume')), h('div', { class: 'small muted' }, t('sp_resume_help'))),
-        h('input', { type: 'checkbox', role: 'switch', checked: !!p.resume, 'data-k': 'spresume', onchange: function (e) { send('PLAYLIST_UPDATE', { playlist: { id: id, resume: e.target.checked } }); } })));
+        h('input', { type: 'checkbox', role: 'switch', checked: !!p.resume, 'data-k': k || 'spresume', onchange: function (e) { send('PLAYLIST_UPDATE', { playlist: { id: id, resume: e.target.checked } }); } })));
   }
   function viewPlaylist(id) {
     if (id === 'TRASH') { setTimeout(function () { go('#/library/unused'); }, 0); return []; }
@@ -2776,7 +2780,7 @@
       live: true,
       sig: function () {
         var g = tokenGroups(); var p = playlistOfChar(sid);
-        return JSON.stringify([g.groups[sid], p && p.id, p && !!p.resume, S.nfc.tagId, (g.groups[sid] || []).map(function (tag) { var tk = S.db.tokens[tag] || {}; return [tk.image || '', tk.playlist || '', tk.name || '']; })]);
+        return JSON.stringify([g.groups[sid], p && p.id, p && !!p.resume, S.nfc.tagId, (g.groups[sid] || []).map(function (tag) { var tk = S.db.tokens[tag] || {}; return [tk.image || '', tk.playlist || '', tk.name || '', !!(pls()[tk.playlist] || {}).resume]; })]);
       },
       render: function () {
         var every = (tokenGroups().groups[sid] || []).sort();
@@ -2847,7 +2851,7 @@
               h('button', { class: 'icon-btn', 'aria-label': t('forget'), title: t('forget'), onclick: function () {
                 confirmBox(t('forget_q'), t('forget_text'), t('forget'), true).then(function (ok) { if (ok) send('TOKEN_DELETE', { tagId: tag }); });
               } }, icon('x')));
-            return plsel ? h('div', null, row, h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('tok_this')), plsel)) : row;
+            return plsel ? h('div', null, row, h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('tok_this')), plsel), mine && mine.spotify ? resumeSwitch(mine, mine.id, 'spresume-own') : null) : row;
           }),
           // a token of its own carries a picture: one of the library, or a photo (taken now, from the gallery or a computer)
           own && tags.length ? h('div', { class: 'picrow' },

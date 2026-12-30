@@ -190,8 +190,8 @@ with sync_playwright() as p:
     check("SP13 ... and on again sets it", J.pls[pid].get("resume") is True, J.pls[pid])
     pg.click("[data-k=charclose]")
     fox = J.tokens[FOX]["starId"]
-    pg.click("[data-char='%s']" % fox); pg.wait_for_selector(".sheet [data-char-select]")
-    check("SP13 a character with files has no such switch", pg.locator(".sheet [data-k=spresume]").count() == 0)
+    pg.click("[data-char='%s']" % fox); pg.wait_for_selector(".sheet [data-char-select], .sheet [data-tok-select]")
+    check("SP13 a character with files has no such switch", pg.locator(".sheet [data-k^=spresume]").count() == 0)
     pg.click("[data-k=charclose]")
     # asking while Spotify does not play: a clear message, no playlist
     before = len([v for v in J.pls.values() if v.get("spotify")])

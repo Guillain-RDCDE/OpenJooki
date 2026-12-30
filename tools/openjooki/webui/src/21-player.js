@@ -33,9 +33,9 @@
   function playerBar() {
     var np = S.audio.nowPlaying;
     var pl = pls()[np.playlistId];
-    var now = hasNow();
+    var now = hasNow(), plStar = pl ? starOfPlaylist(Object.assign({ id: np.playlistId }, pl)) : null;
     var cover = h('div', { class: 'cover' });
-    var fallback = function () { return now && pl && pl.star ? tokVisual(pl.star, 'sm') : icon('note'); };
+    var fallback = function () { return now && plStar ? tokVisual(plStar, 'sm') : icon('note'); };
     if (now && np.image) {
       var ci = h('img', { src: coverSrc(np.image), alt: '' });
       ci.onerror = function () { ci.replaceWith(fallback()); };
@@ -80,9 +80,9 @@
         var art = h('div', { class: 'art' });
         if (np.image) {
           var ai = h('img', { src: coverSrc(np.image), alt: '' });
-          ai.onerror = function () { ai.replaceWith(tokVisual(pl && pl.star, '')); };
+          ai.onerror = function () { ai.replaceWith(tokVisual(pl ? starOfPlaylist(Object.assign({ id: S.audio.nowPlaying.playlistId }, pl)) : null, '')); };
           art.appendChild(ai);
-        } else art.appendChild(tokVisual(pl && pl.star, ''));
+        } else art.appendChild(tokVisual(pl ? starOfPlaylist(Object.assign({ id: S.audio.nowPlaying.playlistId }, pl)) : null, ''));
         var vol = volDrag !== null ? volDrag : Number(cfg.volume) || 0;
         return h('div', { class: 'np' }, art,
           h('div', { class: 't' }, nowTitle() || '—'),

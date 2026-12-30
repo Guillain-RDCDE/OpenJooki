@@ -49,13 +49,15 @@
       .map(function (id) { return Object.assign({ id: id }, pls()[id]); })
       .sort(function (a, b) { return c.compare(a.title || '', b.title || ''); });
     var byStar = {};
-    list.forEach(function (p) { if (typeof p.star === 'string' && p.star && !byStar.hasOwnProperty(p.star)) byStar[p.star] = p; });   // the first in title order, as before
+    list.forEach(function (p) { starsOf(p).forEach(function (s) { if (!byStar.hasOwnProperty(s)) byStar[s] = p; }); });   // the first in title order, as before
     // placed ones first, in their places; a new playlist has no place yet and follows, by title (the sort is stable)
     var place = function (p) { return typeof p.pos === 'number' ? p.pos : 1e9; };
     list.sort(function (a, b) { return place(a) - place(b); });
     IDX = { userPlaylists: list, byStar: byStar };
     return IDX;
   }
+  // the characters that start a playlist: the first one, then those it is shared with (#65)
+  function starsOf(p) { return p && typeof p.star === 'string' && p.star ? [p.star].concat(arr(p.also)) : []; }
   function userPlaylists() { return index().userPlaylists; }
   function trackTitle(id) { var tr = S.db.tracks[id]; if (!tr) return '?'; return cleanTitle(tr.title || tr.userFilename || id); }
   function trackSub(tr) {
@@ -73,5 +75,23 @@
     var byStar = index().byStar;
     return typeof starId === 'string' && byStar.hasOwnProperty(starId) ? byStar[starId] : null;
   }
+  // the playlist one token starts instead of its character's (#65), or null
+  function ownPlaylistOf(uid) {
+    var tk = uid && S.db.tokens[uid], id = tk && tk.playlist;
+    return id && pls()[id] ? Object.assign({ id: id }, pls()[id]) : null;
+  }
+  // what a token starts, in the core's order (library.ops.playlist_for): its own playlist, then its
+  // character's; the other way round for a token that is its own character (flat token, sticker)
+  function playlistOfToken(uid) {
+    var sid = (S.db.tokens[uid] || {}).starId, own = ownPlaylistOf(uid), ch = playlistOfChar(sid);
+    return ownParts(sid) ? ch || own : own || ch;
+  }
+  // a token that is its own character is given a playlist: the one it had before being written anew goes
+  function dropOwnPlaylist(sid) { var uid = ownUid(sid); if (uid && (S.db.tokens[uid] || {}).playlist) send('TOKEN_EDIT', { tagId: uid, playlist: false }); }
+  function tokensOfPlaylist(id) { return Object.keys(S.db.tokens).filter(function (uid) { return S.db.tokens[uid] && S.db.tokens[uid].playlist === id; }).sort(); }
+  // the character shown for a playlist: the one on the Jooki if it starts it, else the one that does, else that of a token that does
+  function starOfPlaylist(p) { if (S.nfc.starId && isTokenOn(p)) return S.nfc.starId; var uid = p.star ? null : tokensOfPlaylist(p.id)[0]; return p.star || (uid && S.db.tokens[uid].starId) || null; }
+  // is the token on the Jooki the one that starts this playlist?
+  function isTokenOn(p) { var on = playlistOfToken(S.nfc.tagId) || playlistOfChar(S.nfc.starId); return !!on && on.id === p.id; }
   function unusedIds() { var tr = pls().TRASH; return tr ? arr(tr.tracks).filter(function (x) { return S.db.tracks[x]; }) : []; }
 

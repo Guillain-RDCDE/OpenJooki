@@ -66,6 +66,15 @@ describe("services.tokens", function()
     assert_eq(tokens.own_star("Jooki.Fox", "04000000F00001"), "Jooki.Fox")
   end)
 
+  it("a token with a playlist of its own starts that one (#65)", function()
+    local doc = doc_with({ user_1 = { title = "P", star = "Jooki.Whale", tracks = {} }, user_2 = { title = "Q", tracks = {} } },
+      { ["04000000A00002"] = { starId = "Jooki.Whale", seen = 1, playlist = "user_2" } })
+    assert_eq(emitted(tokens.on_tag(doc, { type = "nfc.tag", uid = "04000000A00001", star_code = 261 }), "playback.request").playlist, "user_1")
+    local r = tokens.on_tag(doc, { type = "nfc.tag", uid = "04000000A00002", star_code = 261 })
+    assert_eq(emitted(r, "playback.request").playlist, "user_2")
+    assert_eq(r.state.library.tokens["04000000A00002"].playlist, "user_2")
+  end)
+
   it("a second token of the same character starts the same playlist (character rule)", function()
     local doc = doc_with({ user_1 = { title = "P", star = "Jooki.Black.Dragon", tracks = {} } }, { ["04000000B00001"] = { starId = "Jooki.Black.Dragon", seen = 3 } })
     local r = tokens.on_tag(doc, { type = "nfc.tag", uid = "04000000B00099", star_code = 262 })

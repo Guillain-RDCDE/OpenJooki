@@ -4,12 +4,12 @@
 --                 (mutate the table they are given; the handlers copy first)
 --   handlers      boot + api commands, returning state changes and file writes
 -- Data shapes are those of 1.x (docs/22 §4) so that 1.x and 2.0 share files.
---   playlists[id] = { title, tracks = {trackId...}, pos? (place on the home page, #64), star?, audiobook?, resume?, shuffle_mode?, random_start?, repeat_mode?, volume?, image?, plType?, spotify?, deezer? }
+--   playlists[id] = { title, tracks = {trackId...}, pos? (place on the home page, #64), star?, also? (more characters that start it, #65), audiobook?, resume?, shuffle_mode?, random_start?, repeat_mode?, volume?, image?, plType?, spotify?, deezer? }
 --   (shuffle_mode / random_start / repeat_mode: the playlist's own; absent = the Settings')
 --   lights?: { fx = "colour" | "breathe" | "rainbow" | "tree", colour? = "#rrggbb" }, its own lights while it
 --   plays (#54, services.device.lights); absent = the Jooki's usual ones
 --   tracks[id]    = { filename, userFilename?, title, album, artist, duration, size, hasImage, isUrl? }
---   tokens[uid]   = { starId, seen, name?, image? }
+--   tokens[uid]   = { starId, seen, name?, image?, playlist? (its own, instead of its character's: #65) }
 local util = require("services.util")
 local library = {}
 local ops = {}
@@ -55,15 +55,37 @@ function ops.unused(lib)
   return out
 end
 
---- The playlist a character starts (legacy per-token links are honoured too).
+-- "flat.<uid>", "thanks.<uid>", "tag.<uid>": a character of one token only
+local function is_own_star(star, uid) return type(star) == "string" and star:sub(-#uid - 1) == "." .. uid end
+
+-- The characters that start a playlist: `star`, and those it is shared with (`also`: a list, absent when empty; #65).
+local function starts(p, star)
+  if p.star == star then return true end
+  for _, s in ipairs(p.also or {}) do if s == star then return true end end
+  return false
+end
+-- One of them starts it no more; the next one takes the first place.
+local function drop_star(p, star)
+  local rest = {}
+  for _, s in ipairs(p.also or {}) do if s ~= star then rest[#rest + 1] = s end end
+  if p.star == star then p.star = table.remove(rest, 1) end
+  p.also = #rest > 0 and rest or nil
+end
+
+--- The playlist a token starts: its own (#65), else its character's (legacy per-token links are honoured too).
+--- A token that is a character of its own is linked by that character, so there the link comes first.
 function ops.playlist_for(lib, star, uid)
   if uid then
     for id, p in pairs(lib.playlists) do if p.tagId == uid then return id end end
   end
+  local linked
   if star then
-    for id, p in pairs(lib.playlists) do if not p.tagId and p.star == star then return id end end
+    for id, p in pairs(lib.playlists) do if not p.tagId and starts(p, star) then linked = id break end end
   end
-  return nil
+  local tok = uid and lib.tokens[uid]
+  local own = tok and tok.playlist
+  if own and lib.playlists[own] and not (linked and is_own_star(star, uid)) then return own end
+  return linked
 end
 
 
@@ -110,16 +132,26 @@ function ops.normalise(lib)
       local tok = lib.tokens[p.tagId]
       local star = tok and tok.starId
       local taken = false
-      if star then for oid, q in pairs(lib.playlists) do if oid ~= id and q.star == star then taken = true end end end
+      if star then for oid, q in pairs(lib.playlists) do if oid ~= id and starts(q, star) then taken = true end end end
       if star and not taken then p.star = star end
       p.tagId = nil
       changed.playlists = true
     end
-    if id == TRASH and (p.star or p.tagId or p.audiobook) then p.star, p.tagId, p.audiobook = nil, nil, nil changed.playlists = true end
+    if p.also and (type(p.also) ~= "table" or not p.star or #p.also == 0) then p.also = nil changed.playlists = true end
+    if id == TRASH and (p.star or p.tagId or p.audiobook) then p.star, p.also, p.tagId, p.audiobook = nil, nil, nil, nil changed.playlists = true end
     -- a track list that names unknown tracks is repaired
     local kept = {}
     for _, t in ipairs(p.tracks) do if lib.tracks[t] then kept[#kept + 1] = t end end
     if #kept ~= #p.tracks then p.tracks = kept changed.playlists = true end
+  end
+  -- one playlist per character, also after an older core, which knows nothing of `also`, moved one of them
+  local seen, ids = {}, {}
+  for id, p in pairs(lib.playlists) do if p.star then seen[p.star] = true end if p.also then ids[#ids + 1] = id end end
+  table.sort(ids)
+  for _, id in ipairs(ids) do
+    local p, keep = lib.playlists[id], {}
+    for _, s in ipairs(p.also) do if not seen[s] then seen[s] = true keep[#keep + 1] = s end end
+    if #keep ~= #p.also then p.also = #keep > 0 and keep or nil changed.playlists = true end
   end
   if ops.drop_orphan_streams(lib) then changed.tracks = true end
   if ops.rebuild_trash(lib) then changed.playlists = true end
@@ -141,25 +173,32 @@ local function clean_title(t, max)
   return t:sub(1, max or 100)
 end
 
---- Link a character to a playlist: one playlist per character, always.
-function ops.link_star(lib, id, star)
+--- Link a character to a playlist: one playlist per character, always. A token can have its own (ops.token_edit).
+--- The playlist's other characters lose it, unless `share` (#65).
+function ops.link_star(lib, id, star, share)
   local p = lib.playlists[id]
   if not p then return nil, { code = "not_found", field = "id", message = "unknown playlist" } end
   if is_jplay(p) or id == TRASH then return nil, { code = "read_only", field = "id", message = "this playlist cannot be linked" } end
   if not is_star(star) then return nil, { code = "invalid_argument", field = "star", message = "invalid character" } end
   for oid, q in pairs(lib.playlists) do
-    if oid ~= id and (q.star == star or (q.tagId and lib.tokens[q.tagId] and lib.tokens[q.tagId].starId == star)) then
-      q.star, q.tagId = nil, nil
+    if oid ~= id then
+      if q.tagId and lib.tokens[q.tagId] and lib.tokens[q.tagId].starId == star then q.star, q.also, q.tagId = nil, nil, nil end
+      drop_star(q, star)
     end
   end
-  p.star, p.tagId = star, nil
+  p.tagId = nil
+  if not share or not p.star then p.star, p.also = star, nil
+  elseif not starts(p, star) then
+    p.also = p.also or {}
+    p.also[#p.also + 1] = star
+  end
   return true
 end
 
 function ops.unlink(lib, id)
   local p = lib.playlists[id]
   if not p then return nil, { code = "not_found", field = "id", message = "unknown playlist" } end
-  p.star, p.tagId = nil, nil
+  p.star, p.also, p.tagId = nil, nil, nil
   return true
 end
 
@@ -180,6 +219,7 @@ function ops.playlist_delete(lib, id)
   if not p then return nil, { code = "not_found", field = "id", message = "unknown playlist" } end
   if is_jplay(p) then return nil, { code = "read_only", field = "id", message = "Jooki Play playlist" } end
   lib.playlists[id] = nil
+  for _, tok in pairs(lib.tokens) do if tok.playlist == id then tok.playlist = nil end end   -- back to their character's
   ops.drop_orphan_streams(lib)
   ops.rebuild_trash(lib)
   return true
@@ -255,8 +295,13 @@ function ops.playlist_update(lib, args)
   if args.star == false or args.star == "" then
     ops.unlink(lib, id)
   elseif args.star ~= nil then
+    -- `also`: the other characters it is shared with; all are checked before anything changes
+    local also = args.also or {}
+    if type(also) ~= "table" or #also > 100 then return nil, { code = "invalid_argument", field = "also", message = "invalid characters" } end
+    for _, s in ipairs(also) do if not is_star(s) then return nil, { code = "invalid_argument", field = "also", message = "invalid character" } end end
     local ok, err = ops.link_star(lib, id, args.star)
     if not ok then return nil, err end
+    for _, s in ipairs(also) do ops.link_star(lib, id, s, true) end
   end
   if type(args.audiobook) == "boolean" then p.audiobook = args.audiobook or nil end
   -- a Spotify or Deezer playlist put back on continues where it paused (services.playback)
@@ -352,11 +397,14 @@ function ops.retag(lib, uid, star)
   local moved = false
   for _, p in pairs(lib.playlists) do
     if p.star == old then p.star = star moved = true end
+    for i, s in ipairs(p.also or {}) do if s == old then p.also[i] = star moved = true end end
   end
   return moved
 end
 
-function ops.token_edit(lib, uid, name, image)
+--- Name, picture and own playlist of one token; false takes each away. Without a playlist of its own a
+--- token starts its character's (#65). Several tokens can have the same one.
+function ops.token_edit(lib, uid, name, image, playlist)
   local tok = lib.tokens[uid]
   if not tok then return nil, { code = "not_found", field = "tagId", message = "unknown token" } end
   if name ~= nil then
@@ -368,6 +416,14 @@ function ops.token_edit(lib, uid, name, image)
     if image == false or image == "" then tok.image = nil
     elseif ops.valid_image(image) then tok.image = image
     else return nil, { code = "invalid_argument", field = "image", message = "invalid image" } end
+  end
+  if playlist == false or playlist == "" then tok.playlist = nil
+  elseif playlist ~= nil then
+    local p = type(playlist) == "string" and lib.playlists[playlist]
+    if not p then return nil, { code = "not_found", field = "playlist", message = "unknown playlist" } end
+    if is_jplay(p) or playlist == TRASH then return nil, { code = "read_only", field = "playlist", message = "this playlist cannot be linked" } end
+    if is_own_star(tok.starId, uid) then return nil, { code = "invalid_argument", field = "playlist", message = "this token is a character of its own: link the playlist to it" } end
+    tok.playlist = playlist
   end
   return true
 end
@@ -436,14 +492,14 @@ S.id = { type = "string", minLength = 1, maxLength = 80 }
 S.playlist_new = { type = "object", properties = { title = { type = "string", maxLength = 200 }, audiobook = { type = "boolean" }, star = { type = "string", maxLength = 64 } }, additionalProperties = false }
 S.playlist_id = { type = "object", required = { "id" }, properties = { id = S.id }, additionalProperties = false }
 S.playlist_update = { type = "object", required = { "id" }, additionalProperties = false,
-  properties = { id = S.id, title = { type = "string", maxLength = 200 }, star = { type = { "string", "boolean" } }, audiobook = { type = "boolean" }, resume = { type = "boolean" },
+  properties = { id = S.id, title = { type = "string", maxLength = 200 }, star = { type = { "string", "boolean" } }, also = { type = "array", items = { type = "string", maxLength = 64 }, maxItems = 100 }, audiobook = { type = "boolean" }, resume = { type = "boolean" },
                  shuffle_mode = { type = { "boolean", "string" } }, random_start = { type = { "boolean", "string" }, enum = { true, false, "settings" } }, repeat_mode = { type = { "integer", "string" } }, volume = { type = "integer", minimum = -VOLUME_STEP_MAX, maximum = VOLUME_STEP_MAX },
                  tracks = { type = "array", items = { type = "string" }, maxItems = 2000 },
                  lights = { type = { "object", "boolean" }, additionalProperties = false,
                             properties = { fx = { type = "string", enum = { "colour", "breathe", "rainbow", "tree" } }, colour = { type = "string", pattern = "^#%x%x%x%x%x%x$" } } } } }
 S.add_track = { type = "object", required = { "id", "trackId" }, properties = { id = S.id, trackId = S.id }, additionalProperties = false }
 S.add_stream = { type = "object", required = { "id", "url" }, properties = { id = S.id, url = { type = "string", maxLength = 500 }, title = { type = "string", maxLength = 200 } }, additionalProperties = false }
-S.token_edit = { type = "object", required = { "tagId" }, properties = { tagId = { type = "string", pattern = "^%x+$", minLength = 14, maxLength = 14 }, name = { type = { "string", "boolean" }, maxLength = 100 }, image = { type = { "string", "boolean" } } }, additionalProperties = false }
+S.token_edit = { type = "object", required = { "tagId" }, properties = { tagId = { type = "string", pattern = "^%x+$", minLength = 14, maxLength = 14 }, name = { type = { "string", "boolean" }, maxLength = 100 }, image = { type = { "string", "boolean" } }, playlist = { type = { "string", "boolean" }, maxLength = 80 } }, additionalProperties = false }
 S.token_id = { type = "object", required = { "tagId" }, properties = { tagId = { type = "string", minLength = 14, maxLength = 14 } }, additionalProperties = false }
 library.schemas = S
 
@@ -463,7 +519,7 @@ function library.install(api, dispatch)
     return mutate(doc, { playlists = true }, function(lib) return ops.playlist_new(lib, p, ev.wall or ev.now or 0) end)
   end)
   api.command("playlist.delete", S.playlist_id, function(doc, p)
-    return mutate(doc, { playlists = true, tracks = true }, function(lib) return ops.playlist_delete(lib, p.id) end)
+    return mutate(doc, { playlists = true, tracks = true, tokens = true }, function(lib) return ops.playlist_delete(lib, p.id) end)
   end)
   api.command("playlist.update", S.playlist_update, function(doc, p)
     local r, e, ok = mutate(doc, { playlists = true, tracks = true }, function(lib) return ops.playlist_update(lib, p) end)
@@ -478,7 +534,7 @@ function library.install(api, dispatch)
     return mutate(doc, { playlists = true, tracks = true }, function(lib) return ops.playlist_add_stream(lib, p.id, p.title, p.url, ev.wall or ev.now or 0) end)
   end)
   api.command("token.edit", S.token_edit, function(doc, p)
-    return mutate(doc, { tokens = true }, function(lib) return ops.token_edit(lib, p.tagId, p.name, p.image) end)
+    return mutate(doc, { tokens = true }, function(lib) return ops.token_edit(lib, p.tagId, p.name, p.image, p.playlist) end)
   end)
   api.command("token.forget", S.token_id, function(doc, p)
     return mutate(doc, { tokens = true }, function(lib) return ops.token_forget(lib, p.tagId) end)

@@ -245,12 +245,17 @@ with sync_playwright() as p:
     J.poll(lambda: all(v not in J.tracks for v in victims))
     check("E10 delete forever from Unused (files erased)", all(v not in J.tracks and not os.path.exists("/jooki/external/jooki/uploads/" + v) for v in victims), victims)
     # E11 tokens
-    # the screen is a grid of tiles; a tile opens the character's sheet (playlist, tokens, names)
+    # the screen is a grid of tiles, one per token; a tile opens the token's sheet (name, playlist, its character's playlist)
     pg.goto(URL + "/#/tokens"); pg.wait_for_selector("[data-char]")
     tiles = pg.locator("[data-char]").count()
     check("E11 tokens screen is tiles only (no select, no input on the page)", tiles >= 6 and pg.locator("[data-char-select]").count() == 0 and pg.locator("[data-k^='name-']").count() == 0, (tiles, pg.locator("[data-char-select]").count()))
     tag = "04000000D00002"  # unnamed dragon
-    pg.click("[data-char='Jooki.Dragon']"); pg.wait_for_selector("[data-k='name-%s']" % tag)
+    check("E11 two dragons, two tiles", pg.locator("[data-char='Jooki.Dragon']").count() == 2, pg.locator("[data-char='Jooki.Dragon']").count())
+    pg.click("[data-k='char-Jooki.Dragon']"); pg.wait_for_selector("[data-char-select='Jooki.Dragon']")
+    check("E11 the card of a character with several tokens opens the character alone", pg.locator(".sheet .physical").count() == 0, pg.locator(".sheet .physical").count())
+    pg.keyboard.press("Escape"); pg.wait_for_selector(".sheet", state="detached", timeout=5000)
+    pg.click("[data-uid='%s']" % tag); pg.wait_for_selector("[data-k='name-%s']" % tag)
+    check("E11 a tile opens its own token only", pg.locator(".sheet .physical").count() == 1 and pg.locator("[data-tok-select='%s']" % tag).count() == 1, pg.locator(".sheet .physical").count())
     inp = pg.locator("[data-k='name-%s']" % tag)
     inp.fill("Dragon de Léo"); inp.press("Enter")
     J.wait(lambda: J.tokens[tag].get("name") == "Dragon de Léo")
@@ -259,7 +264,15 @@ with sync_playwright() as p:
     errtoast = pg.locator(".toast.error").count()
     check("E11 naming a token (twice) works, no error", J.tokens[tag].get("name") == "Dragon de Léo" and errtoast == 0, (J.tokens[tag], errtoast))
     check("E11 naming does not steal the playlist", J.pls[pierre].get("star") == "Jooki.Dragon" and not J.pls[pierre].get("tagId"), J.pls[pierre])
+    # the token's own playlist (#65): its card says so, the other dragon keeps the character's
+    dino = pl_by_title("Chansons de marins"); pg.select_option("[data-tok-select='%s']" % tag, dino)
+    pg.wait_for_selector("[data-k=ok]"); pg.click("[data-k=ok]")   # the Knight starts it already: shared
+    J.poll(lambda: J.tokens[tag].get("playlist") == dino)
+    check("E11 a shared playlist stays with the character that had it", J.tokens[tag].get("playlist") == dino and J.pls[dino].get("star") == "Jooki.Knight", (J.tokens[tag], J.pls[dino]))
     pg.keyboard.press("Escape"); pg.wait_for_selector(".sheet", state="detached", timeout=5000)
+    subs = lambda: [pg.locator("[data-uid='%s'] .sub" % u).last.inner_text() for u in (tag, "04000000D00001")]
+    R.expect("E11 a token given its own playlist shows it, the other one does not", lambda: subs() == ["Chansons de marins", J.pls[pierre].get("title")], 5, subs)
+    J.send("TOKEN_EDIT", {"tagId": tag, "playlist": False}); J.poll(lambda: not J.tokens[tag].get("playlist"))
     pg.fill("[data-k=tokq]", "léo")
     try: pg.wait_for_function("document.querySelectorAll('[data-char]').length === 1", timeout=5000)
     except Exception: pass
@@ -268,7 +281,7 @@ with sync_playwright() as p:
     tri = pl_by_title("Chansons de marins")   # started by the Knight in the seed: taking it asks first
     pg.click("[data-char='Jooki.Black.Whale']"); pg.wait_for_selector("[data-char-select='Jooki.Black.Whale']")
     pg.select_option("[data-char-select='Jooki.Black.Whale']", tri)
-    pg.wait_for_selector("[data-k=ok]"); asked = pg.locator(".sheet").inner_text(); pg.click("[data-k=ok]")
+    pg.wait_for_selector("[data-k=ok]"); asked = pg.locator(".sheet").inner_text(); pg.click("[data-k=alt]")   # moved here, not shared
     J.poll(lambda: J.pls[tri].get("star") == "Jooki.Black.Whale")
     check("E11 link a character to a playlist from the tokens page (asks when the playlist is taken)", "Chevalier" in asked and J.pls[tri].get("star") == "Jooki.Black.Whale", (asked, J.pls[tri]))
     if not pg.locator("[data-tag='04000000B00002'] button").count(): pg.click("[data-char='Jooki.Black.Whale']")   # the sheet comes back after the question
@@ -285,7 +298,7 @@ with sync_playwright() as p:
     check("E11b a foreign tag gets its own tile, named by the end of its id", card.strip().endswith("1290"), card)
     pg.click("[data-char='%s']" % fch); pg.wait_for_selector("[data-char-select='%s']" % fch)
     pg.select_option("[data-char-select='%s']" % fch, tri)
-    pg.wait_for_selector("[data-k=ok]"); pg.click("[data-k=ok]")   # taken from the Black whale: asks
+    pg.wait_for_selector("[data-k=ok]"); pg.click("[data-k=alt]")   # taken from the Black whale: asks
     J.wait(lambda: J.pls[tri].get("star") == fch)
     # E11c a photo for the tag: a red disc on white -> background removed in the browser -> 128 px PNG on the Jooki
     photo = os.path.join(tempfile.gettempdir(), "oj-e2e-tag_photo.png")

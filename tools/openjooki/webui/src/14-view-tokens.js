@@ -10,51 +10,76 @@
       (groups[tk.starId] = groups[tk.starId] || []).push(tag);
     });
     var ids = Object.keys(groups).sort(function (a, b) { return charInfo(a).order - charInfo(b).order; });
-    var linkedOnly = userPlaylists().filter(function (p) { return p.star && !groups[p.star]; }).map(function (p) { return p.star; });
+    var linkedOnly = [].concat.apply([], userPlaylists().map(starsOf)).filter(function (s) { return !groups[s]; });
     return { groups: groups, ids: ids, linkedOnly: linkedOnly };
   }
   // the details of one character (or foreign tag): its playlist, its physical tokens and their names
   var TOKENS_PAGE = 'https://guillain-rdcde.github.io/OpenJooki/tokens.html';
   var NEW_PL = 'oj:new';   // the "+ New playlist…" choice of a token's list (never a playlist id)
-  function charModal(sid) {
+  // several tokens of one character each have their own card and sheet (`tag`), named by their name or number
+  function tokenTitle(sid, tag) {
+    var tags = (tokenGroups().groups[sid] || []).sort(), name = (S.db.tokens[tag] || {}).name;
+    return name || charName(sid) + (tags.length > 1 && tags.indexOf(tag) >= 0 ? ' ' + (tags.indexOf(tag) + 1) : '');
+  }
+  // A playlist chosen for a character, or for one of its tokens (uid). Already started by others: share it, or
+  // take it over? give(move, stars): stars are the other characters that start it
+  function chooseFor(v, sid, uid, back, give) {
+    var pl = pls()[v] || {}, stars = starsOf(pl), others = stars.filter(function (s) { return s !== sid; });
+    // of the character's own tokens, only one that differs from it counts, and only for another token
+    var users = tokensOfPlaylist(v).filter(function (u) { return u !== uid && (S.db.tokens[u].starId !== sid || (uid && others.length === stars.length)); });
+    if (!others.length && !users.length) { give(true, others); return; }
+    confirmBox(t('launches'), t('pl_shared', pl.title || '—', others.map(charName).concat(tokenNames(users) || []).join(', ')), t('pl_share'), false, t('pl_move')).then(function (ok) {
+      if (ok === 'alt') users.forEach(function (u) { send('TOKEN_EDIT', { tagId: u, playlist: false }); });   // they follow their character again
+      if (ok) give(ok === 'alt', starsOf(pls()[v]).filter(function (s) { return s !== sid; }));   // as it is now
+      back();   // the question replaced the sheet: back to it either way
+    });
+  }
+  function setStars(id, stars) { send('PLAYLIST_UPDATE', { playlist: Object.assign({ id: id, star: stars[0] || false }, stars[1] ? { also: stars.slice(1) } : null) }); }
+  function charModal(sid, tag1) {
     var foreign = !!foreignUid(sid), own = !!ownUid(sid);
     openModal({
       live: true,
       sig: function () {
         var g = tokenGroups(); var p = playlistOfChar(sid);
-        return JSON.stringify([g.groups[sid], p && p.id, p && !!p.resume, S.nfc.tagId, (g.groups[sid] || []).map(function (tag) { return (S.db.tokens[tag] || {}).image || ''; })]);
+        return JSON.stringify([g.groups[sid], p && p.id, p && !!p.resume, S.nfc.tagId, (g.groups[sid] || []).map(function (tag) { var tk = S.db.tokens[tag] || {}; return [tk.image || '', tk.playlist || '', tk.name || '', !!(pls()[tk.playlist] || {}).resume]; })]);
       },
       render: function () {
-        var p = playlistOfChar(sid);
-        var tags = (tokenGroups().groups[sid] || []).sort();
+        var every = (tokenGroups().groups[sid] || []).sort();
+        // one token's sheet, the same whether it is its character's only one or not; else the character's:
+        // it has several tokens, each managed from its own sheet, or none
+        var one = tag1 || (every.length === 1 ? every[0] : null);
+        var tags = every.filter(function (x) { return x === one; });
+        // a token written anew as one of its own keeps the playlist it had (#65) until it is given another
+        var kept = own && !playlistOfChar(sid) ? ownPlaylistOf(tags[0]) : null;
+        var p = playlistOfChar(sid) || kept;
+        function plOptions(cur) { return userPlaylists().map(function (x) { return h('option', { value: x.id, selected: cur && cur.id === x.id ? 'selected' : null }, x.title || '—'); }); }
         var sel = h('select', { class: 'input', 'aria-label': t('launches') + ' — ' + charName(sid), 'data-char-select': sid, onchange: function (e) {
           var v = e.target.value;
           e.target.blur();
           // a new playlist, born on this token: named in its own sheet, then opened to add music
           if (v === NEW_PL) { e.target.value = p ? p.id : ''; newPlaylistModal(null, sid); return; }
-          if (!v) { if (p) send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: false } }); return; }
-          var pl = pls()[v]; var other = pl && pl.star && pl.star !== sid ? pl.star : null;
-          if (!other) { send('PLAYLIST_UPDATE', { playlist: { id: v, star: sid } }); return; }
-          // that playlist is already started by another character: say so before taking it
-          confirmBox(t('launches'), t('pl_taken', pl.title || '—', charName(other)), t('save')).then(function (ok) {
-            if (ok) send('PLAYLIST_UPDATE', { playlist: { id: v, star: sid } });
-            charModal(sid);   // the question replaced the sheet: back to it either way
+          if (!v) { dropOwnPlaylist(sid); if (p && !kept) setStars(p.id, starsOf(p).filter(function (s) { return s !== sid; })); return; }
+          chooseFor(v, sid, null, function () { charModal(sid, tag1); }, function (move, others) {
+            dropOwnPlaylist(sid); setStars(v, (move ? [] : others).concat(sid));
           });
-        } }, h('option', { value: '' }, t('none_dash')), userPlaylists().map(function (x) { return h('option', { value: x.id, selected: p && p.id === x.id ? 'selected' : null }, x.title || '—'); }),
+        } }, h('option', { value: '' }, t('none_dash')), plOptions(p),
           h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));
         if (p) sel.value = p.id; else sel.value = '';
+        function charField(label) {
+          return [h('label', { class: 'field', style: one ? 'margin-top:0' : null }, h('span', null, label), sel), p && p.spotify ? resumeSwitch(p, p.id) : null];
+        }
         return [
-          h('div', { class: 'row', style: 'margin-bottom:8px' }, tokVisual(sid, '', S.nfc.starId === sid),
-            h('div', { class: 'grow' }, h('h3', { style: 'margin:0' }, charName(sid)),
-              h('div', { class: 'small muted' }, tags.length ? t('n_tokens', tags.length) : t('no_token')))),
+          h('div', { class: 'row', style: 'margin-bottom:8px' }, tokVisual(sid, '', one ? S.nfc.tagId === one : S.nfc.starId === sid),
+            h('div', { class: 'grow' }, h('h3', { style: 'margin:0' }, one ? tokenTitle(sid, one) : charName(sid)),
+              h('div', { class: 'small muted' }, one && tags.length ? (tokenTitle(sid, one) !== charName(sid) ? charName(sid) : null) : !one && every.length ? t('n_tokens', every.length) : t('no_token')))),
           h('p', { class: 'small muted' }, foreign ? t('foreign_hint') : own ? t('own_hint')
             : sid === 'Jooki.Flat' || sid === 'Jooki.ThankYou' ? t('flat_shared_hint') : t('tokens_intro')),
           // a sticker can be written as a genuine token (docs/tokens.html, Web NFC): it keeps its playlist (library.ops.retag)
           foreign && tags.length ? [h('a', { class: 'btn', 'data-k': 'maketoken', href: TOKENS_PAGE + '?uid=' + tags[0], target: '_blank', rel: 'noopener' }, icon('tag'), t('make_token')),
             h('p', { class: 'small muted' }, t('make_token_tip'))] : null,
-          h('label', { class: 'field' }, h('span', null, t('launches')), sel),
-          p && p.spotify ? resumeSwitch(p, p.id) : null,
-          tags.map(function (tag, i) {
+          one ? null : charField(t('launches')),
+          tags.map(function (tag) {
+            var i = every.indexOf(tag);
             var tk = S.db.tokens[tag] || {};
             var live = S.nfc.tagId === tag;
             var key = 'name-' + tag;
@@ -65,8 +90,22 @@
               delete nameDraft[tag];
               if (v !== (tk.name || '')) { send('TOKEN_EDIT', { tagId: tag, name: v }); toast(t('saved')); }
             }
+            // several tokens of one character: each can start a playlist of its own (#65)
+            var mine = own ? null : ownPlaylistOf(tag), plsel = null;
+            if (!own && (mine || every.length > 1)) {
+              plsel = h('select', { class: 'input', 'aria-label': t('launches') + ' — ' + (tk.name || t('token_n', i + 1)), 'data-tok-select': tag, onchange: function (e) {
+                var v = e.target.value; e.target.blur();
+                if (v === NEW_PL) { e.target.value = mine ? mine.id : ''; newPlaylistModal(null, null, tag); return; }
+                chooseFor(v, sid, tag, function () { charModal(sid, tag); }, function (move, others) {
+                  if (move && others.length) setStars(v, starsOf(pls()[v]).filter(function (s) { return s === sid; }));
+                  send('TOKEN_EDIT', { tagId: tag, playlist: v || false });
+                });
+              } }, h('option', { value: '' }, t('tok_as_char') + (p ? ' (' + (p.title || '—') + ')' : '')), plOptions(mine),
+                h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));
+              plsel.value = mine ? mine.id : '';
+            }
             // a token of its own (tag, flat token) is its own character: its name IS the card's title, so the field says so
-            return h('div', { class: 'physical', 'data-tag': tag },
+            var row = h('div', { class: 'physical', 'data-tag': tag },
               h('span', { class: 'badge' + (live ? ' accent' : '') }, live ? t('on_jooki') : own ? t(OWN[ownParts(sid).kind]) : t('token_n', i + 1)),
               h('input', { class: 'input grow', 'data-k': key, value: val, maxlength: '60', placeholder: own ? t('tag_name_ph') : t('token_name_ph'), 'aria-label': own ? t('tag_name_ph') : t('token_n', i + 1),
                 oninput: function (e) { nameDraft[tag] = e.target.value; },
@@ -74,6 +113,8 @@
               h('button', { class: 'icon-btn', 'aria-label': t('forget'), title: t('forget'), onclick: function () {
                 confirmBox(t('forget_q'), t('forget_text'), t('forget'), true).then(function (ok) { if (ok) send('TOKEN_DELETE', { tagId: tag }); });
               } }, icon('x')));
+            return [row, plsel ? [h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('tok_this')), plsel), mine && mine.spotify ? resumeSwitch(mine, mine.id, 'spresume-own') : null]
+              : charField(t('tok_this'))];
           }),
           // a token of its own carries a picture: one of the library, or a photo (taken now, from the gallery or a computer)
           own && tags.length ? h('div', { class: 'picrow' },
@@ -90,24 +131,40 @@
       }
     });
   }
-  // the Tokens screen: the visuals only, searched by name; the details open on a tap
+  // what kind of token a character is: a figure, a coloured token, or a token of its own (flat, sticker)
+  var TOKEN_KINDS = ['figure', 'colour', 'own'];
+  function tokenKind(sid) { return ownParts(sid) || sid === 'Jooki.Flat' || sid === 'Jooki.ThankYou' ? 'own' : /^G2\./.test(sid) ? 'colour' : 'figure'; }
+  // the Tokens screen: the visuals only, one card per token, searched by name; the details open on a tap
   function viewTokens() {
     var g = tokenGroups();
-    var all = g.ids.concat(g.linkedOnly);
+    var all = [];
+    g.ids.forEach(function (sid) { g.groups[sid].sort().forEach(function (tag) { all.push({ sid: sid, tag: tag }); }); });
+    g.linkedOnly.forEach(function (sid) { all.push({ sid: sid, tag: null }); });
     var q = normTxt(tokq.trim());
-    function matches(sid) {
+    function matches(x) {
       if (!q) return true;
-      var p = playlistOfChar(sid);
-      var names = [charName(sid), p && p.title].concat((g.groups[sid] || []).map(function (tag) { return (S.db.tokens[tag] || {}).name; }));
+      var p = x.tag ? playlistOfToken(x.tag) : playlistOfChar(x.sid);
+      var c = x.tag && g.groups[x.sid].length > 1 ? playlistOfChar(x.sid) : null;   // shown on its character's card
+      var names = [charName(x.sid), p && p.title, c && c.title, x.tag && S.db.tokens[x.tag].name];
       return names.some(function (n) { return n && normTxt(n).indexOf(q) >= 0; });
     }
     var shown = all.filter(matches);
-    function tile(sid) {
-      var p = playlistOfChar(sid);
-      var known = !!g.groups[sid];
-      return h('button', { class: 'charopt' + (known ? '' : ' nojeton'), 'data-char': sid, onclick: function () { charModal(sid); } },
-        tokVisual(sid, '', S.nfc.starId === sid),
-        h('div', { class: 'title' }, charName(sid)),
+    // under a heading for each kind, unless there is only one
+    var kinds = TOKEN_KINDS.filter(function (k) { return shown.some(function (x) { return tokenKind(x.sid) === k; }); });
+    // a character with several tokens: one card, two columns wide, with what it starts and its tokens inside;
+    // a tap on a token opens the token, anywhere else the character
+    function charCard(sid) {
+      var p = playlistOfChar(sid), mine = shown.filter(function (x) { return x.sid === sid; }), n = mine.length;
+      return h('div', { class: 'charopt wholechar' + (n > 2 ? ' many' : ''), style: '--rows2:' + Math.ceil(n / 2) + ';--rows3:' + Math.ceil(n / 3), 'data-group': sid, onclick: function () { charModal(sid); } },
+        h('button', { class: 'charhead', 'data-k': 'char-' + sid }, tokVisual(sid, 'xs'), h('div', { class: 'grow' },
+          h('div', { class: 'title' }, charName(sid)), h('div', { class: 'sub' }, p ? p.title || '—' : t('none_dash')))),
+        h('div', { class: 'chartokens' }, mine.map(tile)));
+    }
+    function tile(x) {
+      var sid = x.sid, tag = x.tag, p = tag ? playlistOfToken(tag) : playlistOfChar(sid);
+      return h('button', { class: 'charopt' + (tag ? '' : ' nojeton'), 'data-char': sid, 'data-uid': tag, onclick: function (e) { e.stopPropagation(); charModal(sid, tag); } },
+        tokVisual(sid, tag && g.groups[sid].length > 1 ? 'sm' : '', !!tag && S.nfc.tagId === tag),
+        h('div', { class: 'title' }, tag ? tokenTitle(sid, tag) : charName(sid)),
         h('div', { class: 'sub' }, p ? (p.title || '—') : t('none_dash')));
     }
     return [
@@ -115,7 +172,14 @@
         oninput: function (e) { tokq = e.target.value; render(); } })) : null,
       !all.length ? h('div', { class: 'card empty' }, h('div', { class: 'big' }, '🐉'), t('no_tokens'))
         : !shown.length ? h('div', { class: 'card empty' }, t('tok_no_match'))
-        : h('div', { class: 'chargrid' }, shown.map(tile)),
+        : kinds.map(function (k) {
+          var last = null;
+          return [all.some(function (x) { return tokenKind(x.sid) !== k; }) ? h('h3', { class: 'kindhead', 'data-kind': k }, t('tk_' + k)) : null,
+            h('div', { class: 'chargrid tokgrid' }, shown.filter(function (x) { return tokenKind(x.sid) === k; }).map(function (x) {
+              var first = x.sid !== last; last = x.sid;
+              return !x.tag || g.groups[x.sid].length < 2 ? tile(x) : first ? charCard(x.sid) : null;
+            }))];
+        }),
       h('p', { class: 'small muted', style: 'text-align:center' }, t('tokens_hint')),
       g.ids.some(foreignUid) ? h('p', { class: 'small muted', style: 'text-align:center' }, t('foreign_hint')) : null,
       ownTokens().length ? h('div', { class: 'actions', style: 'justify-content:center' }, h('a', { class: 'btn', href: '#/tokens/labels', 'data-k': 'labels' }, icon('tag'), t('labels_btn'))) : null
@@ -124,7 +188,7 @@
   // the tokens of their own (flat tokens, NFC stickers), each with its name, picture and playlist: what a label shows
   function ownTokens() {
     return Object.keys(S.db.tokens).filter(function (uid) { return ownParts((S.db.tokens[uid] || {}).starId); })
-      .map(function (uid) { var sid = S.db.tokens[uid].starId; return { uid: uid, sid: sid, name: charName(sid), pl: playlistOfChar(sid) }; })
+      .map(function (uid) { var sid = S.db.tokens[uid].starId; return { uid: uid, sid: sid, name: charName(sid), pl: playlistOfToken(uid) }; })
       .sort(function (a, b) { return collator().compare(a.name, b.name); });
   }
   // Labels for the books: one round label per token of its own, to print, cut out and stick on the

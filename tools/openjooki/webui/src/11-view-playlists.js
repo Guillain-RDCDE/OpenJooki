@@ -13,7 +13,7 @@
       h('ul', { class: 'card list', 'data-list': 'playlists' }, list.map(function (p) {
         return h('li', { 'data-order': p.id },
           h('span', { class: 'handle', 'aria-hidden': 'true', onpointerdown: function (e) { startDrag(e, function (from, to) { movePlaylist(ids, from, to); }); } }, icon('grip')),
-          tokVisual(p.star, 'sm'), h('div', { class: 'grow' }, h('div', { class: 'title ellipsis' }, p.title || '—')));
+          tokVisual(starOfPlaylist(p), 'sm'), h('div', { class: 'grow' }, h('div', { class: 'title ellipsis' }, p.title || '—')));
       })),
       list.some(function (p) { return typeof p.pos === 'number'; }) ? h('div', { class: 'actions' },
         h('button', { class: 'btn', 'data-k': 'orderaz', onclick: function () { sendOrder([]); } }, icon('sort'), t('order_az'))) : null];
@@ -29,7 +29,7 @@
       var card = h('div', { class: 'card pl' + (np.playlistId === p.id ? ' active' : ''), role: 'link', tabindex: '0', 'data-pl': p.id,
         onclick: function () { go('#/p/' + encodeURIComponent(p.id)); },
         onkeydown: function (e) { if (e.key === 'Enter') go('#/p/' + encodeURIComponent(p.id)); } },
-        h('div', { class: 'ph' }, tokVisual(p.star, 'sm', S.nfc.starId && S.nfc.starId === p.star)),
+        h('div', { class: 'ph' }, tokVisual(starOfPlaylist(p), 'sm', isTokenOn(p))),
         h('div', { class: 'name' }, p.title || '—'),
         h('div', { class: 'meta' }, p.spotify ? t('sp_playlist') : t('n_tracks', n) + (total ? ' · ' + fmtTotal(total) : '') + (p.audiobook ? ' · ' + t('audiobook') : '')),
         n || p.spotify ? h('button', { class: 'icon-btn accent play', 'aria-label': t('play') + ' ' + (p.title || ''), onclick: function (e) {
@@ -55,22 +55,25 @@
     ];
   }
 
-  // star: the character whose sheet asked for it (Tokens): the new playlist is born on that token
-  function newPlaylistModal(prefillTracks, star) {
+  // star: the character whose sheet asked for it (Tokens), the new playlist is born on it; uid: the one token it is for (#65)
+  function newPlaylistModal(prefillTracks, star, uid) {
     var name = '';
     function create() {
       var v = name.trim();
       if (!v) return;
       closeModal();
-      whenNewPlaylist(notTrash).then(function (fresh) {
+      // given up after two minutes (time to type the parent code), and never another one's playlist: a token would start it
+      var wait = whenNewPlaylist(function (k) { return notTrash(k) && (!uid || pls()[k].title === v); }, 120000);
+      wait.then(function (fresh) {
+        if (uid) send('TOKEN_EDIT', { tagId: uid, playlist: fresh }); else dropOwnPlaylist(star);
         if (Array.isArray(prefillTracks) && prefillTracks.length) {
           send('PLAYLIST_UPDATE', { playlist: { id: fresh, tracks: prefillTracks } });
           toast(t('added', prefillTracks.length));
         } else go('#/p/' + encodeURIComponent(fresh));
-      });
+      }, function () {});
       var msg = { title: v, audiobook: false };
       if (star) msg.star = star;
-      send('PLAYLIST_NEW', msg);
+      if (send('PLAYLIST_NEW', msg) === false) wait.cancel();   // offline
     }
     openModal({
       autofocus: 'plname',
@@ -100,6 +103,13 @@
     ids.sort(function (a, b) { return (seen[b] ? 1 : 0) - (seen[a] ? 1 : 0) || charInfo(a).order - charInfo(b).order; });
     return h('div', { class: 'chargrid' }, none ? opt(null) : null, ids.map(opt));
   }
+  function tokenNames(uids) { return uids.map(function (u) { return tokenTitle(S.db.tokens[u].starId, u); }).join(', '); }
+  // the tokens of a character that will not start this playlist, as they have one of their own (#65)
+  function apartNote(sid, plId) {
+    var n = !sid || ownParts(sid) ? '' : tokenNames(Object.keys(S.db.tokens).filter(function (u) {
+      var o = ownPlaylistOf(u); return S.db.tokens[u].starId === sid && o && o.id !== plId; }).sort());
+    return n ? h('div', { class: 'banner', style: 'margin-top:12px', 'data-k': 'tokapart' }, t('tok_apart', n)) : null;
+  }
   // The character that starts a playlist: picked in the grid, or the token put on the Jooki while the
   // sheet is open (watchToken). opts.story: the sheet opens for a story that just arrived; opts.cover:
   // the book's cover, which becomes the picture of a token of its own (coverToToken).
@@ -113,8 +123,9 @@
     arm();
     function save() {
       watch.stop();
-      var star = chosen || null, changed = star !== (p.star || null);
-      if (changed) send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: star || false } });
+      // the first character is chosen here; those it is shared with stay, as the sheet says (#65)
+      var star = chosen || null, rest = starsOf(pls()[p.id]).slice(1);
+      if (star !== (p.star || null) && rest.indexOf(star) < 0) { dropOwnPlaylist(star); setStars(p.id, star ? [star].concat(rest) : rest); }
       closeModal();
       if (star && opts.cover) coverToToken(star, opts.cover, function (ok) { if (ok) toast(t('cover_set', charName(star))); });
     }
@@ -123,10 +134,14 @@
       render: function () {
         var other = chosen ? playlistOfChar(chosen) : null;
         if (other && other.id === p.id) other = null;
+        // characters it is shared with, and tokens with a playlist of their own (#65)
+        var mine = starsOf(p).slice(1).map(charName).concat(tokenNames(tokensOfPlaylist(p.id)) || []).join(', ');
         return [h('h3', null, opts.story ? t('story_token_t') : t('token_for')), h('p', { class: 'small muted' }, opts.story ? t('story_token_help') : t('token_help')),
           h('p', { class: 'small tokwait' + (live ? ' accent-text' : ' muted'), 'data-k': 'tokwait' }, live ? t('token_seen', charName(live)) : t('token_live')),
           charGrid(chosen, p.id, function (id) { chosen = id; live = null; }, true),
           other ? h('div', { class: 'banner', style: 'margin-top:12px' }, t('token_moved', other.title || '—')) : null,
+          mine ? h('div', { class: 'banner', style: 'margin-top:12px', 'data-k': 'tokmine' }, t('tok_mine', mine)) : null,
+          apartNote(chosen, p.id),
           h('div', { class: 'foot' }, h('button', { class: 'btn', onclick: closeModal }, opts.story ? t('later') : t('cancel')),
             h('button', { class: 'btn primary', 'data-k': 'charsave', onclick: save }, t('save')))];
       }
@@ -145,7 +160,7 @@
       var star = chosen, over = false;
       var wait = whenNewPlaylist(function (k) { return pls()[k] && pls()[k].spotify; }, 20000);
       wait.then(function (fresh) {
-        over = true; closeModal();
+        over = true; closeModal(); dropOwnPlaylist(star);
         toast(t('sp_saved', charName(star), pls()[fresh].title || v));
         go('#/p/' + encodeURIComponent(fresh));
       }, function () { over = true; saving = false; renderModal(); toast(t('sp_timeout'), 'error'); });
@@ -163,6 +178,7 @@
           h('div', { class: 'small muted', style: 'margin:12px 0 6px' }, t('sp_pick_char')),
           charGrid(chosen, null, function (id) { chosen = id; }, false),
           other ? h('div', { class: 'banner', style: 'margin-top:12px' }, t('token_moved', other.title || '—')) : null,
+          apartNote(chosen, null),
           modalFoot(saving ? t('sp_saving') : t('save'), save, { k: 'spsaveok', disabled: saving || !name.trim() || !chosen })];
       }
     });
@@ -179,10 +195,10 @@
     } }, icon('trash'), t('delete_playlist')));
   }
   // "Pick up where it stopped" of a Spotify playlist: on its page and on its character's sheet
-  function resumeSwitch(p, id) {
+  function resumeSwitch(p, id, k) {
     return h('div', { class: 'card', style: 'margin-top:16px' },
       h('label', { class: 'switch' }, h('div', null, h('div', null, t('sp_resume')), h('div', { class: 'small muted' }, t('sp_resume_help'))),
-        h('input', { type: 'checkbox', role: 'switch', checked: !!p.resume, 'data-k': 'spresume', onchange: function (e) { send('PLAYLIST_UPDATE', { playlist: { id: id, resume: e.target.checked } }); } })));
+        h('input', { type: 'checkbox', role: 'switch', checked: !!p.resume, 'data-k': k || 'spresume', onchange: function (e) { send('PLAYLIST_UPDATE', { playlist: { id: id, resume: e.target.checked } }); } })));
   }
   function viewPlaylist(id) {
     if (id === 'TRASH') { setTimeout(function () { go('#/library/unused'); }, 0); return []; }
@@ -201,7 +217,7 @@
     }
     var head = h('div', { class: 'card plhead' },
       h('button', { class: 'tokbtn', 'aria-label': t('choose_token'), onclick: function () { charPickerModal(p); }, 'data-k': 'tokbtn' },
-        tokVisual(p.star, '', S.nfc.starId && S.nfc.starId === p.star)),
+        tokVisual(starOfPlaylist(p), '', isTokenOn(p))),
       h('div', { class: 'grow' },
         editing ? h('div', { class: 'edit-title' },
           h('input', { class: 'input', 'data-k': 'title', maxlength: '100', value: ui.editTitle, 'aria-label': t('name'),
@@ -212,7 +228,7 @@
           : h('h2', { class: 'row' }, h('span', { class: 'grow' }, p.title || '—'),
             h('button', { class: 'icon-btn', 'aria-label': t('rename'), 'data-k': 'renamebtn', onclick: function () { ui.editTitle = p.title || ''; render(); setTimeout(function () {
               var el = document.querySelector('[data-k="title"]'); if (el) { el.focus(); el.select(); } }, 0); } }, icon('edit'))),
-        h('div', { class: 'small muted' }, (p.star ? charName(p.star) : t('no_token')) + ' · ' + (p.spotify ? t('sp_playlist') : t('n_tracks', tracks.length) + (total ? ' · ' + fmtTotal(total) : '')))));
+        h('div', { class: 'small muted' }, (starsOf(p).map(charName).concat(tokensOfPlaylist(id).map(function (uid) { return S.db.tokens[uid].name || charName(S.db.tokens[uid].starId); })).join(', ') || t('no_token')) + ' · ' + (p.spotify ? t('sp_playlist') : t('n_tracks', tracks.length) + (total ? ' · ' + fmtTotal(total) : '')))));
     if (p.spotify) {
       // a Spotify preset: it plays from Spotify, there is nothing of ours to add or sort
       return [head, h('div', { class: 'actions' },

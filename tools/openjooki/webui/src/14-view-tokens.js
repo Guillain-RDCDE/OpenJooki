@@ -31,8 +31,10 @@
       },
       render: function () {
         var every = (tokenGroups().groups[sid] || []).sort();
-        var one = tag1 && (every.length > 1 || every.indexOf(tag1) < 0) ? tag1 : null;   // the sheet of one of several tokens (or of one forgotten meanwhile)
-        var tags = one ? every.filter(function (x) { return x === one; }) : every;
+        // one token's sheet, the same whether it is its character's only one or not; else the character's:
+        // it has several tokens, each managed from its own sheet, or none
+        var one = tag1 || (every.length === 1 ? every[0] : null);
+        var tags = every.filter(function (x) { return x === one; });
         // a token written anew as one of its own keeps the playlist it had (#65) until it is given another
         var kept = own && !playlistOfChar(sid) ? ownPlaylistOf(tags[0]) : null;
         var p = playlistOfChar(sid) || kept;
@@ -54,19 +56,20 @@
         } }, h('option', { value: '' }, t('none_dash')), plOptions(p),
           h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));
         if (p) sel.value = p.id; else sel.value = '';
-        var charField = [h('label', { class: 'field' }, h('span', null, t('launches')), sel),
-          p && p.spotify ? resumeSwitch(p, p.id) : null];
+        function charField(label) {
+          return [h('label', { class: 'field', style: one ? 'margin-top:0' : null }, h('span', null, label), sel), p && p.spotify ? resumeSwitch(p, p.id) : null];
+        }
         return [
           h('div', { class: 'row', style: 'margin-bottom:8px' }, tokVisual(sid, '', one ? S.nfc.tagId === one : S.nfc.starId === sid),
             h('div', { class: 'grow' }, h('h3', { style: 'margin:0' }, one ? tokenTitle(sid, one) : charName(sid)),
-              h('div', { class: 'small muted' }, one && tags.length ? charName(sid) : tags.length ? t('n_tokens', tags.length) : t('no_token')))),
+              h('div', { class: 'small muted' }, one && tags.length ? (tokenTitle(sid, one) !== charName(sid) ? charName(sid) : null) : !one && every.length ? t('n_tokens', every.length) : t('no_token')))),
           h('p', { class: 'small muted' }, foreign ? t('foreign_hint') : own ? t('own_hint')
             : sid === 'Jooki.Flat' || sid === 'Jooki.ThankYou' ? t('flat_shared_hint') : t('tokens_intro')),
           // a sticker can be written as a genuine token (docs/tokens.html, Web NFC): it keeps its playlist (library.ops.retag)
           foreign && tags.length ? [h('a', { class: 'btn', 'data-k': 'maketoken', href: TOKENS_PAGE + '?uid=' + tags[0], target: '_blank', rel: 'noopener' }, icon('tag'), t('make_token')),
             h('p', { class: 'small muted' }, t('make_token_tip'))] : null,
-          one ? null : charField,
-          (!tag1 && every.length > 1 ? [] : tags).map(function (tag) {   // several tokens: each is managed from its own card
+          one ? null : charField(t('launches')),
+          tags.map(function (tag) {
             var i = every.indexOf(tag);
             var tk = S.db.tokens[tag] || {};
             var live = S.nfc.tagId === tag;
@@ -98,7 +101,8 @@
               h('button', { class: 'icon-btn', 'aria-label': t('forget'), title: t('forget'), onclick: function () {
                 confirmBox(t('forget_q'), t('forget_text'), t('forget'), true).then(function (ok) { if (ok) send('TOKEN_DELETE', { tagId: tag }); });
               } }, icon('x')));
-            return plsel ? h('div', null, row, h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('tok_this')), plsel), mine && mine.spotify ? resumeSwitch(mine, mine.id, 'spresume-own') : null) : row;
+            return [row, plsel ? [h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('tok_this')), plsel), mine && mine.spotify ? resumeSwitch(mine, mine.id, 'spresume-own') : null]
+              : charField(t('tok_this'))];
           }),
           // a token of its own carries a picture: one of the library, or a photo (taken now, from the gallery or a computer)
           own && tags.length ? h('div', { class: 'picrow' },

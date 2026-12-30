@@ -2913,11 +2913,11 @@
     // a character with several tokens: one card, two columns wide, with what it starts and its tokens inside;
     // a tap on a token opens the token, anywhere else the character
     function charCard(sid) {
-      var p = playlistOfChar(sid);
-      return h('div', { class: 'charopt wholechar' + (g.groups[sid].length > 2 ? ' many' : ''), 'data-group': sid, onclick: function () { charModal(sid); } },
+      var p = playlistOfChar(sid), mine = shown.filter(function (x) { return x.sid === sid; }), n = mine.length;
+      return h('div', { class: 'charopt wholechar' + (n > 2 ? ' many' : ''), style: '--rows2:' + Math.ceil(n / 2) + ';--rows3:' + Math.ceil(n / 3), 'data-group': sid, onclick: function () { charModal(sid); } },
         h('button', { class: 'charhead', 'data-k': 'char-' + sid }, tokVisual(sid, 'xs'), h('div', { class: 'grow' },
           h('div', { class: 'title' }, charName(sid)), h('div', { class: 'sub' }, p ? p.title || '—' : t('none_dash')))),
-        h('div', { class: 'chartokens' }, shown.filter(function (x) { return x.sid === sid; }).map(tile)));
+        h('div', { class: 'chartokens' }, mine.map(tile)));
     }
     function tile(x) {
       var sid = x.sid, tag = x.tag, p = tag ? playlistOfToken(tag) : playlistOfChar(sid);

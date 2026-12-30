@@ -349,12 +349,15 @@ def main():
             rc, st, out = w.run("o.sh")
             R.check("started again, %s: %s, then installed" % (label, "goes on from it" if kept else "thrown away"),
                     ("going on from 2 KB" in st) == kept and "image intact" in st and "stub installer ran with" in st, (rc, st, out))
-        w.reset({"BASE/version.json": new, "BASE/openjooki-ota.sh": real_ota, "BASE/openjooki-selfupdate.sh": STUB_SELF}, installed="9.9.9")
+        # (3 tries here, not 30: some busybox ash run their own sleep, 29 x 5 s; resume_cases counts the 30)
+        short = real_ota.replace(b"-ge 30 ]", b"-ge 3 ]")
+        w.reset({"BASE/version.json": manifest("9.9.10", image, sha(short), sha(STUB_SELF)), "BASE/openjooki-ota.sh": short,
+                 "BASE/openjooki-selfupdate.sh": STUB_SELF}, installed="9.9.9")
         with open(os.path.join(WORK, name), "wb") as f: f.write(image[:2048])
         with open(os.path.join(WORK, name + ".part-sha"), "w") as f: f.write(sha(image) + "\n")
         rc, st, out = w.run("o.sh")
         R.check("a download that gives up: 'download failed', nothing installed, its piece kept for the next time",
-                "download failed" in st and "stub installer" not in st and work(name) == image[:2048], (rc, st, out))
+                short != real_ota and "download failed" in st and "stub installer" not in st and work(name) == image[:2048], (rc, st, out))
 
         # --- 4. no copy in the release (or a bad one there): the Pages copy, if it has the sha256
         for label, serve in (("the release has no copy", {}),

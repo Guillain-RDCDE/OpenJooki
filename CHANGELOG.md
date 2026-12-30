@@ -1,6 +1,6 @@
 # OpenJooki — Changelog
 
-## Next release
+## OpenJooki 2.7.1 (30 December 2026) — Updates that get there on a weak Wi-Fi
 - **Updates on a weak Wi-Fi.** An update could look stuck while downloading: when the connection went silent, the Jooki could wait up to twenty minutes before trying again. It now tries again after one minute, and keeps trying as long as something still arrives (#69, thank you joranwamelink-wq).
 - **An update started again goes on from where it stopped.** Switching the Jooki off in the middle of a download used to throw away what had already arrived.
 - **A percentage that tells the truth.** After a cut, the page counted from zero again. It now counts the whole download, and a short cut is no longer shown as a failed update.

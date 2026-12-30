@@ -45,8 +45,8 @@ Free, made by a parent, not affiliated with Muuselabs / Jooki.
 | The lights, the battery, the charger | **[What they mean](guide/lights-and-battery.md)** |
 | Anything else | **[Questions](guide/questions.md)** |
 
-**New in 2.7.0:** each token can have its own playlist, and M4A files now play.
-2.6.2: put your playlists in the order you like, and nothing sticks out of a phone's screen any more.
+**New in 2.7.1:** updates on a weak Wi-Fi no longer look stuck, and go on from where they stopped.
+2.7.0: each token can have its own playlist, and M4A files now play.
 [All the changes](CHANGELOG.md)
 
 ---

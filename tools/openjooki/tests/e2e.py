@@ -245,12 +245,14 @@ with sync_playwright() as p:
     J.poll(lambda: all(v not in J.tracks for v in victims))
     check("E10 delete forever from Unused (files erased)", all(v not in J.tracks and not os.path.exists("/jooki/external/jooki/uploads/" + v) for v in victims), victims)
     # E11 tokens
-    # the screen is a grid of tiles; a tile opens the character's sheet (playlist, tokens, names)
+    # the screen is a grid of tiles, one per token; a tile opens the token's sheet (name, playlist, its character's playlist)
     pg.goto(URL + "/#/tokens"); pg.wait_for_selector("[data-char]")
     tiles = pg.locator("[data-char]").count()
     check("E11 tokens screen is tiles only (no select, no input on the page)", tiles >= 6 and pg.locator("[data-char-select]").count() == 0 and pg.locator("[data-k^='name-']").count() == 0, (tiles, pg.locator("[data-char-select]").count()))
     tag = "04000000D00002"  # unnamed dragon
-    pg.click("[data-char='Jooki.Dragon']"); pg.wait_for_selector("[data-k='name-%s']" % tag)
+    check("E11 two dragons, two tiles", pg.locator("[data-char='Jooki.Dragon']").count() == 2, pg.locator("[data-char='Jooki.Dragon']").count())
+    pg.click("[data-uid='%s']" % tag); pg.wait_for_selector("[data-k='name-%s']" % tag)
+    check("E11 a tile opens its own token only", pg.locator(".sheet .physical").count() == 1 and pg.locator("[data-tok-select='%s']" % tag).count() == 1, pg.locator(".sheet .physical").count())
     inp = pg.locator("[data-k='name-%s']" % tag)
     inp.fill("Dragon de Léo"); inp.press("Enter")
     J.wait(lambda: J.tokens[tag].get("name") == "Dragon de Léo")

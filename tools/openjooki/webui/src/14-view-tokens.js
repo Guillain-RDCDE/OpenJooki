@@ -16,7 +16,12 @@
   // the details of one character (or foreign tag): its playlist, its physical tokens and their names
   var TOKENS_PAGE = 'https://guillain-rdcde.github.io/OpenJooki/tokens.html';
   var NEW_PL = 'oj:new';   // the "+ New playlist…" choice of a token's list (never a playlist id)
-  function charModal(sid) {
+  // several tokens of one character each have their own card and sheet (`tag`), named by their name or number
+  function tokenTitle(sid, tag) {
+    var tags = (tokenGroups().groups[sid] || []).sort(), name = (S.db.tokens[tag] || {}).name;
+    return name || charName(sid) + (tags.length > 1 ? ' ' + (tags.indexOf(tag) + 1) : '');
+  }
+  function charModal(sid, tag1) {
     var foreign = !!foreignUid(sid), own = !!ownUid(sid);
     openModal({
       live: true,
@@ -25,7 +30,9 @@
         return JSON.stringify([g.groups[sid], p && p.id, p && !!p.resume, S.nfc.tagId, (g.groups[sid] || []).map(function (tag) { var tk = S.db.tokens[tag] || {}; return [tk.image || '', tk.playlist || '']; })]);
       },
       render: function () {
-        var tags = (tokenGroups().groups[sid] || []).sort();
+        var every = (tokenGroups().groups[sid] || []).sort();
+        var one = tag1 && every.length > 1 ? tag1 : null;   // the sheet of one of several tokens
+        var tags = one ? every.filter(function (x) { return x === one; }) : every;
         // a token written anew as one of its own keeps the playlist it had (#65) until it is given another
         var kept = own && !playlistOfChar(sid) ? ownPlaylistOf(tags[0]) : null;
         var p = playlistOfChar(sid) || kept;
@@ -42,23 +49,25 @@
           // that playlist is already started by another character: say so before taking it
           confirmBox(t('launches'), t('pl_taken', pl.title || '—', charName(other)), t('save')).then(function (ok) {
             if (ok) send('PLAYLIST_UPDATE', { playlist: { id: v, star: sid } });
-            charModal(sid);   // the question replaced the sheet: back to it either way
+            charModal(sid, tag1);   // the question replaced the sheet: back to it either way
           });
         } }, h('option', { value: '' }, t('none_dash')), plOptions(p),
           h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));
         if (p) sel.value = p.id; else sel.value = '';
+        var charField = [h('label', { class: 'field' }, h('span', null, one ? t('tok_all', charName(sid)) : t('launches')), sel),
+          p && p.spotify ? resumeSwitch(p, p.id) : null];
         return [
-          h('div', { class: 'row', style: 'margin-bottom:8px' }, tokVisual(sid, '', S.nfc.starId === sid),
-            h('div', { class: 'grow' }, h('h3', { style: 'margin:0' }, charName(sid)),
-              h('div', { class: 'small muted' }, tags.length ? t('n_tokens', tags.length) : t('no_token')))),
+          h('div', { class: 'row', style: 'margin-bottom:8px' }, tokVisual(sid, '', one ? S.nfc.tagId === one : S.nfc.starId === sid),
+            h('div', { class: 'grow' }, h('h3', { style: 'margin:0' }, one ? tokenTitle(sid, one) : charName(sid)),
+              h('div', { class: 'small muted' }, one ? charName(sid) : tags.length ? t('n_tokens', tags.length) : t('no_token')))),
           h('p', { class: 'small muted' }, foreign ? t('foreign_hint') : own ? t('own_hint')
             : sid === 'Jooki.Flat' || sid === 'Jooki.ThankYou' ? t('flat_shared_hint') : t('tokens_intro')),
           // a sticker can be written as a genuine token (docs/tokens.html, Web NFC): it keeps its playlist (library.ops.retag)
           foreign && tags.length ? [h('a', { class: 'btn', 'data-k': 'maketoken', href: TOKENS_PAGE + '?uid=' + tags[0], target: '_blank', rel: 'noopener' }, icon('tag'), t('make_token')),
             h('p', { class: 'small muted' }, t('make_token_tip'))] : null,
-          h('label', { class: 'field' }, h('span', null, t('launches')), sel),
-          p && p.spotify ? resumeSwitch(p, p.id) : null,
-          tags.map(function (tag, i) {
+          one ? null : charField,
+          tags.map(function (tag) {
+            var i = every.indexOf(tag);
             var tk = S.db.tokens[tag] || {};
             var live = S.nfc.tagId === tag;
             var key = 'name-' + tag;
@@ -71,11 +80,11 @@
             }
             // several tokens of one character: each can start a playlist of its own (#65)
             var mine = own ? null : ownPlaylistOf(tag), plsel = null;
-            if (!own && (mine || tags.length > 1)) {
+            if (!own && (mine || every.length > 1)) {
               plsel = h('select', { class: 'input', 'aria-label': t('launches') + ' — ' + (tk.name || t('token_n', i + 1)), 'data-tok-select': tag, onchange: function (e) {
                 var v = e.target.value; e.target.blur();
                 send('TOKEN_EDIT', { tagId: tag, playlist: v || false });
-              } }, h('option', { value: '' }, t('tok_as_char')), plOptions(mine));
+              } }, h('option', { value: '' }, t('tok_as_char') + (p ? ' (' + (p.title || '—') + ')' : '')), plOptions(mine));
               plsel.value = mine ? mine.id : '';
             }
             // a token of its own (tag, flat token) is its own character: its name IS the card's title, so the field says so
@@ -87,8 +96,9 @@
               h('button', { class: 'icon-btn', 'aria-label': t('forget'), title: t('forget'), onclick: function () {
                 confirmBox(t('forget_q'), t('forget_text'), t('forget'), true).then(function (ok) { if (ok) send('TOKEN_DELETE', { tagId: tag }); });
               } }, icon('x')));
-            return plsel ? h('div', null, row, h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('launches')), plsel)) : row;
+            return plsel ? h('div', null, row, h('label', { class: 'field', style: 'margin-top:0' }, h('span', null, t('tok_this')), plsel)) : row;
           }),
+          one ? charField : null,
           // a token of its own carries a picture: one of the library, or a photo (taken now, from the gallery or a computer)
           own && tags.length ? h('div', { class: 'picrow' },
             h('button', { class: 'btn primary', 'data-k': 'libpick', onclick: function () { libraryPicker(sid, tags[0]); } }, icon('sparkle'), t('lib_pick')),
@@ -104,24 +114,25 @@
       }
     });
   }
-  // the Tokens screen: the visuals only, searched by name; the details open on a tap
+  // the Tokens screen: the visuals only, one card per token, searched by name; the details open on a tap
   function viewTokens() {
     var g = tokenGroups();
-    var all = g.ids.concat(g.linkedOnly);
+    var all = [];
+    g.ids.forEach(function (sid) { g.groups[sid].sort().forEach(function (tag) { all.push({ sid: sid, tag: tag }); }); });
+    g.linkedOnly.forEach(function (sid) { all.push({ sid: sid, tag: null }); });
     var q = normTxt(tokq.trim());
-    function matches(sid) {
+    function matches(x) {
       if (!q) return true;
-      var p = playlistOfChar(sid);
-      var names = [charName(sid), p && p.title].concat((g.groups[sid] || []).map(function (tag) { return (S.db.tokens[tag] || {}).name; }));
+      var p = ownPlaylistOf(x.tag) || playlistOfChar(x.sid);
+      var names = [charName(x.sid), p && p.title, x.tag && S.db.tokens[x.tag].name];
       return names.some(function (n) { return n && normTxt(n).indexOf(q) >= 0; });
     }
     var shown = all.filter(matches);
-    function tile(sid) {
-      var p = playlistOfChar(sid);
-      var known = !!g.groups[sid];
-      return h('button', { class: 'charopt' + (known ? '' : ' nojeton'), 'data-char': sid, onclick: function () { charModal(sid); } },
-        tokVisual(sid, '', S.nfc.starId === sid),
-        h('div', { class: 'title' }, charName(sid)),
+    function tile(x) {
+      var sid = x.sid, tag = x.tag, p = ownPlaylistOf(tag) || playlistOfChar(sid);
+      return h('button', { class: 'charopt' + (tag ? '' : ' nojeton'), 'data-char': sid, 'data-uid': tag, onclick: function () { charModal(sid, tag); } },
+        tokVisual(sid, '', !!tag && S.nfc.tagId === tag),
+        h('div', { class: 'title' }, tag ? tokenTitle(sid, tag) : charName(sid)),
         h('div', { class: 'sub' }, p ? (p.title || '—') : t('none_dash')));
     }
     return [

@@ -101,8 +101,8 @@ dead `jooki.rocks` domain). English by default; French, Dutch or German when the
   check and clear error messages.
 - **Library**: every song with the playlists it is in; "Unused" tab to add
   songs to a playlist or delete them from the Jooki (with confirmation).
-- **Tokens**: one card per character, the playlist it starts (changeable), its
-  tokens with optional nicknames, "forget" with confirmation, highlight of the
+- **Tokens**: one card per token: its name, the playlist it starts (changeable), its
+  character's playlist when that has several tokens, "forget" with confirmation, highlight of the
   token currently on the Jooki. Since 2.2 every flat token (and every foreign
   NFC tag) is a character of its own, with a picture chosen in a library of 659
   ready-made pictures, or a photo ([23-nfc-tags.md](23-nfc-tags.md) §4-§5).

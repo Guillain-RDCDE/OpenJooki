@@ -41,6 +41,7 @@
     photo_btn: 'Eigenes Foto', photo_remove: 'Bild entfernen', ed_title: 'Foto der Figur', ed_hint: 'Tippe auf einen Bereich, um ihn zu entfernen (Zauberstab). Ziehen zum Verschieben.', ed_bg: 'Hintergrund entfernen',
     ed_tol: 'Toleranz', ed_rot: 'Drehung', ed_zoom: 'Zoom', ed_undo: 'Letzten Schritt rückgängig machen', ed_reset: 'Neu beginnen', ed_save: 'Speichern',
     ed_sending: 'Foto wird übertragen…', photo_fail: 'Das Foto konnte nicht gespeichert werden.', photo_bad: 'Diese Datei ist kein lesbares Bild.',
+    pl_shared: function (pl, n) { return '„' + pl + '“ wird schon von ' + n + ' gestartet. Hier auch starten?'; },
     pl_taken: function (pl, ch) { return '„' + pl + '“ wird von ' + ch + ' gestartet. Stattdessen dieser Figur zuweisen?'; }, on_jooki: 'Auf dem Jooki',
     forget: 'Vergessen', forget_q: 'Diese Figur vergessen?', forget_text: 'Sie verschwindet aus der Liste und erscheint bei der nächsten Verwendung wieder. Eine eigene Wiedergabeliste verliert sie; die ihrer Figurenart bleibt erhalten.', saved: 'Gespeichert', no_tokens: 'Noch keine Figur bekannt.',
     device_name: 'Name', battery: 'Akku', charging: 'wird geladen', plugged: 'angeschlossen', name_title: 'Name des Jooki im Netzwerk',

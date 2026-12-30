@@ -52,6 +52,7 @@
     ed_hint: 'Tik op een zone om die weg te halen (toverstaf). Sleep om te verplaatsen.', ed_bg: 'Achtergrond weghalen',
     ed_tol: 'Tolerantie', ed_rot: 'Draaien', ed_zoom: 'Zoom', ed_undo: 'Laatste ongedaan maken', ed_reset: 'Opnieuw beginnen', ed_save: 'Opslaan',
     ed_sending: 'Foto wordt verstuurd…', photo_fail: 'De foto kon niet worden opgeslagen.', photo_bad: 'Dit bestand is geen leesbare afbeelding.',
+    pl_shared: function (pl, n) { return '“' + pl + '” wordt al gestart door ' + n + '. Hier ook starten?'; },
     pl_taken: function (pl, ch) { return '“' + pl + '” wordt gestart door ' + ch + '. Aan dit figuurtje geven?'; },
     on_jooki: 'Op de Jooki',
     forget: 'Vergeten', forget_q: 'Dit figuurtje vergeten?',

@@ -224,7 +224,9 @@ main { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; padding: 16px 16p
 .charopt .sub { font-size: 11px; color: var(--muted); line-height: 1.2; }
 .charopt.nojeton .tok { opacity: .45; }
 /* the Tokens page: cards of one height, whatever the length of a name (2 lines at most) or a playlist (3 lines) */
-.tokgrid { grid-auto-rows: minmax(186px, auto); }
+.tokgrid { grid-auto-rows: minmax(186px, auto); grid-auto-flow: row dense; }
+/* three tokens or more: three columns wide where they fit, so that three stand side by side */
+@media (min-width: 360px) { .tokgrid .wholechar.many { grid-column: span 3; } }
 .tokgrid .title, .tokgrid .sub { width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .tokgrid .title { height: 2.4em; }
 .tokgrid .sub { height: 3.6em; -webkit-line-clamp: 3; }

@@ -2914,7 +2914,7 @@
     // a tap on a token opens the token, anywhere else the character
     function charCard(sid) {
       var p = playlistOfChar(sid);
-      return h('div', { class: 'charopt wholechar', 'data-group': sid, onclick: function () { charModal(sid); } },
+      return h('div', { class: 'charopt wholechar' + (g.groups[sid].length > 2 ? ' many' : ''), 'data-group': sid, onclick: function () { charModal(sid); } },
         h('button', { class: 'charhead', 'data-k': 'char-' + sid }, tokVisual(sid, 'xs'), h('div', { class: 'grow' },
           h('div', { class: 'title' }, charName(sid)), h('div', { class: 'sub' }, p ? p.title || '—' : t('none_dash')))),
         h('div', { class: 'chartokens' }, shown.filter(function (x) { return x.sid === sid; }).map(tile)));

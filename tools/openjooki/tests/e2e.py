@@ -268,8 +268,8 @@ with sync_playwright() as p:
     dino = pl_by_title("Chansons de marins"); pg.select_option("[data-tok-select='%s']" % tag, dino)
     J.poll(lambda: J.tokens[tag].get("playlist") == dino)
     pg.keyboard.press("Escape"); pg.wait_for_selector(".sheet", state="detached", timeout=5000)
-    subs = [pg.locator("[data-uid='%s'] .sub" % u).inner_text() for u in (tag, "04000000D00001")]
-    check("E11 a token given its own playlist shows it, the other one does not", subs[0] == "Chansons de marins" and subs[1] == J.pls[pierre].get("title"), subs)
+    subs = lambda: [pg.locator("[data-uid='%s'] .sub" % u).last.inner_text() for u in (tag, "04000000D00001")]
+    R.expect("E11 a token given its own playlist shows it, the other one does not", lambda: subs() == ["Chansons de marins", J.pls[pierre].get("title")], 5, subs)
     J.send("TOKEN_EDIT", {"tagId": tag, "playlist": False}); J.poll(lambda: not J.tokens[tag].get("playlist"))
     pg.fill("[data-k=tokq]", "léo")
     try: pg.wait_for_function("document.querySelectorAll('[data-char]').length === 1", timeout=5000)

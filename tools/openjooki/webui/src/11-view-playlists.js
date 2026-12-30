@@ -55,24 +55,25 @@
     ];
   }
 
-  // star: the character whose sheet asked for it (Tokens): the new playlist is born on that token
-  // star: the character it is made for; uid: the one token it is made for (#65)
+  // star: the character whose sheet asked for it (Tokens), the new playlist is born on it; uid: the one token it is for (#65)
   function newPlaylistModal(prefillTracks, star, uid) {
     var name = '';
     function create() {
       var v = name.trim();
       if (!v) return;
       closeModal();
-      whenNewPlaylist(notTrash).then(function (fresh) {
+      // given up after two minutes (time to type the parent code), and never another one's playlist: a token would start it
+      var wait = whenNewPlaylist(function (k) { return notTrash(k) && (!uid || pls()[k].title === v); }, 120000);
+      wait.then(function (fresh) {
         if (uid) send('TOKEN_EDIT', { tagId: uid, playlist: fresh }); else dropOwnPlaylist(star);
         if (Array.isArray(prefillTracks) && prefillTracks.length) {
           send('PLAYLIST_UPDATE', { playlist: { id: fresh, tracks: prefillTracks } });
           toast(t('added', prefillTracks.length));
         } else go('#/p/' + encodeURIComponent(fresh));
-      });
+      }, function () {});
       var msg = { title: v, audiobook: false };
       if (star) msg.star = star;
-      send('PLAYLIST_NEW', msg);
+      if (send('PLAYLIST_NEW', msg) === false) wait.cancel();   // offline
     }
     openModal({
       autofocus: 'plname',

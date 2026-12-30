@@ -252,7 +252,7 @@ with sync_playwright() as p:
     tag = "04000000D00002"  # unnamed dragon
     check("E11 two dragons, two tiles", pg.locator("[data-char='Jooki.Dragon']").count() == 2, pg.locator("[data-char='Jooki.Dragon']").count())
     pg.click("[data-group='Jooki.Dragon']"); pg.wait_for_selector("[data-char-select='Jooki.Dragon']")
-    check("E11 the head of a character's box opens the character, with all its tokens", pg.locator(".sheet .physical").count() == 2, pg.locator(".sheet .physical").count())
+    check("E11 the card of a character with several tokens opens the character alone", pg.locator(".sheet .physical").count() == 0, pg.locator(".sheet .physical").count())
     pg.keyboard.press("Escape"); pg.wait_for_selector(".sheet", state="detached", timeout=5000)
     pg.click("[data-uid='%s']" % tag); pg.wait_for_selector("[data-k='name-%s']" % tag)
     check("E11 a tile opens its own token only", pg.locator(".sheet .physical").count() == 1 and pg.locator("[data-tok-select='%s']" % tag).count() == 1, pg.locator(".sheet .physical").count())

@@ -138,8 +138,9 @@ the Jooki from reading the sticker: put it inside the cover instead.
 
 - The **Tokens** tab shows your tokens. Put a token on the Jooki to see it there. Tap it to
   choose its playlist and give it a nickname.
-- **Several tokens of one character** (two foxes) start the same playlist, until you give one
-  its own: tap it, then choose under **This token starts**.
+- **Several tokens of one character** (two foxes): the character has its own card, with the playlist
+  they all start. To give one token its own playlist, tap that token and choose under
+  **This token starts**.
 - **Flat tokens** (the round ones) and the **Thank-you token** can each have their own
   name, picture and playlist. A flat token without a playlist of its own plays the one
   shared by all flat tokens.

@@ -52,7 +52,7 @@
     ed_hint: 'Touche une zone pour l\'enlever (baguette magique). Glisse pour déplacer.', ed_bg: 'Enlever le fond',
     ed_tol: 'Tolérance', ed_rot: 'Rotation', ed_zoom: 'Zoom', ed_undo: 'Annuler le dernier', ed_reset: 'Tout remettre', ed_save: 'Enregistrer',
     ed_sending: 'Envoi de la photo…', photo_fail: 'La photo n\'a pas pu être enregistrée.', photo_bad: 'Ce fichier n\'est pas une image lisible.',
-    pl_shared: function (pl, n) { return '« ' + pl + ' » est déjà lancée par ' + n + '. La lancer ici aussi ?'; },
+    pl_shared: function (pl, n) { return '« ' + pl + ' » est déjà lancée par ' + n + '. La partager, ou la déplacer ici ?'; }, pl_share: 'Partager', pl_move: 'Déplacer ici',
     pl_taken: function (pl, ch) { return '« ' + pl + ' » est lancée par ' + ch + '. La donner à ce jeton à la place ?'; },
     on_jooki: 'Sur le Jooki',
     forget: 'Oublier', forget_q: 'Oublier ce jeton ?',

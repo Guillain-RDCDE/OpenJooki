@@ -21,6 +21,9 @@
     var tags = (tokenGroups().groups[sid] || []).sort(), name = (S.db.tokens[tag] || {}).name;
     return name || charName(sid) + (tags.length > 1 && tags.indexOf(tag) >= 0 ? ' ' + (tags.indexOf(tag) + 1) : '');
   }
+  // who else starts a playlist, by name; and the tokens that give it up: they follow their character again
+  function startersOf(pl, sid, uids) { return (pl.star && pl.star !== sid ? [charName(pl.star)] : []).concat(uids.length ? tokenNames(uids) : []).join(', '); }
+  function leave(uids) { uids.forEach(function (u) { send('TOKEN_EDIT', { tagId: u, playlist: false }); }); }
   function charModal(sid, tag1) {
     var foreign = !!foreignUid(sid), own = !!ownUid(sid);
     openModal({
@@ -47,11 +50,15 @@
           if (!v) { dropOwnPlaylist(sid); if (p && !kept) send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: false } }); return; }
           var pl = pls()[v]; var other = pl && pl.star && pl.star !== sid ? pl.star : null;
           function link() { dropOwnPlaylist(sid); send('PLAYLIST_UPDATE', { playlist: { id: v, star: sid } }); }
-          var also = other ? '' : tokenNames(tokensOfPlaylist(v).filter(function (u) { return S.db.tokens[u].starId !== sid; }));
-          if (!other && !also) { link(); return; }
-          // that playlist is already started by another character, which loses it, or by a token of its own, which keeps it: say so first
-          confirmBox(t('launches'), other ? t('pl_taken', pl.title || '—', charName(other)) : t('pl_shared', pl.title || '—', also), t('save')).then(function (ok) {
-            if (ok) link();
+          var users = tokensOfPlaylist(v).filter(function (u) { return S.db.tokens[u].starId !== sid; });
+          if (!other && !users.length) { link(); return; }
+          // already started by another character or by a token of its own: share it, or take it over. A playlist has
+          // one character: only a single token can share another character's, as its own (#65)
+          var share = !other || (one && tags.length && !own);
+          confirmBox(t('launches'), share ? t('pl_shared', pl.title || '—', startersOf(pl, sid, users)) : t('pl_taken', pl.title || '—', charName(other)),
+            share ? t('pl_share') : t('pl_move'), false, share ? t('pl_move') : null).then(function (ok) {
+            if (ok === true && share && other) send('TOKEN_EDIT', { tagId: one, playlist: v });
+            else if (ok) { if (ok === 'alt') leave(users); link(); }
             charModal(sid, tag1);   // the question replaced the sheet: back to it either way
           });
         } }, h('option', { value: '' }, t('none_dash')), plOptions(p),
@@ -89,10 +96,15 @@
                 var v = e.target.value; e.target.blur();
                 if (v === NEW_PL) { e.target.value = mine ? mine.id : ''; newPlaylistModal(null, null, tag); return; }
                 function give() { send('TOKEN_EDIT', { tagId: tag, playlist: v || false }); }
-                // already started by another character or token: they all keep it, but say so first
-                var pl = pls()[v], who = !pl ? [] : (pl.star && pl.star !== sid ? [charName(pl.star)] : []).concat(tokenNames(tokensOfPlaylist(v).filter(function (u) { return u !== tag; })) || []);
-                if (!who.length) { give(); return; }
-                confirmBox(t('tok_this'), t('pl_shared', pl.title || '—', who.join(', ')), t('save')).then(function (ok) { if (ok) give(); charModal(sid, tag); });
+                // already started by another character or token: share it, or take it over
+                var pl = pls()[v], other = pl && pl.star && pl.star !== sid ? pl.star : null;
+                var users = !pl ? [] : tokensOfPlaylist(v).filter(function (u) { return u !== tag && (pl.star !== sid || S.db.tokens[u].starId !== sid); });
+                if (!other && !users.length) { give(); return; }
+                confirmBox(t('tok_this'), t('pl_shared', pl.title || '—', startersOf(pl, sid, users)), t('pl_share'), false, t('pl_move')).then(function (ok) {
+                  if (ok === 'alt') { leave(users); if (other) send('PLAYLIST_UPDATE', { playlist: { id: v, star: false } }); }
+                  if (ok) give();
+                  charModal(sid, tag);
+                });
               } }, h('option', { value: '' }, t('tok_as_char') + (p ? ' (' + (p.title || '—') + ')' : '')), plOptions(mine),
                 h('option', { value: NEW_PL }, '+ ' + t('new_playlist') + '…'));
               plsel.value = mine ? mine.id : '';

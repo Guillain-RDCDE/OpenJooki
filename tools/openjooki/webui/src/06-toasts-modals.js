@@ -29,7 +29,8 @@
       restoreFocus(modalRoot, keep, modal.autofocus);
     } finally { modalRendering = false; }
   }
-  function confirmBox(title, text, okLabel, danger) {
+  // altLabel: a third answer, between cancel and OK; the promise then gives 'alt'
+  function confirmBox(title, text, okLabel, danger, altLabel) {
     return new Promise(function (resolve) {
       var done = false;
       function fin(v) { if (done) return; done = true; modal = null; renderModal(); resolve(v); }
@@ -39,6 +40,7 @@
           return [h('h3', null, title), text ? h('p', { class: 'muted' }, text) : null,
             h('div', { class: 'foot' },
               h('button', { class: 'btn', onclick: function () { fin(false); } }, t('cancel')),
+              altLabel ? h('button', { class: 'btn', 'data-k': 'alt', onclick: function () { fin('alt'); } }, altLabel) : null,
               h('button', { class: 'btn ' + (danger ? 'danger solid' : 'primary'), 'data-k': 'ok', onclick: function () { fin(true); } }, okLabel))];
         },
         autofocus: 'ok'

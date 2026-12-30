@@ -279,7 +279,7 @@ with sync_playwright() as p:
     tri = pl_by_title("Chansons de marins")   # started by the Knight in the seed: taking it asks first
     pg.click("[data-char='Jooki.Black.Whale']"); pg.wait_for_selector("[data-char-select='Jooki.Black.Whale']")
     pg.select_option("[data-char-select='Jooki.Black.Whale']", tri)
-    pg.wait_for_selector("[data-k=ok]"); asked = pg.locator(".sheet").inner_text(); pg.click("[data-k=ok]")
+    pg.wait_for_selector("[data-k=ok]"); asked = pg.locator(".sheet").inner_text(); pg.click("[data-k=alt]")   # moved here, not shared
     J.poll(lambda: J.pls[tri].get("star") == "Jooki.Black.Whale")
     check("E11 link a character to a playlist from the tokens page (asks when the playlist is taken)", "Chevalier" in asked and J.pls[tri].get("star") == "Jooki.Black.Whale", (asked, J.pls[tri]))
     if not pg.locator("[data-tag='04000000B00002'] button").count(): pg.click("[data-char='Jooki.Black.Whale']")   # the sheet comes back after the question

@@ -140,7 +140,8 @@ the Jooki from reading the sticker: put it inside the cover instead.
   choose its playlist and give it a nickname.
 - **Several tokens of one character** (two foxes): they share one card. Tap the character for the
   playlist they all start. To give one token its own playlist, tap that token and choose under
-  **This token starts**.
+  **This token starts**. If another one already starts that playlist, the page asks: **Share** it, or
+  **Move here**.
 - **Flat tokens** (the round ones) and the **Thank-you token** can each have their own
   name, picture and playlist. A flat token without a playlist of its own plays the one
   shared by all flat tokens.

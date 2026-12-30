@@ -30,7 +30,7 @@
     if (!others.length && !users.length) { give(true, others); return; }
     confirmBox(t('launches'), t('pl_shared', pl.title || '—', others.map(charName).concat(tokenNames(users) || []).join(', ')), t('pl_share'), false, t('pl_move')).then(function (ok) {
       if (ok === 'alt') users.forEach(function (u) { send('TOKEN_EDIT', { tagId: u, playlist: false }); });   // they follow their character again
-      if (ok) give(ok === 'alt', others);
+      if (ok) give(ok === 'alt', starsOf(pls()[v]).filter(function (s) { return s !== sid; }));   // as it is now
       back();   // the question replaced the sheet: back to it either way
     });
   }
@@ -144,7 +144,8 @@
     function matches(x) {
       if (!q) return true;
       var p = x.tag ? playlistOfToken(x.tag) : playlistOfChar(x.sid);
-      var names = [charName(x.sid), p && p.title, x.tag && S.db.tokens[x.tag].name];
+      var c = x.tag && g.groups[x.sid].length > 1 ? playlistOfChar(x.sid) : null;   // shown on its character's card
+      var names = [charName(x.sid), p && p.title, c && c.title, x.tag && S.db.tokens[x.tag].name];
       return names.some(function (n) { return n && normTxt(n).indexOf(q) >= 0; });
     }
     var shown = all.filter(matches);

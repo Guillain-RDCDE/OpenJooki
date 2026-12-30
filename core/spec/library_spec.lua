@@ -61,6 +61,10 @@ describe("library.ops — playlists", function()
     assert_nil(l.playlists[b].star)
     assert_eq(ops.playlist_for(l, "Jooki.Fox"), a); assert_eq(ops.playlist_for(l, "Jooki.Ghost"), a)
     ops.normalise(l); assert_eq(l.playlists[a].also, { "Jooki.Ghost" })
+    -- an older core moved the Ghost and left `also` as it was: it starts only the one it was given
+    l.playlists[b].star = "Jooki.Ghost"; ops.normalise(l)
+    assert_nil(l.playlists[a].also); assert_eq(ops.playlist_for(l, "Jooki.Ghost"), b)
+    up(a, "Jooki.Fox", { "Jooki.Ghost" })
     -- the first one leaves for another playlist: the other keeps this one
     up(b, "Jooki.Fox")
     assert_eq(l.playlists[a].star, "Jooki.Ghost"); assert_nil(l.playlists[a].also)

@@ -53,6 +53,9 @@ distributed. It is still kept on the device as `player.lib.openjooki-orig`.
 **A character is a character.** Every token of the same character (all black
 dragons, all whales…) starts the same playlist. A token's name is only a label.
 
+**Several characters can share one playlist** (#65): its `star` is the first, its `also` lists
+the others. Each character still starts only one playlist.
+
 **Unless you give a token its own playlist** (#65): with two whales, each can
 start another one. It is kept with the token (`tokens.json`, `playlist`), set by
 `TOKEN_EDIT { tagId, playlist: "<id>" }` and taken away with `playlist: false`;
@@ -101,7 +104,8 @@ dead `jooki.rocks` domain). English by default; French, Dutch or German when the
   check and clear error messages.
 - **Library**: every song with the playlists it is in; "Unused" tab to add
   songs to a playlist or delete them from the Jooki (with confirmation).
-- **Tokens**: one card per token: its name, the playlist it starts (changeable), its
+- **Tokens**: one card per token, by kind; a character with several tokens has one card with its tokens inside.
+  A playlist that another one already starts is shared or moved, as the parent answers. A token's card: its name, the playlist it starts (changeable), its
   character's playlist when that has several tokens, "forget" with confirmation, highlight of the
   token currently on the Jooki. Since 2.2 every flat token (and every foreign
   NFC tag) is a character of its own, with a picture chosen in a library of 659

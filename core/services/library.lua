@@ -4,7 +4,7 @@
 --                 (mutate the table they are given; the handlers copy first)
 --   handlers      boot + api commands, returning state changes and file writes
 -- Data shapes are those of 1.x (docs/22 §4) so that 1.x and 2.0 share files.
---   playlists[id] = { title, tracks = {trackId...}, pos? (place on the home page, #64), star?, audiobook?, resume?, shuffle_mode?, random_start?, repeat_mode?, volume?, image?, plType?, spotify?, deezer? }
+--   playlists[id] = { title, tracks = {trackId...}, pos? (place on the home page, #64), star?, also? (more characters that start it, #65), audiobook?, resume?, shuffle_mode?, random_start?, repeat_mode?, volume?, image?, plType?, spotify?, deezer? }
 --   (shuffle_mode / random_start / repeat_mode: the playlist's own; absent = the Settings')
 --   lights?: { fx = "colour" | "breathe" | "rainbow" | "tree", colour? = "#rrggbb" }, its own lights while it
 --   plays (#54, services.device.lights); absent = the Jooki's usual ones
@@ -143,6 +143,15 @@ function ops.normalise(lib)
     local kept = {}
     for _, t in ipairs(p.tracks) do if lib.tracks[t] then kept[#kept + 1] = t end end
     if #kept ~= #p.tracks then p.tracks = kept changed.playlists = true end
+  end
+  -- one playlist per character, also after an older core, which knows nothing of `also`, moved one of them
+  local seen, ids = {}, {}
+  for id, p in pairs(lib.playlists) do if p.star then seen[p.star] = true end if p.also then ids[#ids + 1] = id end end
+  table.sort(ids)
+  for _, id in ipairs(ids) do
+    local p, keep = lib.playlists[id], {}
+    for _, s in ipairs(p.also) do if not seen[s] then seen[s] = true keep[#keep + 1] = s end end
+    if #keep ~= #p.also then p.also = #keep > 0 and keep or nil changed.playlists = true end
   end
   if ops.drop_orphan_streams(lib) then changed.tracks = true end
   if ops.rebuild_trash(lib) then changed.playlists = true end

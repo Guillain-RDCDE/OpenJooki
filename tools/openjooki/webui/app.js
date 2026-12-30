@@ -1189,8 +1189,8 @@
   // a token that is its own character is given a playlist: the one it had before being written anew goes
   function dropOwnPlaylist(sid) { var uid = ownUid(sid); if (uid && (S.db.tokens[uid] || {}).playlist) send('TOKEN_EDIT', { tagId: uid, playlist: false }); }
   function tokensOfPlaylist(id) { return Object.keys(S.db.tokens).filter(function (uid) { return S.db.tokens[uid] && S.db.tokens[uid].playlist === id; }).sort(); }
-  // the character shown for a playlist: the one that starts it, else that of a token that does
-  function starOfPlaylist(p) { var uid = p.star ? null : tokensOfPlaylist(p.id)[0]; return p.star || (uid && S.db.tokens[uid].starId) || null; }
+  // the character shown for a playlist: the one on the Jooki if it starts it, else the one that does, else that of a token that does
+  function starOfPlaylist(p) { if (S.nfc.starId && isTokenOn(p)) return S.nfc.starId; var uid = p.star ? null : tokensOfPlaylist(p.id)[0]; return p.star || (uid && S.db.tokens[uid].starId) || null; }
   // is the token on the Jooki the one that starts this playlist?
   function isTokenOn(p) { var on = playlistOfToken(S.nfc.tagId) || playlistOfChar(S.nfc.starId); return !!on && on.id === p.id; }
   function unusedIds() { var tr = pls().TRASH; return tr ? arr(tr.tracks).filter(function (x) { return S.db.tracks[x]; }) : []; }
@@ -2333,8 +2333,9 @@
     arm();
     function save() {
       watch.stop();
-      var star = chosen || null, changed = star !== (p.star || null);
-      if (changed) { dropOwnPlaylist(star); send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: star || false } }); }
+      // the first character is chosen here; those it is shared with stay, as the sheet says (#65)
+      var star = chosen || null, rest = starsOf(pls()[p.id]).slice(1);
+      if (star !== (p.star || null) && rest.indexOf(star) < 0) { dropOwnPlaylist(star); setStars(p.id, star ? [star].concat(rest) : rest); }
       closeModal();
       if (star && opts.cover) coverToToken(star, opts.cover, function (ok) { if (ok) toast(t('cover_set', charName(star))); });
     }
@@ -2788,7 +2789,7 @@
     if (!others.length && !users.length) { give(true, others); return; }
     confirmBox(t('launches'), t('pl_shared', pl.title || '—', others.map(charName).concat(tokenNames(users) || []).join(', ')), t('pl_share'), false, t('pl_move')).then(function (ok) {
       if (ok === 'alt') users.forEach(function (u) { send('TOKEN_EDIT', { tagId: u, playlist: false }); });   // they follow their character again
-      if (ok) give(ok === 'alt', others);
+      if (ok) give(ok === 'alt', starsOf(pls()[v]).filter(function (s) { return s !== sid; }));   // as it is now
       back();   // the question replaced the sheet: back to it either way
     });
   }
@@ -2902,7 +2903,8 @@
     function matches(x) {
       if (!q) return true;
       var p = x.tag ? playlistOfToken(x.tag) : playlistOfChar(x.sid);
-      var names = [charName(x.sid), p && p.title, x.tag && S.db.tokens[x.tag].name];
+      var c = x.tag && g.groups[x.sid].length > 1 ? playlistOfChar(x.sid) : null;   // shown on its character's card
+      var names = [charName(x.sid), p && p.title, c && c.title, x.tag && S.db.tokens[x.tag].name];
       return names.some(function (n) { return n && normTxt(n).indexOf(q) >= 0; });
     }
     var shown = all.filter(matches);

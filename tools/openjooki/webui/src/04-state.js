@@ -89,8 +89,8 @@
   // a token that is its own character is given a playlist: the one it had before being written anew goes
   function dropOwnPlaylist(sid) { var uid = ownUid(sid); if (uid && (S.db.tokens[uid] || {}).playlist) send('TOKEN_EDIT', { tagId: uid, playlist: false }); }
   function tokensOfPlaylist(id) { return Object.keys(S.db.tokens).filter(function (uid) { return S.db.tokens[uid] && S.db.tokens[uid].playlist === id; }).sort(); }
-  // the character shown for a playlist: the one that starts it, else that of a token that does
-  function starOfPlaylist(p) { var uid = p.star ? null : tokensOfPlaylist(p.id)[0]; return p.star || (uid && S.db.tokens[uid].starId) || null; }
+  // the character shown for a playlist: the one on the Jooki if it starts it, else the one that does, else that of a token that does
+  function starOfPlaylist(p) { if (S.nfc.starId && isTokenOn(p)) return S.nfc.starId; var uid = p.star ? null : tokensOfPlaylist(p.id)[0]; return p.star || (uid && S.db.tokens[uid].starId) || null; }
   // is the token on the Jooki the one that starts this playlist?
   function isTokenOn(p) { var on = playlistOfToken(S.nfc.tagId) || playlistOfChar(S.nfc.starId); return !!on && on.id === p.id; }
   function unusedIds() { var tr = pls().TRASH; return tr ? arr(tr.tracks).filter(function (x) { return S.db.tracks[x]; }) : []; }

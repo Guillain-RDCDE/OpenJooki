@@ -123,8 +123,9 @@
     arm();
     function save() {
       watch.stop();
-      var star = chosen || null, changed = star !== (p.star || null);
-      if (changed) { dropOwnPlaylist(star); send('PLAYLIST_UPDATE', { playlist: { id: p.id, star: star || false } }); }
+      // the first character is chosen here; those it is shared with stay, as the sheet says (#65)
+      var star = chosen || null, rest = starsOf(pls()[p.id]).slice(1);
+      if (star !== (p.star || null) && rest.indexOf(star) < 0) { dropOwnPlaylist(star); setStars(p.id, star ? [star].concat(rest) : rest); }
       closeModal();
       if (star && opts.cover) coverToToken(star, opts.cover, function (ok) { if (ok) toast(t('cover_set', charName(star))); });
     }

@@ -266,7 +266,9 @@ with sync_playwright() as p:
     check("E11 naming does not steal the playlist", J.pls[pierre].get("star") == "Jooki.Dragon" and not J.pls[pierre].get("tagId"), J.pls[pierre])
     # the token's own playlist (#65): its card says so, the other dragon keeps the character's
     dino = pl_by_title("Chansons de marins"); pg.select_option("[data-tok-select='%s']" % tag, dino)
+    pg.wait_for_selector("[data-k=ok]"); pg.click("[data-k=ok]")   # the Knight starts it already: shared
     J.poll(lambda: J.tokens[tag].get("playlist") == dino)
+    check("E11 a shared playlist stays with the character that had it", J.tokens[tag].get("playlist") == dino and J.pls[dino].get("star") == "Jooki.Knight", (J.tokens[tag], J.pls[dino]))
     pg.keyboard.press("Escape"); pg.wait_for_selector(".sheet", state="detached", timeout=5000)
     subs = lambda: [pg.locator("[data-uid='%s'] .sub" % u).last.inner_text() for u in (tag, "04000000D00001")]
     R.expect("E11 a token given its own playlist shows it, the other one does not", lambda: subs() == ["Chansons de marins", J.pls[pierre].get("title")], 5, subs)

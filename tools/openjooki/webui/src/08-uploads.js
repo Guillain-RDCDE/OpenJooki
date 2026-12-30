@@ -7,11 +7,12 @@
     var reserved = 0, conv = canConvert();
     Array.prototype.forEach.call(files, function (f) {
       var u = { key: ++upSeq, file: f, name: f.name, size: f.size, playlistId: playlistId || null, status: 'queued', progress: 0, error: null,
-                conv: conv && LOSSLESS.test(f.name), cover: opts.cover || null, disc: opts.disc || null };
+                conv: conv && TO_MP3.test(f.name), cover: opts.cover || null, disc: opts.disc || null };
       // the space an MP3 will take: FLAC is ~700 kbit/s or more, WAV 1411
-      var need = u.conv ? f.size * mp3Kbps() / (/\.wav$/i.test(f.name) ? 1411 : 700) : f.size;
+      var need = u.conv ? f.size * mp3Kbps() / (/\.wav$/i.test(f.name) ? 1411 : AAC.test(f.name) ? 128 : 700) : f.size;
       if (f.size <= 5000) { u.status = 'error'; u.error = t('up_too_small'); }
       else if (!AUDIO_EXT.test(f.name) && !(f.type && f.type.indexOf('audio/') === 0)) { u.status = 'error'; u.error = t('up_type'); }
+      else if (!conv && AAC.test(f.name)) { u.status = 'error'; u.error = t('up_conv_fail'); }   // the Jooki could not play it
       else if (free !== null && reserved + need + 10e6 > free) { u.status = 'error'; u.error = t('up_no_space'); }
       else reserved += need;
       uploads.push(u);

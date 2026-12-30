@@ -1,6 +1,8 @@
 # OpenJooki — Changelog
 
 ## Next release
+- **M4A files now play.** The page let you send M4A and AAC files, but the Jooki cannot read them, so they stayed silent. The page now turns them into MP3 before sending, with their title, artist, track number and cover, as it does for FLAC (up to an hour per file). Files already on the Jooki need to be sent again (#67, thank you footstep86).
+- **Spotify playlists are no longer offered in *Add to*.** Your own songs could be put there, but would never have played (#66, thank you footstep86).
 - **A playlist for each token.** Two whales no longer have to play the same thing: the *Tokens* tab now has one card for each token, with its name and the playlist it starts. Tap a whale to choose what that one starts. A token without a playlist of its own starts its character's, as before, so nothing changes until you choose (#65). Choosing a playlist that another one already starts asks first: *Share* it, or *Move here*. Several characters can now start the same playlist (`also` in `PLAYLIST_UPDATE`, next to `star`).
 - **Tokens by kind.** The *Tokens* tab puts characters, coloured tokens, and flat tokens and tags under their own headings, when there is more than one kind. A character with several tokens has one card with its tokens inside: tap a token to manage that one, or anywhere else for the character's playlist (and *Pick up where it stopped*).
 - **Windows that stay still.** A window no longer flickers, or closes the list you just opened, when a choice is saved.

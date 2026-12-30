@@ -113,7 +113,7 @@
   }
 
   function addToPlaylistModal(ids) {
-    var list = userPlaylists();
+    var list = userPlaylists().filter(function (p) { return !p.spotify && !p.deezer; });   // they play from there: our files never would (#66)
     openModal({
       render: function () {
         return [h('h3', null, t('choose_playlist')),

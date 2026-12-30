@@ -1,10 +1,12 @@
-  /* ------------------------------------------------------------------ discs: FLAC / WAV -> MP3, in the browser */
+  /* ------------------------------------------------------------------ discs: FLAC / WAV / AAC -> MP3, in the browser */
   // A disc in FLAC weighs ~300 MB: a twentieth of the Jooki's card. The page turns lossless files into
   // MP3 here, on the phone or computer (the Jooki has neither the power nor the memory, and writing
   // while it plays makes the sound stutter), keeps the tags and a small cover, then sends the MP3 like
   // any other file. Decoding: the browser's own (FLAC since Chrome 56, Firefox 51, Safari 11),
   // resampled to 44.1 kHz; encoding: lamejs (LGPL-3.0, lame.LICENSE.txt) in mp3-worker.js.
-  var LOSSLESS = /\.(flac|wav)$/i;
+  // AAC (.m4a .m4b .mp4 .aac, #67) goes the same way: the Jooki has no decoder for it at all. A decoded
+  // hour is ~1.3 GB of memory, more than a phone's tab survives, so a longer file is refused.
+  var AAC = /\.(m4a|m4b|mp4|aac)$/i, TO_MP3 = /\.(flac|wav|m4a|m4b|mp4|aac)$/i, AAC_MAX_S = 3600;
   var MP3_RATES = [192, 256, 320];
   function mp3Kbps() { var v = Number(lsGet('oj.mp3')); return MP3_RATES.indexOf(v) >= 0 ? v : 256; }
   function canConvert() { return !!(window.Worker && (window.OfflineAudioContext || window.webkitOfflineAudioContext)); }
@@ -54,6 +56,44 @@
     var len = u32be(b, i);
     tags.picture = { mime: mime || 'image/jpeg', data: b.slice(i + 4, i + 4 + len), front: kind === 3 };
   }
+  // The same from an MP4 (.m4a): moov > udta > meta > ilst, and the length from moov > mvhd. Only the
+  // box headers are read on the way (moov is often after the audio); names come back as FLAC's.
+  var MP4_TEXT = { '©nam': 'TITLE', '©ART': 'ARTIST', '©alb': 'ALBUM', aART: 'ALBUMARTIST', '©gen': 'GENRE', '©day': 'DATE' };
+  function mp4Tags(file, withPicture) {
+    var tags = {};
+    function walk(pos, end) {
+      if (pos + 8 > end) return Promise.resolve();
+      return readBytes(file, pos, 16).then(function (hd) {
+        var size = u32be(hd, 0), head = 8, type = String.fromCharCode(hd[4], hd[5], hd[6], hd[7]);
+        if (size === 1) { size = u32be(hd, 8) * 4294967296 + u32be(hd, 12); head = 16; }
+        if (size === 0) size = end - pos;
+        if (size < head) return;
+        var body = pos + head, stop = Math.min(pos + size, end), inside = null;
+        if (type === 'moov' || type === 'udta') inside = walk(body, stop);
+        else if (type === 'meta') inside = walk(body + 4, stop);
+        else if (type === 'mvhd') inside = readBytes(file, body, 32).then(function (b) {
+          var v1 = b[0] === 1, scale = u32be(b, v1 ? 20 : 12);
+          if (scale) tags.seconds = (v1 ? u32be(b, 24) * 4294967296 + u32be(b, 28) : u32be(b, 16)) / scale;
+        });
+        else if (type === 'ilst' && size < 16e6) inside = readBytes(file, body, stop - body).then(function (b) { ilst(b, tags, withPicture); });
+        return Promise.resolve(inside).then(function () { return walk(pos + size, end); });
+      });
+    }
+    return walk(0, file.size).then(function () { return tags; }).catch(function () { return tags; });
+  }
+  function ilst(b, tags, withPicture) {
+    for (var i = 0, size; i + 24 <= b.length && (size = u32be(b, i)) >= 8; i += size) {
+      var name = String.fromCharCode(b[i + 4], b[i + 5], b[i + 6], b[i + 7]);
+      var kind = u32be(b, i + 16), data = b.subarray(i + 24, i + 8 + u32be(b, i + 8));
+      if (MP4_TEXT[name]) tags[MP4_TEXT[name]] = utf8At(data, 0, data.length);
+      else if ((name === 'trkn' || name === 'disk') && data.length >= 6) {
+        var n = (data[2] << 8) | data[3], of = (data[4] << 8) | data[5];
+        if (n) tags[name === 'trkn' ? 'TRACKNUMBER' : 'DISCNUMBER'] = String(n);
+        if (of && name === 'trkn') tags.TRACKTOTAL = String(of);
+      } else if (name === 'covr' && withPicture) tags.picture = { mime: kind === 14 ? 'image/png' : 'image/jpeg', data: data.slice(0), front: true };
+    }
+  }
+  function audioTags(file, withPicture) { return AAC.test(file.name) ? mp4Tags(file, withPicture) : flacTags(file, withPicture); }
   // the cover, at most 300 px (a big cover inside the file slows the Jooki down), as JPEG bytes
   function smallCover(blob) {
     if (!blob || !window.createImageBitmap) return Promise.resolve(null);
@@ -117,13 +157,17 @@
       w.postMessage({ channels: ch, rate: audio.sampleRate, kbps: kbps }, ch.map(function (c) { return c.buffer; }));
     });
   }
-  // file (FLAC / WAV) -> an MP3 File with its tags and cover; `cover` = the folder's picture, if any
+  // file (FLAC / WAV / AAC) -> an MP3 File with its tags and cover; `cover` = the folder's picture, if any
   function toMp3(file, cover, onProgress) {
     var kbps = mp3Kbps();
-    return Promise.all([flacTags(file, true), decodeAudio(file)]).then(function (r) {
+    return audioTags(file, true).then(function (tags) {
+      // a bare .aac says nothing of its length: its size then stands for it (an hour at 128 kbps is ~60 MB)
+      if (tags.seconds > AAC_MAX_S || (!tags.seconds && AAC.test(file.name) && file.size > 60e6)) throw new Error('long');
+      return decodeAudio(file).then(function (audio) { return [tags, audio]; });
+    }).then(function (r) {
       var tags = r[0], pic = tags.picture ? new Blob([tags.picture.data], { type: tags.picture.mime }) : cover;
       return Promise.all([encodeMp3(r[1], kbps, onProgress), smallCover(pic)]).then(function (x) {
-        return new File([id3(tags, x[1]), x[0]], file.name.replace(LOSSLESS, '') + '.mp3', { type: 'audio/mpeg' });
+        return new File([id3(tags, x[1]), x[0]], file.name.replace(TO_MP3, '') + '.mp3', { type: 'audio/mpeg' });
       });
     });
   }
@@ -137,8 +181,8 @@
     convBusy = true; u.status = 'converting'; u.progress = 0; render();
     toMp3(u.file, u.cover, function (p) { u.progress = p; updateUploadRow(u); }).then(function (mp3) {
       u.file = mp3; u.name = mp3.name; u.size = mp3.size; u.converted = true; u.status = 'queued'; u.progress = 0; u.cover = null;
-    }, function () {
-      u.status = 'error'; u.error = t('up_conv_fail'); u.file = null; u.cover = null;
+    }, function (e) {
+      u.status = 'error'; u.error = t(e && e.message === 'long' ? 'up_too_long' : 'up_conv_fail'); u.file = null; u.cover = null;
     }).then(function () { convBusy = false; render(); pump(); convPump(); });
   }
 
@@ -188,7 +232,7 @@
     var audio = group.files.filter(function (f) { return AUDIO_EXT.test(f.name) && f.size > 5000; });
     if (!audio.length) return Promise.resolve(null);
     var cover = group.files.filter(function (f) { return COVER_NAME.test(f.name); })[0] || null;
-    return Promise.all(audio.map(function (f) { return flacTags(f, false); })).then(function (tags) {
+    return Promise.all(audio.map(function (f) { return audioTags(f, false); })).then(function (tags) {
       var rows = audio.map(function (f, i) { return { f: f, d: parseInt(tags[i].DISCNUMBER, 10) || 0, n: parseInt(tags[i].TRACKNUMBER, 10) || 0, tags: tags[i] }; });
       rows.sort(function (a, b) { return a.d - b.d || a.n - b.n || natural(a.f.name, b.f.name); });
       var parts = (group.dir || '').split('/'), folder = parts[parts.length - 1] || '';

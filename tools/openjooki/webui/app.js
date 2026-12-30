@@ -238,9 +238,9 @@
     chip_try: 'Essayer la nouvelle version', chip_try_sure: 'Oui, essayer', chip_back: 'Revenir à la version d’origine',
     chip_newer: 'Une version plus récente est prête : tu peux l’essayer de la même façon',
     disc_add: 'Ajouter des disques', disc_drop: 'Glisse ici les dossiers de tes disques : chaque dossier devient une playlist',
-    disc_hint: function (k) { return 'Les FLAC et WAV sont convertis en MP3 ' + k + ' kbps sur ton ordinateur, avant l\'envoi.'; },
+    disc_hint: function (k) { return 'Les FLAC, WAV et M4A sont convertis en MP3 ' + k + ' kbps sur ton ordinateur, avant l\'envoi.'; },
     converting: function (k) { return 'Conversion en MP3 ' + k + ' kbps'; }, queued_conv: function (k) { return 'En attente (sera converti en MP3 ' + k + ' kbps)'; },
-    up_conv_fail: 'Ce navigateur n\'a pas pu lire ce fichier (essaie Chrome ou Firefox sur un ordinateur)',
+    up_too_long: 'Trop long à convertir (plus d\'une heure) : coupe-le en chapitres, ou fais-en d\'abord un MP3', up_conv_fail: 'Ce navigateur n\'a pas pu lire ce fichier (essaie Chrome ou Firefox sur un ordinateur)',
     disc_progress: function (d, n) { return d + ' / ' + n + (n > 1 ? ' pistes' : ' piste'); },
     disc_errors: function (n) { return n + (n > 1 ? ' pistes n\'ont pas pu être envoyées' : ' piste n\'a pas pu être envoyée'); },
     disc_created: function (n) { return 'Playlist créée : ' + n; },
@@ -253,8 +253,8 @@
     labels_help: 'Une étiquette par jeton. Imprime, découpe, colle chacune sur son livre, par-dessus l\'autocollant NFC. Puis essaie : pose le livre fermé sur le Jooki.',
     labels_none: 'Pas encore de jeton à toi. Pose d\'abord un jeton plat ou un autocollant NFC sur le Jooki.',
     story_book:'Une histoire : cette playlist passe en livre audio',
-    s_mp3: 'Qualité des MP3', s_mp3_sub: 'Pour les FLAC et WAV envoyés', s_mp3_192: '192 kbps — le plus léger', s_mp3_256: '256 kbps — recommandé', s_mp3_320: '320 kbps — le plus fin',
-    s_mp3_foot: 'Les FLAC et WAV envoyés au Jooki sont convertis en MP3 sur ton ordinateur ou ton téléphone : un disque prend trois fois moins de place. 256 kbps suffit largement pour l\'enceinte du Jooki et un casque Bluetooth. Ce choix ne vaut que pour cet appareil.',
+    s_mp3: 'Qualité des MP3', s_mp3_sub: 'Pour les FLAC, WAV et M4A envoyés', s_mp3_192: '192 kbps — le plus léger', s_mp3_256: '256 kbps — recommandé', s_mp3_320: '320 kbps — le plus fin',
+    s_mp3_foot: 'Les FLAC, WAV et M4A envoyés au Jooki sont convertis en MP3 sur ton ordinateur ou ton téléphone : un disque prend trois fois moins de place. 256 kbps suffit largement pour l\'enceinte du Jooki et un casque Bluetooth. Ce choix ne vaut que pour cet appareil.',
     s_theme: 'Apparence', s_theme_auto: 'Automatique', s_theme_light: 'Clair', s_theme_dark: 'Sombre',
     s_theme_foot: 'Automatique : comme le téléphone. Ce choix ne vaut que pour ce téléphone.',
     s_party: 'Sapin de Noël', s_party_sub: function (l) { return 'Toutes les couleurs des lumières · ' + l; }, s_party_done: 'Regarde ton Jooki !',
@@ -491,9 +491,9 @@
     chip_try: 'Try the new version', chip_try_sure: 'Yes, try it', chip_back: 'Go back to the original version',
     chip_newer: 'A newer version is ready: you can try it the same way',
     disc_add: 'Add albums', disc_drop: 'Drop your album folders here: each folder becomes a playlist',
-    disc_hint: function (k) { return 'FLAC and WAV files are turned into MP3 at ' + k + ' kbps on your computer, before they are sent.'; },
+    disc_hint: function (k) { return 'FLAC, WAV and M4A files are turned into MP3 at ' + k + ' kbps on your computer, before they are sent.'; },
     converting: function (k) { return 'Converting to MP3 ' + k + ' kbps'; }, queued_conv: function (k) { return 'Waiting (will be converted to MP3 ' + k + ' kbps)'; },
-    up_conv_fail: 'This browser could not read this file (try Chrome or Firefox on a computer)',
+    up_too_long: 'Too long to convert (over an hour): cut it into chapters, or make it an MP3 first', up_conv_fail: 'This browser could not read this file (try Chrome or Firefox on a computer)',
     disc_progress: function (d, n) { return d + ' / ' + n + (n > 1 ? ' tracks' : ' track'); },
     disc_errors: function (n) { return n + (n > 1 ? ' tracks could not be sent' : ' track could not be sent'); },
     disc_created: function (n) { return 'Playlist created: ' + n; },
@@ -506,8 +506,8 @@
     labels_btn: 'Print the labels', labels_t: 'Labels for the books', labels_size: 'Size', print: 'Print',
     labels_help: 'One label per token. Print, cut out, stick each one on its book, over the NFC sticker. Then try: put the closed book on the Jooki.',
     labels_none: 'No token of your own yet. Put a flat token or an NFC sticker on the Jooki first.',
-    s_mp3: 'MP3 quality', s_mp3_sub: 'For the FLAC and WAV you send', s_mp3_192: '192 kbps — lightest', s_mp3_256: '256 kbps — recommended', s_mp3_320: '320 kbps — finest',
-    s_mp3_foot: 'FLAC and WAV files sent to the Jooki are turned into MP3 on your computer or phone: an album takes three times less space. 256 kbps is plenty for the Jooki\'s speaker and Bluetooth headphones. This choice is for this device only.',
+    s_mp3: 'MP3 quality', s_mp3_sub: 'For the FLAC, WAV and M4A you send', s_mp3_192: '192 kbps — lightest', s_mp3_256: '256 kbps — recommended', s_mp3_320: '320 kbps — finest',
+    s_mp3_foot: 'FLAC, WAV and M4A files sent to the Jooki are turned into MP3 on your computer or phone: an album takes three times less space. 256 kbps is plenty for the Jooki\'s speaker and Bluetooth headphones. This choice is for this device only.',
     s_theme: 'Appearance', s_theme_auto: 'Automatic', s_theme_light: 'Light', s_theme_dark: 'Dark',
     s_theme_foot: 'Automatic: like the phone. This choice is for this phone only.',
     s_party: 'Christmas tree', s_party_sub: function (l) { return 'All the colours of the lights · ' + l; }, s_party_done: 'Look at your Jooki!',
@@ -644,9 +644,9 @@
     flat_tok: 'Flacher Chip', thanks_tok: 'Danke-Chip', own_hint: 'Dieser Chip ist eine eigene Figur. Gib ihm einen Namen, ein Bild und eine Wiedergabeliste.', make_token: 'Zu einem echten Jooki-Chip machen', make_token_tip: 'Dann hält das Wegnehmen die Wiedergabe an, und er funktioniert zweimal hintereinander. Mit einem Android-Handy oder einer NFC-App.', flat_shared_hint: 'Flache Chips ohne eigene Wiedergabeliste starten diese hier.',
     lib_pick: 'Bild auswählen', lib_search_ph: 'Suchen: Katze, Rakete, Schlafen…', lib_loading: 'Bilder werden geladen…', lib_fail: 'Die Bilder konnten nicht geladen werden. Versuche es erneut.', lib_none: function (q) { return 'Kein Bild für „' + q + '“.'; }, lib_n: function (n) { return n + (n === 1 ? ' Bild' : ' Bilder'); }, lib_set: function (n) { return 'Bild ausgewählt: ' + n; },
     s_sound: 'Lautstärke und Kopfhörer', s_play: 'Wiedergabe', s_buttons: 'Jooki-Tasten', s_links: 'Verbindungen', s_listen: 'Wiedergabe', s_bt: 'Lautsprecher oder Kopfhörer', hp_wired: 'Kopfhörer erkannt', hp_wired_sub: 'Mit einem USB-C-auf-Klinke-Adapter ohne eingebauten Chip', hp_force: 'Ton auf den Kopfhörer', hp_force_sub: 'Beim Laden erkennt der Jooki keinen Kopfhörer. Eingeschaltet lädt er nicht.', hp_yes: 'Ja', hp_no: 'Nein', hp_boost: 'Lautere Kopfhörer', hp_boost_sub: 'Vor dem Aufsetzen die Lautstärke herunterdrehen', hp_boost_kids: 'Funktioniert nur bei ausgeschaltetem Kindermodus', s_upnp: 'Aus anderen Apps abspielen', s_upnp_sub: 'UPnP / DLNA im heimischen WLAN: BubbleUPnP, mconnect, Musikserver', s_none: 'Keine', s_night_trip: 'Schlafenszeit und Reisen', s_general: 'Allgemein', s_advanced: 'Erweitert', s_on: 'Ein', s_off: 'Aus', s_uptodate: 'Aktuell', s_avail: function (v) { return v + ' verfügbar'; }, s_storage_free: 'frei', s_open: 'Offen', s_closed: 'Geschlossen', s_home: 'Hausautomation', s_home_sub: 'Home Assistant', s_addr: 'Weitere Adressen', s_addr_sub: 'Namen aus deinem eigenen DNS', addr_help: 'Um diese Seite mit einem Namen aus deinem eigenen DNS zu öffnen, einer pro Zeile. Namen auf .local, .lan, .home oder .internal funktionieren immer.', addr_bad: 'Bis zu 5 Namen, z. B. jooki.example.com', s_maint: 'Wartungszugang', s_maint_sub: 'SSH für Technikinteressierte',
-    disc_add: 'Alben hinzufügen', disc_drop: 'Albumordner hier ablegen: Jeder Ordner wird eine Wiedergabeliste', disc_hint: function (k) { return 'FLAC- und WAV-Dateien werden vor der Übertragung auf deinem Computer in MP3 mit ' + k + ' kbps umgewandelt.'; }, converting: function (k) { return 'Wird in MP3 mit ' + k + ' kbps umgewandelt'; }, queued_conv: function (k) { return 'Wartet (Umwandlung in MP3 mit ' + k + ' kbps)'; }, up_conv_fail: 'Dieser Browser konnte die Datei nicht lesen (versuche Chrome oder Firefox auf einem Computer)', disc_progress: function (d, n) { return d + ' / ' + n + ' Titel'; }, disc_errors: function (n) { return n + (n === 1 ? ' Titel konnte' : ' Titel konnten') + ' nicht übertragen werden'; }, disc_created: function (n) { return 'Wiedergabeliste erstellt: ' + n; },
+    disc_add: 'Alben hinzufügen', disc_drop: 'Albumordner hier ablegen: Jeder Ordner wird eine Wiedergabeliste', disc_hint: function (k) { return 'FLAC-, WAV- und M4A-Dateien werden vor der Übertragung auf deinem Computer in MP3 mit ' + k + ' kbps umgewandelt.'; }, converting: function (k) { return 'Wird in MP3 mit ' + k + ' kbps umgewandelt'; }, queued_conv: function (k) { return 'Wartet (Umwandlung in MP3 mit ' + k + ' kbps)'; }, up_too_long: 'Zu lang zum Umwandeln (über eine Stunde): in Kapitel teilen oder vorher in MP3 umwandeln', up_conv_fail: 'Dieser Browser konnte die Datei nicht lesen (versuche Chrome oder Firefox auf einem Computer)', disc_progress: function (d, n) { return d + ' / ' + n + ' Titel'; }, disc_errors: function (n) { return n + (n === 1 ? ' Titel konnte' : ' Titel konnten') + ' nicht übertragen werden'; }, disc_created: function (n) { return 'Wiedergabeliste erstellt: ' + n; },
     story_rec: 'Geschichte aufnehmen', story_default: 'Meine Geschichte', story_got: function (n) { return 'Geschichte empfangen: ' + n; }, story_book: 'Eine Geschichte: Diese Wiedergabeliste ist jetzt ein Hörbuch', story_open: 'Geschichte öffnen', story_open_sub: 'Eine als Datei empfangene Geschichte', story_file_bad: 'Diese Datei ist keine Geschichte aus Jookistory', story_token_t: 'Welche Figur startet diese Geschichte?', story_token_help: 'Stelle sie jetzt auf den Jooki oder wähle sie unten aus.', token_live: 'Warte auf eine Figur auf dem Jooki…', token_seen: function (n) { return 'Figur erkannt: ' + n; }, later: 'Später', cover_set: function (n) { return 'Das Titelbild ist jetzt das Bild von ' + n; }, labels_btn: 'Etiketten drucken', labels_t: 'Etiketten für die Bücher', labels_size: 'Größe', print: 'Drucken', labels_help: 'Ein Etikett pro Chip. Drucken, ausschneiden und auf das jeweilige Buch über den NFC-Aufkleber kleben. Dann das geschlossene Buch auf den Jooki legen und ausprobieren.', labels_none: 'Noch kein eigener Chip. Lege zuerst einen flachen Chip oder NFC-Aufkleber auf den Jooki.',
-    s_mp3: 'MP3-Qualität', s_mp3_sub: 'Für übertragene FLAC- und WAV-Dateien', s_mp3_192: '192 kbps — kleinste Dateien', s_mp3_256: '256 kbps — empfohlen', s_mp3_320: '320 kbps — höchste Qualität', s_mp3_foot: 'FLAC- und WAV-Dateien werden vor der Übertragung auf deinem Computer oder Handy in MP3 umgewandelt. Ein Album braucht so etwa ein Drittel des Speicherplatzes. 256 kbps reichen für den Jooki und Bluetooth-Kopfhörer gut aus. Diese Auswahl gilt nur auf diesem Gerät.',
+    s_mp3: 'MP3-Qualität', s_mp3_sub: 'Für übertragene FLAC-, WAV- und M4A-Dateien', s_mp3_192: '192 kbps — kleinste Dateien', s_mp3_256: '256 kbps — empfohlen', s_mp3_320: '320 kbps — höchste Qualität', s_mp3_foot: 'FLAC-, WAV- und M4A-Dateien werden vor der Übertragung auf deinem Computer oder Handy in MP3 umgewandelt. Ein Album braucht so etwa ein Drittel des Speicherplatzes. 256 kbps reichen für den Jooki und Bluetooth-Kopfhörer gut aus. Diese Auswahl gilt nur auf diesem Gerät.',
     s_chip: 'WLAN mit mehreren Zugangspunkten', s_chip_sub: 'Eine neue Version des WLAN-Chips, zum Ausprobieren',
     chip_intro: 'Mehrere WLAN-Zugangspunkte mit demselben Namen zu Hause (Mesh, Repeater)? Der Jooki bleibt gern beim entfernten. Die neue Version seines WLAN-Chips wechselt von selbst zum nächsten.',
     chip_safe: 'Es ist ein Test, etwa 15 Minuten. Wenn der Chip oder das WLAN nicht stimmt, kehrt der Jooki von selbst zur ursprünglichen Version zurück. Lassen Sie ihn so lange am Ladegerät und im WLAN: Er startet von selbst ein- oder zweimal neu.',
@@ -886,9 +886,9 @@
     chip_try: 'Nieuwe versie proberen', chip_try_sure: 'Ja, proberen', chip_back: 'Terug naar de oorspronkelijke versie',
     chip_newer: 'Er is een nieuwere versie: je kunt die op dezelfde manier proberen',
     disc_add: 'Albums toevoegen', disc_drop: 'Sleep de mappen van je albums hierheen: elke map wordt een afspeellijst',
-    disc_hint: function (k) { return 'FLAC- en WAV-bestanden worden op je computer omgezet naar MP3 ' + k + ' kbps, voordat ze verstuurd worden.'; },
+    disc_hint: function (k) { return 'FLAC-, WAV- en M4A-bestanden worden op je computer omgezet naar MP3 ' + k + ' kbps, voordat ze verstuurd worden.'; },
     converting: function (k) { return 'Omzetten naar MP3 ' + k + ' kbps'; }, queued_conv: function (k) { return 'Wachten (wordt omgezet naar MP3 ' + k + ' kbps)'; },
-    up_conv_fail: 'Deze browser kon dit bestand niet lezen (probeer Chrome of Firefox op een computer)',
+    up_too_long: 'Te lang om om te zetten (meer dan een uur): knip het in hoofdstukken, of maak er eerst een MP3 van', up_conv_fail: 'Deze browser kon dit bestand niet lezen (probeer Chrome of Firefox op een computer)',
     disc_progress: function (d, n) { return d + ' / ' + n + (n > 1 ? ' nummers' : ' nummer'); },
     disc_errors: function (n) { return n + (n > 1 ? ' nummers konden niet verstuurd worden' : ' nummer kon niet verstuurd worden'); },
     disc_created: function (n) { return 'Afspeellijst gemaakt: ' + n; },
@@ -901,8 +901,8 @@
     labels_help: 'Eén etiket per figuurtje. Druk af, knip uit, plak elk op zijn boek, over de NFC-sticker. Probeer dan: leg het dichte boek op de Jooki.',
     labels_none: 'Nog geen eigen figuurtje. Zet eerst een plat figuurtje of een NFC-sticker op de Jooki.',
     story_book:'Een verhaal: deze afspeellijst wordt een luisterboek',
-    s_mp3: 'MP3-kwaliteit', s_mp3_sub: 'Voor de FLAC en WAV die je verstuurt', s_mp3_192: '192 kbps — het lichtst', s_mp3_256: '256 kbps — aanbevolen', s_mp3_320: '320 kbps — het fijnst',
-    s_mp3_foot: 'FLAC- en WAV-bestanden die naar de Jooki gaan, worden op je computer of telefoon omgezet naar MP3: een album neemt drie keer minder ruimte in. 256 kbps is ruim genoeg voor de luidspreker van de Jooki en een Bluetooth-koptelefoon. Deze keuze geldt alleen voor dit apparaat.',
+    s_mp3: 'MP3-kwaliteit', s_mp3_sub: 'Voor de FLAC, WAV en M4A die je verstuurt', s_mp3_192: '192 kbps — het lichtst', s_mp3_256: '256 kbps — aanbevolen', s_mp3_320: '320 kbps — het fijnst',
+    s_mp3_foot: 'FLAC-, WAV- en M4A-bestanden die naar de Jooki gaan, worden op je computer of telefoon omgezet naar MP3: een album neemt drie keer minder ruimte in. 256 kbps is ruim genoeg voor de luidspreker van de Jooki en een Bluetooth-koptelefoon. Deze keuze geldt alleen voor dit apparaat.',
     s_theme: 'Weergave', s_theme_auto: 'Automatisch', s_theme_light: 'Licht', s_theme_dark: 'Donker',
     s_theme_foot: 'Automatisch: zoals de telefoon. Deze keuze geldt alleen voor deze telefoon.',
     s_party: 'Kerstboom', s_party_sub: function (l) { return 'Alle kleuren van de lampjes · ' + l; }, s_party_done: 'Kijk naar je Jooki!',
@@ -1497,13 +1497,15 @@
 
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal) closeModal(); });
 
-  /* ------------------------------------------------------------------ discs: FLAC / WAV -> MP3, in the browser */
+  /* ------------------------------------------------------------------ discs: FLAC / WAV / AAC -> MP3, in the browser */
   // A disc in FLAC weighs ~300 MB: a twentieth of the Jooki's card. The page turns lossless files into
   // MP3 here, on the phone or computer (the Jooki has neither the power nor the memory, and writing
   // while it plays makes the sound stutter), keeps the tags and a small cover, then sends the MP3 like
   // any other file. Decoding: the browser's own (FLAC since Chrome 56, Firefox 51, Safari 11),
   // resampled to 44.1 kHz; encoding: lamejs (LGPL-3.0, lame.LICENSE.txt) in mp3-worker.js.
-  var LOSSLESS = /\.(flac|wav)$/i;
+  // AAC (.m4a .m4b .mp4 .aac, #67) goes the same way: the Jooki has no decoder for it at all. A decoded
+  // hour is ~1.3 GB of memory, more than a phone's tab survives, so a longer file is refused.
+  var AAC = /\.(m4a|m4b|mp4|aac)$/i, TO_MP3 = /\.(flac|wav|m4a|m4b|mp4|aac)$/i, AAC_MAX_S = 3600;
   var MP3_RATES = [192, 256, 320];
   function mp3Kbps() { var v = Number(lsGet('oj.mp3')); return MP3_RATES.indexOf(v) >= 0 ? v : 256; }
   function canConvert() { return !!(window.Worker && (window.OfflineAudioContext || window.webkitOfflineAudioContext)); }
@@ -1553,6 +1555,44 @@
     var len = u32be(b, i);
     tags.picture = { mime: mime || 'image/jpeg', data: b.slice(i + 4, i + 4 + len), front: kind === 3 };
   }
+  // The same from an MP4 (.m4a): moov > udta > meta > ilst, and the length from moov > mvhd. Only the
+  // box headers are read on the way (moov is often after the audio); names come back as FLAC's.
+  var MP4_TEXT = { '©nam': 'TITLE', '©ART': 'ARTIST', '©alb': 'ALBUM', aART: 'ALBUMARTIST', '©gen': 'GENRE', '©day': 'DATE' };
+  function mp4Tags(file, withPicture) {
+    var tags = {};
+    function walk(pos, end) {
+      if (pos + 8 > end) return Promise.resolve();
+      return readBytes(file, pos, 16).then(function (hd) {
+        var size = u32be(hd, 0), head = 8, type = String.fromCharCode(hd[4], hd[5], hd[6], hd[7]);
+        if (size === 1) { size = u32be(hd, 8) * 4294967296 + u32be(hd, 12); head = 16; }
+        if (size === 0) size = end - pos;
+        if (size < head) return;
+        var body = pos + head, stop = Math.min(pos + size, end), inside = null;
+        if (type === 'moov' || type === 'udta') inside = walk(body, stop);
+        else if (type === 'meta') inside = walk(body + 4, stop);
+        else if (type === 'mvhd') inside = readBytes(file, body, 32).then(function (b) {
+          var v1 = b[0] === 1, scale = u32be(b, v1 ? 20 : 12);
+          if (scale) tags.seconds = (v1 ? u32be(b, 24) * 4294967296 + u32be(b, 28) : u32be(b, 16)) / scale;
+        });
+        else if (type === 'ilst' && size < 16e6) inside = readBytes(file, body, stop - body).then(function (b) { ilst(b, tags, withPicture); });
+        return Promise.resolve(inside).then(function () { return walk(pos + size, end); });
+      });
+    }
+    return walk(0, file.size).then(function () { return tags; }).catch(function () { return tags; });
+  }
+  function ilst(b, tags, withPicture) {
+    for (var i = 0, size; i + 24 <= b.length && (size = u32be(b, i)) >= 8; i += size) {
+      var name = String.fromCharCode(b[i + 4], b[i + 5], b[i + 6], b[i + 7]);
+      var kind = u32be(b, i + 16), data = b.subarray(i + 24, i + 8 + u32be(b, i + 8));
+      if (MP4_TEXT[name]) tags[MP4_TEXT[name]] = utf8At(data, 0, data.length);
+      else if ((name === 'trkn' || name === 'disk') && data.length >= 6) {
+        var n = (data[2] << 8) | data[3], of = (data[4] << 8) | data[5];
+        if (n) tags[name === 'trkn' ? 'TRACKNUMBER' : 'DISCNUMBER'] = String(n);
+        if (of && name === 'trkn') tags.TRACKTOTAL = String(of);
+      } else if (name === 'covr' && withPicture) tags.picture = { mime: kind === 14 ? 'image/png' : 'image/jpeg', data: data.slice(0), front: true };
+    }
+  }
+  function audioTags(file, withPicture) { return AAC.test(file.name) ? mp4Tags(file, withPicture) : flacTags(file, withPicture); }
   // the cover, at most 300 px (a big cover inside the file slows the Jooki down), as JPEG bytes
   function smallCover(blob) {
     if (!blob || !window.createImageBitmap) return Promise.resolve(null);
@@ -1616,13 +1656,17 @@
       w.postMessage({ channels: ch, rate: audio.sampleRate, kbps: kbps }, ch.map(function (c) { return c.buffer; }));
     });
   }
-  // file (FLAC / WAV) -> an MP3 File with its tags and cover; `cover` = the folder's picture, if any
+  // file (FLAC / WAV / AAC) -> an MP3 File with its tags and cover; `cover` = the folder's picture, if any
   function toMp3(file, cover, onProgress) {
     var kbps = mp3Kbps();
-    return Promise.all([flacTags(file, true), decodeAudio(file)]).then(function (r) {
+    return audioTags(file, true).then(function (tags) {
+      // a bare .aac says nothing of its length: its size then stands for it (an hour at 128 kbps is ~60 MB)
+      if (tags.seconds > AAC_MAX_S || (!tags.seconds && AAC.test(file.name) && file.size > 60e6)) throw new Error('long');
+      return decodeAudio(file).then(function (audio) { return [tags, audio]; });
+    }).then(function (r) {
       var tags = r[0], pic = tags.picture ? new Blob([tags.picture.data], { type: tags.picture.mime }) : cover;
       return Promise.all([encodeMp3(r[1], kbps, onProgress), smallCover(pic)]).then(function (x) {
-        return new File([id3(tags, x[1]), x[0]], file.name.replace(LOSSLESS, '') + '.mp3', { type: 'audio/mpeg' });
+        return new File([id3(tags, x[1]), x[0]], file.name.replace(TO_MP3, '') + '.mp3', { type: 'audio/mpeg' });
       });
     });
   }
@@ -1636,8 +1680,8 @@
     convBusy = true; u.status = 'converting'; u.progress = 0; render();
     toMp3(u.file, u.cover, function (p) { u.progress = p; updateUploadRow(u); }).then(function (mp3) {
       u.file = mp3; u.name = mp3.name; u.size = mp3.size; u.converted = true; u.status = 'queued'; u.progress = 0; u.cover = null;
-    }, function () {
-      u.status = 'error'; u.error = t('up_conv_fail'); u.file = null; u.cover = null;
+    }, function (e) {
+      u.status = 'error'; u.error = t(e && e.message === 'long' ? 'up_too_long' : 'up_conv_fail'); u.file = null; u.cover = null;
     }).then(function () { convBusy = false; render(); pump(); convPump(); });
   }
 
@@ -1687,7 +1731,7 @@
     var audio = group.files.filter(function (f) { return AUDIO_EXT.test(f.name) && f.size > 5000; });
     if (!audio.length) return Promise.resolve(null);
     var cover = group.files.filter(function (f) { return COVER_NAME.test(f.name); })[0] || null;
-    return Promise.all(audio.map(function (f) { return flacTags(f, false); })).then(function (tags) {
+    return Promise.all(audio.map(function (f) { return audioTags(f, false); })).then(function (tags) {
       var rows = audio.map(function (f, i) { return { f: f, d: parseInt(tags[i].DISCNUMBER, 10) || 0, n: parseInt(tags[i].TRACKNUMBER, 10) || 0, tags: tags[i] }; });
       rows.sort(function (a, b) { return a.d - b.d || a.n - b.n || natural(a.f.name, b.f.name); });
       var parts = (group.dir || '').split('/'), folder = parts[parts.length - 1] || '';
@@ -1747,11 +1791,12 @@
     var reserved = 0, conv = canConvert();
     Array.prototype.forEach.call(files, function (f) {
       var u = { key: ++upSeq, file: f, name: f.name, size: f.size, playlistId: playlistId || null, status: 'queued', progress: 0, error: null,
-                conv: conv && LOSSLESS.test(f.name), cover: opts.cover || null, disc: opts.disc || null };
+                conv: conv && TO_MP3.test(f.name), cover: opts.cover || null, disc: opts.disc || null };
       // the space an MP3 will take: FLAC is ~700 kbit/s or more, WAV 1411
-      var need = u.conv ? f.size * mp3Kbps() / (/\.wav$/i.test(f.name) ? 1411 : 700) : f.size;
+      var need = u.conv ? f.size * mp3Kbps() / (/\.wav$/i.test(f.name) ? 1411 : AAC.test(f.name) ? 128 : 700) : f.size;
       if (f.size <= 5000) { u.status = 'error'; u.error = t('up_too_small'); }
       else if (!AUDIO_EXT.test(f.name) && !(f.type && f.type.indexOf('audio/') === 0)) { u.status = 'error'; u.error = t('up_type'); }
+      else if (!conv && AAC.test(f.name)) { u.status = 'error'; u.error = t('up_conv_fail'); }   // the Jooki could not play it
       else if (free !== null && reserved + need + 10e6 > free) { u.status = 'error'; u.error = t('up_no_space'); }
       else reserved += need;
       uploads.push(u);
@@ -2738,7 +2783,7 @@
   }
 
   function addToPlaylistModal(ids) {
-    var list = userPlaylists();
+    var list = userPlaylists().filter(function (p) { return !p.spotify && !p.deezer; });   // they play from there: our files never would (#66)
     openModal({
       render: function () {
         return [h('h3', null, t('choose_playlist')),

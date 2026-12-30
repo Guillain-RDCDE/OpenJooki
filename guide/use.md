@@ -20,7 +20,8 @@ The page has four tabs at the bottom: **Playlists**, **Tokens**, **Library**, **
 ## Playlists
 
 - **New playlist**, then **Add files**: pick songs on your phone or computer (MP3, M4A,
-  OGG, FLAC, WAV…). Keep the page open while they are sent.
+  OGG, FLAC, WAV…). The Jooki cannot play M4A or AAC itself, so the page turns them into MP3
+  before sending (up to an hour per file). Keep the page open while they are sent.
 - **Choose the character** that starts the playlist. Every token of the same character
   starts it (all your black dragons do the same thing), unless you gave a token its own playlist.
 - **From the library** adds songs that are already on the Jooki. **Web radio** adds a
@@ -36,7 +37,7 @@ The page has four tabs at the bottom: **Playlists**, **Tokens**, **Library**, **
 <img src="../docs/img/shots/computer-playlists.webp" width="640" alt="The playlists page on a computer: the cards, an album being converted to MP3, the Add albums button and the drop zone">
 
 On a computer, **Add albums** (or drop album folders on the page): each folder becomes a
-playlist, in the album's order. FLAC and WAV files are turned into MP3 by the page before
+playlist, in the album's order. FLAC, WAV and M4A files are turned into MP3 by the page before
 they are sent, so an album takes three times less room. Keep the tab in front while it
 works. The quality is in *Settings → Playback → MP3 quality* (256 kbps is the recommended one).
 On a phone, add the songs with **Add files** instead.
@@ -258,7 +259,7 @@ version.
   volume (kids mode)** off. Turn the volume down before putting them on.
 - *Playback*: **Shuffle**, **Start with a random song**, **Repeat**. These are for the playlists
   that have no choice of their own ([playlist by playlist](#shuffle-and-repeat-playlist-by-playlist)).
-- **MP3 quality**: for the FLAC and WAV files you send (see *Whole albums* above).
+- **MP3 quality**: for the FLAC, WAV and M4A files you send (see *Whole albums* above).
 - **Play from other apps**: lets apps on your Wi-Fi send music to the Jooki
   ([UPnP / DLNA](#from-other-apps-upnp--dlna)). Off until you switch it on.
 - *Jooki buttons*:

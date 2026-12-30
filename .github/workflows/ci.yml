@@ -162,6 +162,9 @@ jobs:
       - name: Home Assistant connecting while music plays (#28)
         if: ${{ !cancelled() }}
         run: sudo -E python3 test_ha_connect.py
+      - name: Music server (a WebDAV folder, #61)
+        if: ${{ !cancelled() }}
+        run: sudo -E python3 test_webdav.py
       - name: The page keeps still while a song plays (#29)
         if: ${{ !cancelled() }}
         run: sudo -E python3 test_page_steady.py

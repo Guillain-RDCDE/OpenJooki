@@ -114,6 +114,9 @@
       }
     });
   }
+  // what kind of token a character is: a figure, a coloured token, or a token of its own (flat, sticker)
+  var TOKEN_KINDS = ['figure', 'colour', 'own'];
+  function tokenKind(sid) { return ownParts(sid) || sid === 'Jooki.Flat' || sid === 'Jooki.ThankYou' ? 'own' : /^G2\./.test(sid) ? 'colour' : 'figure'; }
   // the Tokens screen: the visuals only, one card per token, searched by name; the details open on a tap
   function viewTokens() {
     var g = tokenGroups();
@@ -128,6 +131,8 @@
       return names.some(function (n) { return n && normTxt(n).indexOf(q) >= 0; });
     }
     var shown = all.filter(matches);
+    // under a heading for each kind, unless there is only one
+    var kinds = TOKEN_KINDS.filter(function (k) { return shown.some(function (x) { return tokenKind(x.sid) === k; }); });
     function tile(x) {
       var sid = x.sid, tag = x.tag, p = ownPlaylistOf(tag) || playlistOfChar(sid);
       return h('button', { class: 'charopt' + (tag ? '' : ' nojeton'), 'data-char': sid, 'data-uid': tag, onclick: function () { charModal(sid, tag); } },
@@ -140,7 +145,10 @@
         oninput: function (e) { tokq = e.target.value; render(); } })) : null,
       !all.length ? h('div', { class: 'card empty' }, h('div', { class: 'big' }, '🐉'), t('no_tokens'))
         : !shown.length ? h('div', { class: 'card empty' }, t('tok_no_match'))
-        : h('div', { class: 'chargrid' }, shown.map(tile)),
+        : kinds.map(function (k) {
+          return [all.some(function (x) { return tokenKind(x.sid) !== k; }) ? h('h3', { class: 'kindhead', 'data-kind': k }, t('tk_' + k)) : null,
+            h('div', { class: 'chargrid' }, shown.filter(function (x) { return tokenKind(x.sid) === k; }).map(tile))];
+        }),
       h('p', { class: 'small muted', style: 'text-align:center' }, t('tokens_hint')),
       g.ids.some(foreignUid) ? h('p', { class: 'small muted', style: 'text-align:center' }, t('foreign_hint')) : null,
       ownTokens().length ? h('div', { class: 'actions', style: 'justify-content:center' }, h('a', { class: 'btn', href: '#/tokens/labels', 'data-k': 'labels' }, icon('tag'), t('labels_btn'))) : null

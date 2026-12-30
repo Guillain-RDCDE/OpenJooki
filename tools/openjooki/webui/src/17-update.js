@@ -37,6 +37,8 @@
     }, 1500);
   }
   var UPD_BAD = /ERROR|SAFETY|INVALID|not performed|did not complete|download failed|no network|invalid manifest/i;
+  // curl's own complaints ("curl: (35) ... error") are cuts, and the installer tries again: only its own words count
+  function updBad(txt) { return UPD_BAD.test(txt.split(/[\r\n]+/).filter(function (l) { return !/^\s*curl: /.test(l); }).join('\n')); }
   // this browser remembers that it started an update (oj.upd, a time), to take it up again after a reload
   function updBegin() { upd.state = 'running'; upd.startedFrom = installed(); upd.step = 0; upd.pct = null; upd.reboot = false; upd.movedAt = Date.now(); lsSet('oj.upd', String(Date.now())); }
   function updOver(state) { upd.state = state; lsSet('oj.upd', ''); }
@@ -51,7 +53,7 @@
         // what the installer wrote before it asked for the reboot: later lines come from a dying process
         var before = txt.split('REBOOT_NOW')[0];
         if (/already up to date/i.test(txt)) { updOver('checked'); toast(t('upd_uptodate')); render(); return; }
-        if (!p.reboot && UPD_BAD.test(before) && !/retry/i.test(before.split('\n').filter(Boolean).pop() || '')) {
+        if (!p.reboot && updBad(before) && !/retry/i.test(before.split('\n').filter(Boolean).pop() || '')) {
           updOver('failed'); render(); return;
         }
         upd.reboot = p.reboot;
@@ -78,7 +80,7 @@
     var since = Number(lsGet('oj.upd')) || 0;
     if (!since || Date.now() - since > 3600000) { cb(false); return; }
     getText('/oj-status.txt', function (txt) {
-      var live = !!txt && /\S/.test(txt) && !/already up to date/i.test(txt) && !UPD_BAD.test(txt.split('REBOOT_NOW')[0]);
+      var live = !!txt && /\S/.test(txt) && !/already up to date/i.test(txt) && !updBad(txt.split('REBOOT_NOW')[0]);
       if (live) { updBegin(); render(); pollUpdate(); } else lsSet('oj.upd', '');
       cb(live);
     });
@@ -96,8 +98,10 @@
   }
   // The installer's report (oj-status.txt, its own words and curl's meter) -> which step, how far.
   // Steps: 0 looking, 1 downloading, 2 checking the download, 3 installing, 4 checking the install, 5 restarting.
+  // After a cut curl counts only what was left to fetch: "going on from N KB" says what was already there.
+  function kib(s) { return parseFloat(s) * ({ k: 1, M: 1024, G: 1048576 }[s.slice(-1)] || 1 / 1024); }
   function updProgress(txt) {
-    var step = 0, pct = null, lines = txt.split(/[\r\n]+/), dl = false;
+    var step = 0, pct = null, base = 0, lines = txt.split(/[\r\n]+/), dl = false;
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i];
       if (/downloading/i.test(l)) { step = Math.max(step, 1); dl = true; }
@@ -105,8 +109,10 @@
       else if (/A\/B install|writing to spare/i.test(l)) { step = Math.max(step, 3); dl = false; }
       else if (/bit-for-bit|bit-perfect/i.test(l)) step = Math.max(step, 4);
       else if (/arming|commit-on-boot|REBOOT_NOW/i.test(l)) step = Math.max(step, 5);
-      var m = dl && /^\s*(\d{1,3})\s+\d+(\.\d+)?[kMG]?\s+\d{1,3}\s/.exec(l);   // curl: "  8 40.0M  8 3293k ..."
-      if (m) pct = Math.min(100, +m[1]);
+      var from = dl && /going on from (\d+) KB/.exec(l);
+      if (from) base = +from[1];
+      var m = dl && /^\s*\d{1,3}\s+(\d+(?:\.\d+)?[kMG]?)\s+\d{1,3}\s+(\d+(?:\.\d+)?[kMG]?)\s/.exec(l);   // curl: "  8 40.0M  8 3293k ..."
+      if (m && kib(m[1]) > 0) pct = Math.min(100, Math.floor(100 * (base + kib(m[2])) / (base + kib(m[1]))));
     }
     return { step: step, pct: step === 1 ? pct : null, reboot: /REBOOT_NOW/.test(txt) };
   }

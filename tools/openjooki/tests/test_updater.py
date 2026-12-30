@@ -17,11 +17,13 @@ address asked, in order). The device's own paths are used (/data/openjooki, /dat
   - no network: nothing changed;
   - the firmware image over a weak Wi-Fi (openjooki-ota.sh's dlr, the real curl against a server
     that cuts every answer): each try goes on from where the last stopped, a server that cannot
-    resume starts again from zero, 30 tries at most, a file already whole is kept.
+    resume starts again from zero, 30 tries in a row without anything new at most, a file already
+    whole is kept, a connection gone silent is dropped;
+  - an update started again goes on from the piece the last one left, only if it is the same image.
 
   sudo python3 test_updater.py        (root, like every bench suite; busybox installed)
 """
-import gzip, hashlib, http.server, json, os, shutil, subprocess, sys, tempfile, threading
+import gzip, hashlib, http.server, json, os, shutil, subprocess, sys, tempfile, threading, time
 import bench as B
 
 DOCS = os.path.join(B.REPO, "docs")
@@ -45,7 +47,7 @@ FAKE_CURL = """#!%s ash
 # the bench's curl: https://HOST/PATH is $FAKE_WEB/HOST/PATH (none: curl -f's exit 22); every address in $FAKE_LOG
 out=; url=
 while [ $# -gt 0 ]; do
-  case "$1" in -o) out="$2"; shift 2;; --max-time) shift 2;; -*) shift;; *) url="$1"; shift;; esac
+  case "$1" in -o) out="$2"; shift 2;; --max-time|--connect-timeout|--speed-limit|--speed-time|-C) shift 2;; -*) shift;; *) url="$1"; shift;; esac
 done
 echo "$url" >> "$FAKE_LOG"
 f="$FAKE_WEB/${url#https://}"
@@ -149,7 +151,8 @@ def work(name, mode="rb"):
 
 class Flaky(http.server.BaseHTTPRequestHandler):
     """The firmware image over a weak Wi-Fi: each answer stops after CUT bytes. mode "resume" honours
-    Range (206); "norange" ignores it (200, the whole file, cut only the first time); "down" is 404."""
+    Range (206); "norange" ignores it (200, the whole file, cut only the first time); "down" is 404;
+    "silent" sends CUT bytes the first time, then nothing, the connection left open."""
     body, mode, cut, asked = b"", "resume", 64 * 1024, []
 
     def log_message(s, *a):
@@ -161,7 +164,7 @@ class Flaky(http.server.BaseHTTPRequestHandler):
         cls.asked.append(rng)
         if cls.mode == "down":
             s.send_response(404); s.send_header("Content-Length", "0"); s.end_headers(); return
-        start = int(rng.split("=")[1].split("-")[0]) if rng and cls.mode == "resume" else 0
+        start = int(rng.split("=")[1].split("-")[0]) if rng and cls.mode in ("resume", "silent") else 0
         part = cls.body[start:]
         s.send_response(206 if start else 200)
         if start:
@@ -169,8 +172,10 @@ class Flaky(http.server.BaseHTTPRequestHandler):
         s.send_header("Content-Length", str(len(part)))
         s.end_headers()
         cut = cls.mode == "resume" or len(cls.asked) == 1
+        first = len(cls.asked) == 1
         s.wfile.write(part[:cls.cut] if cut else part)
         s.wfile.flush()
+        if cls.mode == "silent" and first: time.sleep(30)
         s.close_connection = True
 
 
@@ -199,8 +204,10 @@ def resume_cases(R):
         sh = os.path.join(tmp, "t.sh")
         with open(sh, "w") as f:
             # sleep as a function: busybox ash may run its own sleep before any on the PATH (29 x 5 s)
+            if mode == "silent": fn = dlr.replace("--speed-time 60", "--speed-time 3")   # a minute is long for a test
+            else: fn = dlr
             f.write("SHA=%s\nsleep(){ :; }\nlog(){ echo \"[ota] $*\"; }\n%s\ndlr http://127.0.0.1:%d/img %s; echo \"rc=$?\"\n"
-                    % (sha(body), dlr, srv.server_address[1], out))
+                    % (sha(body), fn, srv.server_address[1], out))
         r = subprocess.run([BUSYBOX, "ash", sh], capture_output=True, text=True, timeout=120, env={"PATH": bindir})
         got = read(out, "rb")
         return r.stdout, got, [l for l in r.stdout.splitlines() if "going on from" in l]
@@ -212,6 +219,16 @@ def resume_cases(R):
                 (so[-600:], len(got), Flaky.asked))
         kb = [int(l.split("going on from ")[1].split(" KB")[0]) for l in hic]
         R.check("resume: the log says how much is there, growing (%s KB)" % kb, kb == sorted(kb) and kb[0] > 0 and kb[-1] < 300, kb)
+        Flaky.cut = 7 * 1024
+        so, got, hic = run("resume")
+        R.check("resume: more than 30 cuts, each bringing something: it never gives up",
+                "rc=0" in so and got == body and len(hic) > 30, (so[-300:], len(got), len(hic)))
+        Flaky.cut = 64 * 1024
+        t0 = time.time()
+        so, got, hic = run("silent")
+        R.check("a connection gone silent is dropped and the download goes on (--speed-time)",
+                "--speed-time 60" in dlr and "rc=0" in so and got == body and len(hic) == 1 and time.time() - t0 < 20,
+                (so[-300:], len(got), time.time() - t0))
         so, got, hic = run("norange")
         R.check("a server that cannot resume (curl 33): the piece is thrown away, the next try starts from zero and arrives",
                 "rc=0" in so and got == body and any("going on from 0 KB" in l for l in hic), (so[-600:], len(got), Flaky.asked))
@@ -321,6 +338,23 @@ def main():
             R.check("%s, right sha256: the update goes on (image downloaded, intact, handed to the installer)" % script,
                     "updater verified" in st and "image intact" in st and "stub installer ran with" in st
                     and work("self-ran", "r").strip().endswith("openjooki-firmware-9.9.10.img.gz"), (rc, st, out))
+
+        # --- 3b. started again after a cut: the piece left there is kept only when it is this image's
+        name = "openjooki-firmware-9.9.10.img.gz"
+        for label, mark, kept in (("this image's piece", sha(image), True), ("another image's piece", "0" * 64, False)):
+            w.reset({"BASE/version.json": new, "BASE/openjooki-ota.sh": real_ota, "BASE/openjooki-selfupdate.sh": STUB_SELF,
+                     "BASE/" + name: image}, installed="9.9.9")
+            with open(os.path.join(WORK, name), "wb") as f: f.write(image[:2048])
+            with open(os.path.join(WORK, name + ".part-sha"), "w") as f: f.write(mark + "\n")
+            rc, st, out = w.run("o.sh")
+            R.check("started again, %s: %s, then installed" % (label, "goes on from it" if kept else "thrown away"),
+                    ("going on from 2 KB" in st) == kept and "image intact" in st and "stub installer ran with" in st, (rc, st, out))
+        w.reset({"BASE/version.json": new, "BASE/openjooki-ota.sh": real_ota, "BASE/openjooki-selfupdate.sh": STUB_SELF}, installed="9.9.9")
+        with open(os.path.join(WORK, name), "wb") as f: f.write(image[:2048])
+        with open(os.path.join(WORK, name + ".part-sha"), "w") as f: f.write(sha(image) + "\n")
+        rc, st, out = w.run("o.sh")
+        R.check("a download that gives up: 'download failed', nothing installed, its piece kept for the next time",
+                "download failed" in st and "stub installer" not in st and work(name) == image[:2048], (rc, st, out))
 
         # --- 4. no copy in the release (or a bad one there): the Pages copy, if it has the sha256
         for label, serve in (("the release has no copy", {}),

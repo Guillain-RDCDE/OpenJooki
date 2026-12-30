@@ -1,5 +1,11 @@
 # OpenJooki — Changelog
 
+## Next release
+- **Updates on a weak Wi-Fi.** An update could look stuck while downloading: when the connection went silent, the Jooki could wait up to twenty minutes before trying again. It now tries again after one minute, and keeps trying as long as something still arrives (#69, thank you joranwamelink-wq).
+- **An update started again goes on from where it stopped.** Switching the Jooki off in the middle of a download used to throw away what had already arrived.
+- **A percentage that tells the truth.** After a cut, the page counted from zero again. It now counts the whole download, and a short cut is no longer shown as a failed update.
+- For the tinkerers: `openjooki-ota.sh` calls curl with `--connect-timeout 30 --speed-limit 100 --speed-time 60`, counts 30 tries in a row without a new byte, and keeps an unfinished image with its sha256 next to it (`.part-sha`); the whole image is still checked before anything is written.
+
 ## OpenJooki 2.7.0 (30 December 2026) — A playlist for each token
 - **A playlist for each token.** Two whales no longer have to play the same thing: the *Tokens* tab now has one card for each token, with its name and the playlist it starts. Tap a whale to choose what that one starts. A token without a playlist of its own starts its character's, as before, so nothing changes until you choose (#65). Choosing a playlist that another one already starts asks first: *Share* it, or *Move here*. Several characters can now start the same playlist (`also` in `PLAYLIST_UPDATE`, next to `star`).
 - **M4A files now play.** The page let you send M4A and AAC files, but the Jooki cannot read them, so they stayed silent. The page now turns them into MP3 before sending, with their title, artist, track number and cover, as it does for FLAC (up to an hour per file). Files already on the Jooki need to be sent again (#67, thank you footstep86).

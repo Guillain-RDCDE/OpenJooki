@@ -251,7 +251,7 @@ with sync_playwright() as p:
     check("E11 tokens screen is tiles only (no select, no input on the page)", tiles >= 6 and pg.locator("[data-char-select]").count() == 0 and pg.locator("[data-k^='name-']").count() == 0, (tiles, pg.locator("[data-char-select]").count()))
     tag = "04000000D00002"  # unnamed dragon
     check("E11 two dragons, two tiles", pg.locator("[data-char='Jooki.Dragon']").count() == 2, pg.locator("[data-char='Jooki.Dragon']").count())
-    pg.click("[data-group='Jooki.Dragon']"); pg.wait_for_selector("[data-char-select='Jooki.Dragon']")
+    pg.click("[data-k='char-Jooki.Dragon']"); pg.wait_for_selector("[data-char-select='Jooki.Dragon']")
     check("E11 the card of a character with several tokens opens the character alone", pg.locator(".sheet .physical").count() == 0, pg.locator(".sheet .physical").count())
     pg.keyboard.press("Escape"); pg.wait_for_selector(".sheet", state="detached", timeout=5000)
     pg.click("[data-uid='%s']" % tag); pg.wait_for_selector("[data-k='name-%s']" % tag)

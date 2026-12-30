@@ -78,10 +78,18 @@
     var tk = uid && S.db.tokens[uid], id = tk && tk.playlist;
     return id && pls()[id] ? Object.assign({ id: id }, pls()[id]) : null;
   }
+  // what a token starts, in the core's order (library.ops.playlist_for): its own playlist, then its
+  // character's; the other way round for a token that is its own character (flat token, sticker)
+  function playlistOfToken(uid) {
+    var sid = (S.db.tokens[uid] || {}).starId, own = ownPlaylistOf(uid), ch = playlistOfChar(sid);
+    return ownParts(sid) ? ch || own : own || ch;
+  }
+  // a token that is its own character is given a playlist: the one it had before being written anew goes
+  function dropOwnPlaylist(sid) { var uid = ownUid(sid); if (uid && (S.db.tokens[uid] || {}).playlist) send('TOKEN_EDIT', { tagId: uid, playlist: false }); }
   function tokensOfPlaylist(id) { return Object.keys(S.db.tokens).filter(function (uid) { return S.db.tokens[uid] && S.db.tokens[uid].playlist === id; }).sort(); }
   // the character shown for a playlist: the one that starts it, else that of a token that does
   function starOfPlaylist(p) { var uid = p.star ? null : tokensOfPlaylist(p.id)[0]; return p.star || (uid && S.db.tokens[uid].starId) || null; }
   // is the token on the Jooki the one that starts this playlist?
-  function isTokenOn(p) { var on = S.nfc.starId && (ownPlaylistOf(S.nfc.tagId) || playlistOfChar(S.nfc.starId)); return !!on && on.id === p.id; }
+  function isTokenOn(p) { var on = playlistOfToken(S.nfc.tagId) || playlistOfChar(S.nfc.starId); return !!on && on.id === p.id; }
   function unusedIds() { var tr = pls().TRASH; return tr ? arr(tr.tracks).filter(function (x) { return S.db.tracks[x]; }) : []; }
 

@@ -261,7 +261,13 @@ with sync_playwright() as p:
     errtoast = pg.locator(".toast.error").count()
     check("E11 naming a token (twice) works, no error", J.tokens[tag].get("name") == "Dragon de Léo" and errtoast == 0, (J.tokens[tag], errtoast))
     check("E11 naming does not steal the playlist", J.pls[pierre].get("star") == "Jooki.Dragon" and not J.pls[pierre].get("tagId"), J.pls[pierre])
+    # the token's own playlist (#65): its card says so, the other dragon keeps the character's
+    dino = pl_by_title("Chansons de marins"); pg.select_option("[data-tok-select='%s']" % tag, dino)
+    J.poll(lambda: J.tokens[tag].get("playlist") == dino)
     pg.keyboard.press("Escape"); pg.wait_for_selector(".sheet", state="detached", timeout=5000)
+    subs = [pg.locator("[data-uid='%s'] .sub" % u).inner_text() for u in (tag, "04000000D00001")]
+    check("E11 a token given its own playlist shows it, the other one does not", subs[0] == "Chansons de marins" and subs[1] == J.pls[pierre].get("title"), subs)
+    J.send("TOKEN_EDIT", {"tagId": tag, "playlist": False}); J.poll(lambda: not J.tokens[tag].get("playlist"))
     pg.fill("[data-k=tokq]", "léo")
     try: pg.wait_for_function("document.querySelectorAll('[data-char]').length === 1", timeout=5000)
     except Exception: pass

@@ -136,6 +136,8 @@
     wd_unreachable: 'Serveur injoignable ou identifiants refusés. Vérifie l’adresse et le mot de passe.',
     wd_empty: 'Aucun morceau ni dossier ici.',
     wd_add: function (n) { return 'Ajouter ' + n + (n > 1 ? ' morceaux' : ' morceau') + ' à une playlist'; },
+    wd_add_lib: function (n) { return 'Ajouter ' + n + (n > 1 ? ' morceaux' : ' morceau') + ' à la bibliothèque'; },
+    wd_added_lib: function (n) { return n ? n + (n > 1 ? ' morceaux ajoutés' : ' morceau ajouté') + ' à la bibliothèque.' : 'Déjà dans la bibliothèque.'; },
     wd_adding: 'Ajout en cours…',
     wd_added: function (n) { return n + (n > 1 ? ' morceaux ajoutés' : ' morceau ajouté') + ' à une nouvelle playlist.'; },
     wd_add_err: 'Impossible d’ajouter ce dossier. Réessaie.',

@@ -182,6 +182,29 @@ describe("library.ops — playlists", function()
     assert_nil(l.tracks[s1]); assert_true(l.tracks[s2] ~= nil)
     assert_nil(l.playlists[TRASH])   -- radios never appear in Unused
   end)
+
+  it("a music server's song stays in the library: alone, once, and deleted from Unused without touching a file (#61)", function()
+    local l = lib_with()
+    local known = ops.webdav_known(l)
+    local url = "http://nas/dav/Music/a.mp3"
+    local a = ops.add_webdav_track(l, nil, "a.mp3", url, 7, "Music", known)
+    assert_eq(a, "stream_7"); assert_eq(l.tracks[a].album, "Music"); assert_true(l.tracks[a].webdav)
+    assert_nil(ops.add_webdav_track(l, nil, "a.mp3", url, 8, "Music", known))   -- already in the library
+    assert_nil(ops.add_webdav_track(l, nil, "x", "ftp://nas/a.mp3", 8, "Music", known))
+    ops.rebuild_trash(l)
+    assert_eq(l.playlists[TRASH].tracks, { a })   -- in no playlist: Unused lists it
+    local p = ops.playlist_new(l, { title = "P" }, 1)
+    assert_eq(ops.add_webdav_track(l, p, "a.mp3", url, 9, "Music", ops.webdav_known(l)), a)   -- the same track joins the playlist
+    assert_nil(ops.add_webdav_track(l, p, "a.mp3", url, 9, "Music", ops.webdav_known(l)))     -- and not twice
+    assert_eq(l.playlists[p].tracks, { a })
+    ops.playlist_update(l, { id = p, tracks = {} })
+    assert_true(l.tracks[a] ~= nil)   -- taken off its playlist, it stays (a radio is forgotten)
+    assert_eq(l.playlists[TRASH].tracks, { a })
+    ops.normalise(l); assert_true(l.tracks[a] ~= nil)   -- and a restart keeps it
+    local ok, extra = ops.playlist_update(l, { id = TRASH, tracks = {} })
+    assert_true(ok); assert_eq(extra.removed_files, {})   -- its address is not a file to remove
+    assert_nil(l.tracks[a]); assert_nil(l.playlists[TRASH])
+  end)
 end)
 
 describe("library.ops — tracks and tokens", function()

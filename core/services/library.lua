@@ -45,7 +45,7 @@ function ops.unused(lib)
   local used = used_track_ids(lib)
   local out = {}
   for id, t in pairs(lib.tracks) do
-    if not used[id] and not t.isUrl then out[#out + 1] = id end
+    if not used[id] and (not t.isUrl or t.webdav) then out[#out + 1] = id end   -- a music server's song stays, like a file
   end
   table.sort(out, function(a, b)
     local x, y = string.lower(tostring(lib.tracks[a].title or "")), string.lower(tostring(lib.tracks[b].title or ""))
@@ -113,7 +113,7 @@ function ops.drop_orphan_streams(lib)
   for _, p in pairs(lib.playlists) do for _, t in ipairs(p.tracks or {}) do used[t] = true end end
   local changed = false
   for id, t in pairs(lib.tracks) do
-    if t.isUrl and not used[id] then lib.tracks[id] = nil changed = true end
+    if t.isUrl and not t.webdav and not used[id] then lib.tracks[id] = nil changed = true end
   end
   return changed
 end
@@ -251,13 +251,40 @@ end
 -- A song on a WebDAV / Nextcloud music server (#61, services.webdav): a stream track the Jooki pulls
 -- itself WITH the account's login, so it is marked `webdav` -> services.playback fetches it through
 -- the relay (adapters.shell relay_start with the curl config file), never straight like a web radio.
-function ops.add_webdav_track(lib, id, title, url, now)
-  local p = lib.playlists[id]
-  if not p or id == TRASH or is_jplay(p) then return nil end
+--
+-- Such a song stays in the library like a file, also when no playlist uses it: it can be put there
+-- alone (`id` nil; the Library tab then offers it to every playlist) and is only deleted from
+-- "Unused". One address is one track: `known` (ops.webdav_known) finds the one already there.
+-- `album` is its folder's name, which the page sorts and searches by.
+-- Returns the track id when something was added (to the playlist, or to the library), else nil.
+function ops.webdav_known(lib)
+  local known = {}
+  for tid, t in pairs(lib.tracks) do if t.webdav and t.filename then known[t.filename] = tid end end
+  return known
+end
+
+function ops.add_webdav_track(lib, id, title, url, now, album, known)
+  local p
+  if id ~= nil then
+    p = lib.playlists[id]
+    if not p or id == TRASH or is_jplay(p) then return nil end
+  end
   if not is_url(url) then return nil end
-  local tid = unique_id(lib, "stream_", now)
-  lib.tracks[tid] = { title = (clean_title(title, 200) or url), filename = url, isUrl = true, webdav = true }
-  table.insert(p.tracks, tid)
+  local tid = known and known[url]
+  if tid and not lib.tracks[tid] then tid = nil end
+  local new = tid == nil
+  if new then
+    tid = unique_id(lib, "stream_", now)
+    lib.tracks[tid] = { title = (clean_title(title, 200) or url), filename = url, isUrl = true, webdav = true,
+                        album = album and clean_title(album, 200) or nil }
+    if known then known[url] = tid end
+  end
+  if p then
+    for _, x in ipairs(p.tracks) do if x == tid then return nil end end   -- already in this playlist
+    table.insert(p.tracks, tid)
+  elseif not new then
+    return nil                                                            -- already in the library
+  end
   return tid
 end
 
@@ -338,9 +365,9 @@ function ops.playlist_update(lib, args)
       for _, t in ipairs(args.tracks) do keep[t] = true end
       for _, t in ipairs(ops.unused(lib)) do
         if not keep[t] then
-          local f = lib.tracks[t].filename
+          local tr = lib.tracks[t]
           lib.tracks[t] = nil
-          if f then removed_files[#removed_files + 1] = f end
+          if tr.filename and not tr.isUrl then removed_files[#removed_files + 1] = tr.filename end   -- a server's song has no file here
         end
       end
     else

@@ -206,6 +206,34 @@ describe("services.webdav — browsing (async PROPFIND)", function()
     assert_eq(lr.state.webdav.browse.playlistId, pid)
   end)
 
+  it("a folder can be added to the library alone: no playlist, its name as the album, nothing twice", function()
+    local doc = { config = CFG, webdav = { url = BASE, user = "alice", connected = true },
+                  library = { playlists = {}, tracks = {}, tokens = {} } }
+    local function add(p)
+      local r = webdav.on_add_folder(doc, p)
+      doc.webdav = r.state.webdav
+      local lr = webdav.on_listed(doc, { ref = r.state.webdav.browse.seq, text = XML })
+      doc.webdav, doc.library = lr.state.webdav, lr.state.library
+      return lr.state.webdav.browse
+    end
+    local function count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
+    local b = add({ url = BASE, library = true, now = 100 })   -- no title, no playlist id: allowed here
+    assert_eq(b.added, 2); assert_true(b.library); assert_nil(b.playlistId)
+    assert_eq(count(doc.library.tracks), 2)
+    for _, t in pairs(doc.library.tracks) do assert_true(t.webdav == true); assert_eq(t.album, "Music") end
+    assert_eq(count(doc.library.playlists), 1); assert_eq(#doc.library.playlists.TRASH.tracks, 2)   -- only "Unused" lists them
+    local v = webdav.view(doc)
+    assert_eq(v.browse.added, 2); assert_true(v.browse.library)   -- the page is told
+    -- a second time adds nothing
+    b = add({ url = BASE, library = true, now = 200 })
+    assert_eq(b.added, 0); assert_eq(count(doc.library.tracks), 2)
+    -- the same folder as a playlist then takes the two tracks already there
+    b = add({ url = BASE, title = "Nextcloud", now = 300 })
+    assert_eq(b.added, 2); assert_nil(b.library); assert_eq(count(doc.library.tracks), 2)
+    assert_eq(#doc.library.playlists[b.playlistId].tracks, 2)
+    assert_nil(doc.library.playlists.TRASH)   -- both are used now
+  end)
+
   it("add to an unknown playlist id fails cleanly", function()
     local doc = { config = CFG, webdav = { url = BASE, user = "alice", connected = true },
                   library = { playlists = {}, tracks = {}, tokens = {} } }

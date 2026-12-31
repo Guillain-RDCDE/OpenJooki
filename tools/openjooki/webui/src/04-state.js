@@ -62,6 +62,7 @@
   function trackTitle(id) { var tr = S.db.tracks[id]; if (!tr) return '?'; return cleanTitle(tr.title || tr.userFilename || id); }
   function trackSub(tr) {
     if (!tr) return '';
+    if (tr.webdav) return t('s_wd') + (tr.album ? ' · ' + tr.album : '');   // a music server's song: its folder
     if (tr.isUrl) return t('radio') + ' · ' + (tr.filename || '');
     var bits = [];
     if (tr.artist && tr.artist !== 'unknown') bits.push(tr.artist);

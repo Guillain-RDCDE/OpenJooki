@@ -7,6 +7,7 @@
 -- The login's password NEVER lives in the document or the state: it is written once to a curl config
 -- file on /data (files.write_text + webdav_cred_finalize, mode 600), and curl reads it with -K.
 -- Owns state.webdav = { url, user, connected, browse = { url, pending?, error?, folders, files } }
+-- After an add, browse also says { added, library?, playlistId?, add_error? }.
 -- (browse is in memory only; only { url, user, connected } is persisted next to audiocfg).
 local util = require("services.util")
 local upnp = require("services.upnp")   -- its XML unescape and the player's readable-MIME list
@@ -54,7 +55,8 @@ local function view(doc)
   local browse
   if b then
     browse = { url = b.url, pending = b.pending or nil, error = b.error,
-               folders = b.folders or {}, files = b.files or {} }
+               folders = b.folders or {}, files = b.files or {},
+               added = b.added, library = b.library, add_error = b.add_error }
   end
   return { url = w.url, user = w.user, connected = w.connected == true, browse = browse }
 end
@@ -203,23 +205,27 @@ function webdav.on_listed(doc, ev)
     local add = b.then_add
     local res, _, val = library.mutate(doc, { playlists = true, tracks = true }, function(lib)
       local pid = add.playlistId
-      if not pid then
+      if add.library then
+        pid = nil   -- into the library alone: no playlist is made or touched
+      elseif not pid then
         local id, e = library.ops.playlist_new(lib, { title = add.title or b.url }, add.now or 0)
         if not id then return nil, e end
         pid = id
       elseif not lib.playlists[pid] then
         return nil, { code = "not_found", field = "id", message = "unknown playlist" }
       end
-      local n = 0
+      local known, album, n = library.ops.webdav_known(lib), last_segment(b.url), 0
       for _, f in ipairs(parsed.files) do
-        if library.ops.add_webdav_track(lib, pid, f.name, f.url, (add.now or 0) + n) then n = n + 1 end
+        if library.ops.add_webdav_track(lib, pid, f.name, f.url, (add.now or 0) + n, album, known) then n = n + 1 end
       end
+      library.ops.rebuild_trash(lib)   -- "Unused" follows: songs in no playlist come in, songs now used go out
       return { playlistId = pid, added = n }
     end)
     local st = res and res.state or {}
     st.webdav = { url = base.url, user = base.user, connected = true, browse_seq = w.browse_seq,
                   browse = { url = b.url, folders = parsed.folders, files = parsed.files,
-                             added = val and val.added, playlistId = val and val.playlistId, add_error = (not res) or nil } }
+                             added = val and val.added, playlistId = val and val.playlistId,
+                             library = add.library, add_error = (not res) or nil } }
     if res and res.commands then for _, c in ipairs(res.commands) do cmds[#cmds + 1] = c end end
     return { state = st, commands = cmds }
   end
@@ -227,13 +233,16 @@ function webdav.on_listed(doc, ev)
   return { state = { webdav = base }, commands = cmds }
 end
 
--- add every playable file of a folder to a playlist (new or existing)
+-- add every playable file of a folder to a playlist (new or existing), or, with `library`, to the
+-- library alone: the songs are then offered to every playlist, one by one (#61)
 function webdav.on_add_folder(doc, p)
   p = p or {}
-  if type(p.title) ~= "string" and p.playlistId == nil then
+  local to_library = p.library == true
+  if not to_library and type(p.title) ~= "string" and p.playlistId == nil then
     return nil, { code = "invalid_argument", field = "title", message = "a playlist name or id is needed" }
   end
-  return start_list(doc, p.url or (doc.webdav or {}).url, { playlistId = p.playlistId, title = p.title, now = p.now })
+  return start_list(doc, p.url or (doc.webdav or {}).url,
+                    { playlistId = p.playlistId, title = p.title, now = p.now, library = to_library or nil })
 end
 
 -- ------------------------------------------------------------------ boot
@@ -260,7 +269,7 @@ webdav.S = {
   connect = { type = "object", required = { "url", "user", "password" }, additionalProperties = false,
               properties = { url = { type = "string", maxLength = 2048 }, user = { type = "string", maxLength = 256 }, password = { type = "string", maxLength = 256 } } },
   list = { type = "object", additionalProperties = false, properties = { url = { type = "string", maxLength = 2048 } } },
-  add = { type = "object", additionalProperties = false, properties = { url = { type = "string", maxLength = 2048 }, playlistId = { type = "string", maxLength = 64 }, title = { type = "string", maxLength = 200 } } },
+  add = { type = "object", additionalProperties = false, properties = { url = { type = "string", maxLength = 2048 }, playlistId = { type = "string", maxLength = 64 }, title = { type = "string", maxLength = 200 }, library = { type = "boolean" } } },
 }
 
 return webdav

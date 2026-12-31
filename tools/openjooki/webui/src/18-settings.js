@@ -324,7 +324,12 @@
       files.length && !b.pending ? h('button', { class: 'btn block primary', 'data-k': 'wdadd', onclick: function () {
         if (send('OJ_WEBDAV_ADD', { url: b.url, title: here }) !== false) toast(t('wd_adding'));
       } }, t('wd_add', files.length)) : null,
-      b.added ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdadded' }, t('wd_added', b.added)) : null,
+      // ... or to the library alone: each song is then offered to every playlist (#61)
+      files.length && !b.pending ? h('button', { class: 'btn block', 'data-k': 'wdlib', onclick: function () {
+        if (send('OJ_WEBDAV_ADD', { url: b.url, library: true }) !== false) toast(t('wd_adding'));
+      } }, t('wd_add_lib', files.length)) : null,
+      b.library && b.added != null ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdaddedlib' }, t('wd_added_lib', b.added))
+        : b.added ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdadded' }, t('wd_added', b.added)) : null,
       b.add_error ? h('p', { class: 'gfoot accent-text', 'data-k': 'wdadderr' }, t('wd_add_err')) : null,
       h('button', { class: 'btn block danger', 'data-k': 'wddisc', onclick: function () {
         confirmBox(t('wd_disc_q'), t('wd_disc_text'), t('wd_disc'), true).then(function (ok) { if (ok) send('OJ_WEBDAV_DISCONNECT', {}); });

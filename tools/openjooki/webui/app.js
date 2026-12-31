@@ -148,6 +148,8 @@
     wd_unreachable: 'Serveur injoignable ou identifiants refusés. Vérifie l’adresse et le mot de passe.',
     wd_empty: 'Aucun morceau ni dossier ici.',
     wd_add: function (n) { return 'Ajouter ' + n + (n > 1 ? ' morceaux' : ' morceau') + ' à une playlist'; },
+    wd_add_lib: function (n) { return 'Ajouter ' + n + (n > 1 ? ' morceaux' : ' morceau') + ' à la bibliothèque'; },
+    wd_added_lib: function (n) { return n ? n + (n > 1 ? ' morceaux ajoutés' : ' morceau ajouté') + ' à la bibliothèque.' : 'Déjà dans la bibliothèque.'; },
     wd_adding: 'Ajout en cours…',
     wd_added: function (n) { return n + (n > 1 ? ' morceaux ajoutés' : ' morceau ajouté') + ' à une nouvelle playlist.'; },
     wd_add_err: 'Impossible d’ajouter ce dossier. Réessaie.',
@@ -402,6 +404,8 @@
     wd_unreachable: 'Server unreachable or login refused. Check the address and the password.',
     wd_empty: 'No tracks or folders here.',
     wd_add: function (n) { return 'Add ' + n + (n > 1 ? ' tracks' : ' track') + ' to a playlist'; },
+    wd_add_lib: function (n) { return 'Add ' + n + (n > 1 ? ' tracks' : ' track') + ' to the library'; },
+    wd_added_lib: function (n) { return n ? n + (n > 1 ? ' tracks added' : ' track added') + ' to the library.' : 'Already in the library.'; },
     wd_adding: 'Adding…',
     wd_added: function (n) { return n + (n > 1 ? ' tracks added' : ' track added') + ' to a new playlist.'; },
     wd_add_err: 'Could not add this folder. Try again.',
@@ -620,6 +624,8 @@
     wd_unreachable: 'Server nicht erreichbar oder Anmeldung abgelehnt. Prüfe Adresse und Passwort.',
     wd_empty: 'Hier gibt es keine Titel oder Ordner.',
     wd_add: function (n) { return n + ' Titel zu einer Playlist hinzufügen'; },
+    wd_add_lib: function (n) { return n + ' Titel zur Mediathek hinzufügen'; },
+    wd_added_lib: function (n) { return n ? n + ' Titel zur Mediathek hinzugefügt.' : 'Schon in der Mediathek.'; },
     wd_adding: 'Wird hinzugefügt…',
     wd_added: function (n) { return n + ' Titel zu einer neuen Playlist hinzugefügt.'; },
     wd_add_err: 'Dieser Ordner konnte nicht hinzugefügt werden. Versuche es erneut.',
@@ -799,6 +805,8 @@
     wd_unreachable: 'Server onbereikbaar of aanmelding geweigerd. Controleer het adres en het wachtwoord.',
     wd_empty: 'Hier staan geen nummers of mappen.',
     wd_add: function (n) { return n + (n > 1 ? ' nummers' : ' nummer') + ' aan een afspeellijst toevoegen'; },
+    wd_add_lib: function (n) { return n + (n > 1 ? ' nummers' : ' nummer') + ' aan de bibliotheek toevoegen'; },
+    wd_added_lib: function (n) { return n ? n + (n > 1 ? ' nummers toegevoegd' : ' nummer toegevoegd') + ' aan de bibliotheek.' : 'Staat al in de bibliotheek.'; },
     wd_adding: 'Bezig met toevoegen…',
     wd_added: function (n) { return n + (n > 1 ? ' nummers toegevoegd' : ' nummer toegevoegd') + ' aan een nieuwe afspeellijst.'; },
     wd_add_err: 'Kan deze map niet toevoegen. Probeer opnieuw.',
@@ -1166,6 +1174,7 @@
   function trackTitle(id) { var tr = S.db.tracks[id]; if (!tr) return '?'; return cleanTitle(tr.title || tr.userFilename || id); }
   function trackSub(tr) {
     if (!tr) return '';
+    if (tr.webdav) return t('s_wd') + (tr.album ? ' · ' + tr.album : '');   // a music server's song: its folder
     if (tr.isUrl) return t('radio') + ' · ' + (tr.filename || '');
     var bits = [];
     if (tr.artist && tr.artist !== 'unknown') bits.push(tr.artist);
@@ -2695,7 +2704,7 @@
     var q = '', sel = {};
     var inPl = {};
     arr(p.tracks).forEach(function (x) { inPl[x] = true; });
-    function ids() { return filterSortTracks(Object.keys(S.db.tracks).filter(function (k) { return !S.db.tracks[k].isUrl; }), q); }
+    function ids() { return filterSortTracks(Object.keys(S.db.tracks).filter(function (k) { var tr = S.db.tracks[k]; return !tr.isUrl || tr.webdav; }), q); }   // files, and a music server's songs (#61)
     function count() { return Object.keys(sel).filter(function (k) { return sel[k] && S.db.tracks[k]; }).length; }
     function setSelected(k, v) {
       sel[k] = v;
@@ -2771,7 +2780,7 @@
       all.length ? h('ul', { class: 'card list' }, all.map(function (k) {
         var tr = S.db.tracks[k];
         var w = where[k];
-        return trackCheckRow(k, { track: k, checked: !!ui.sel[k], set: function (v) { ui.sel[k] = v; render(); }, title: (tr.isUrl ? '📻 ' : '') + trackTitle(k),
+        return trackCheckRow(k, { track: k, checked: !!ui.sel[k], set: function (v) { ui.sel[k] = v; render(); }, title: (tr.isUrl && !tr.webdav ? '📻 ' : '') + trackTitle(k),
           inner: h('div', { class: 'sub ellipsis' }, w ? t('in_playlists') + w.join(', ') : t('in_none')) });
       })) : h('div', { class: 'card empty' }, tab === 'unused' ? t('unused_empty') : t('library_empty')),
       chosen.length ? h('div', { class: 'card selbar' },
@@ -3779,7 +3788,12 @@
       files.length && !b.pending ? h('button', { class: 'btn block primary', 'data-k': 'wdadd', onclick: function () {
         if (send('OJ_WEBDAV_ADD', { url: b.url, title: here }) !== false) toast(t('wd_adding'));
       } }, t('wd_add', files.length)) : null,
-      b.added ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdadded' }, t('wd_added', b.added)) : null,
+      // ... or to the library alone: each song is then offered to every playlist (#61)
+      files.length && !b.pending ? h('button', { class: 'btn block', 'data-k': 'wdlib', onclick: function () {
+        if (send('OJ_WEBDAV_ADD', { url: b.url, library: true }) !== false) toast(t('wd_adding'));
+      } }, t('wd_add_lib', files.length)) : null,
+      b.library && b.added != null ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdaddedlib' }, t('wd_added_lib', b.added))
+        : b.added ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdadded' }, t('wd_added', b.added)) : null,
       b.add_error ? h('p', { class: 'gfoot accent-text', 'data-k': 'wdadderr' }, t('wd_add_err')) : null,
       h('button', { class: 'btn block danger', 'data-k': 'wddisc', onclick: function () {
         confirmBox(t('wd_disc_q'), t('wd_disc_text'), t('wd_disc'), true).then(function (ok) { if (ok) send('OJ_WEBDAV_DISCONNECT', {}); });

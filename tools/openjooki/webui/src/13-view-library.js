@@ -19,7 +19,7 @@
     var q = '', sel = {};
     var inPl = {};
     arr(p.tracks).forEach(function (x) { inPl[x] = true; });
-    function ids() { return filterSortTracks(Object.keys(S.db.tracks).filter(function (k) { return !S.db.tracks[k].isUrl; }), q); }
+    function ids() { return filterSortTracks(Object.keys(S.db.tracks).filter(function (k) { var tr = S.db.tracks[k]; return !tr.isUrl || tr.webdav; }), q); }   // files, and a music server's songs (#61)
     function count() { return Object.keys(sel).filter(function (k) { return sel[k] && S.db.tracks[k]; }).length; }
     function setSelected(k, v) {
       sel[k] = v;
@@ -95,7 +95,7 @@
       all.length ? h('ul', { class: 'card list' }, all.map(function (k) {
         var tr = S.db.tracks[k];
         var w = where[k];
-        return trackCheckRow(k, { track: k, checked: !!ui.sel[k], set: function (v) { ui.sel[k] = v; render(); }, title: (tr.isUrl ? '📻 ' : '') + trackTitle(k),
+        return trackCheckRow(k, { track: k, checked: !!ui.sel[k], set: function (v) { ui.sel[k] = v; render(); }, title: (tr.isUrl && !tr.webdav ? '📻 ' : '') + trackTitle(k),
           inner: h('div', { class: 'sub ellipsis' }, w ? t('in_playlists') + w.join(', ') : t('in_none')) });
       })) : h('div', { class: 'card empty' }, tab === 'unused' ? t('unused_empty') : t('library_empty')),
       chosen.length ? h('div', { class: 'card selbar' },

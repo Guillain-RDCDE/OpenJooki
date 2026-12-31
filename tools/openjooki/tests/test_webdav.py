@@ -7,12 +7,16 @@ A fake WebDAV server (http + Basic auth) stands in for Nextcloud. Over the real 
   - browses a sub-folder (another PROPFIND), keeping only the files the player can read,
   - adds a whole folder to a playlist: one WebDAV stream track per playable file,
   - plays a track: curl fetches it (again -K, over http) and the player reads it from the Jooki's own
-    web server (/relay/), exactly like the #50 relay but authenticated.
+    web server (/relay/), exactly like the #50 relay but authenticated,
+  - on the real page, puts a folder's songs in the library alone: no playlist is made, a second tap
+    adds nothing, the Library tab and "From the library" offer the song, and Unused deletes it.
 The password here has a quote and a backslash, so the -K file's escaping is checked by real curl.
   python3 test_webdav.py
 """
 import base64, http.server, json, os, re, threading, urllib.request
+from playwright.sync_api import sync_playwright
 import bench as B
+from jk import PAGE
 
 R = B.Results(); check = R.check
 HTTP = B.HTTP_PORT
@@ -97,7 +101,7 @@ PORT = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:%d/dav/Music" % PORT
 
-j = B.boot(seed=True)
+j = B.boot(seed=True, ui=True)
 audio_out = B.Spy("/j/audio/out/#")
 
 # --- W1 connect: a real curl PROPFIND proves the login, the browser fills
@@ -148,11 +152,69 @@ with urllib.request.urlopen(relay, timeout=30) as resp:
 check("W5 the relay serves the whole track (so curl's -K login worked through real curl)", got == TUNE, (len(got), len(TUNE)))
 check("W5 with its length and type", clen == str(len(TUNE)) and ctype == "audio/mpeg", (clen, ctype))
 
-# --- W6 disconnect: the account and the login file are cleared
+# --- W6 on the real page: a folder's songs go to the library alone (no playlist is made)
+def unused():
+    return (j.pls.get("TRASH") or {}).get("tracks") or []
+
+
+def deep_ids():
+    return [k for k, t in j.tracks.items() if t.get("webdav") and t.get("title") == "deep.ogg"]
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(args=["--no-sandbox"])
+    ctx = browser.new_context(locale="en-GB", timezone_id="UTC", viewport={"width": 375, "height": 812})
+    pg = ctx.new_page(); errors = []
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.goto(PAGE + "/#/settings/webdav"); pg.wait_for_selector("[data-k=wdcard]")
+    check("W6 the page says how many songs the folder gave to the playlist", pg.inner_text("[data-k=wdadded]") == "2 tracks added to a new playlist.", pg.inner_text("body"))
+    pg.click('[data-k^="wdf-"]')
+    pg.wait_for_function("() => (document.querySelector('[data-k=wdhere]') || {}).textContent === 'Sub' && !!document.querySelector('[data-k=wdlib]')")
+    check("W6 the page offers the library for this folder", pg.inner_text("[data-k=wdlib]") == "Add 1 track to the library", pg.inner_text("[data-k=wdlib]"))
+    before = set(j.pls) - {"TRASH"}
+    pg.click("[data-k=wdlib]")
+    tid = j.wait(lambda: (deep_ids() or [None])[0], 15, "deep.ogg in the library")
+    j.wait(lambda: tid in unused(), 10, "deep.ogg in Unused")
+    check("W6 the song is in the library, named by its file, its folder as the album",
+          j.tracks[tid].get("isUrl") and j.tracks[tid].get("album") == "Sub" and j.tracks[tid]["filename"].startswith(BASE), j.tracks[tid])
+    check("W6 no playlist was made for it: only Unused lists it",
+          not any(tid in (p.get("tracks") or []) for k, p in j.pls.items() if k != "TRASH") and set(j.pls) - {"TRASH"} == before, list(j.pls))
+    pg.wait_for_selector("[data-k=wdaddedlib]")
+    check("W6 the page says so", pg.inner_text("[data-k=wdaddedlib]") == "1 track added to the library.", pg.inner_text("[data-k=wdaddedlib]"))
+    pg.click("[data-k=wdlib]")
+    pg.wait_for_function("() => (document.querySelector('[data-k=wdaddedlib]') || {}).textContent === 'Already in the library.'")
+    check("W6 a second tap adds nothing: one address is one track", deep_ids() == [tid], deep_ids())
+
+    # --- W7 the Library tab lists it; a playlist takes it with "From the library"
+    pg.goto(PAGE + "/#/library"); pg.wait_for_selector('[data-track="%s"]' % tid)
+    row = pg.inner_text('[data-track="%s"]' % tid)
+    check("W7 the library lists it under its folder, in no playlist", "deep" in row and "Music server · Sub" in row and "In no playlist" in row, row)
+    pg.goto(PAGE + "/#/p/" + pid); pg.click("text=From the library")
+    pg.fill("[data-k=libq]", "deep"); pg.locator(".sheet li").first.click(); pg.click("[data-k=libadd]")
+    j.wait(lambda: tid in j.pls[pid]["tracks"], 10, "deep.ogg in the playlist")
+    j.wait(lambda: tid not in unused(), 10, "deep.ogg out of Unused")
+    check("W7 picked from the library, the same track joins the playlist", j.pls[pid]["tracks"][-1] == tid and deep_ids() == [tid], j.pls[pid]["tracks"])
+    for language, word in (("fr", "Ajouter 1 morceau à la bibliothèque"), ("nl", "1 nummer aan de bibliotheek toevoegen"), ("de", "1 Titel zur Mediathek hinzufügen")):
+        pg.evaluate("v => localStorage.setItem('oj.lang', v)", language)
+        pg.goto(PAGE + "/#/settings/webdav"); pg.reload(); pg.wait_for_selector("[data-k=wdlib]")
+        check("W7 " + language + ": translated, and fits a narrow phone",
+              pg.inner_text("[data-k=wdlib]") == word and pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth"), pg.inner_text("[data-k=wdlib]"))
+    check("W7 no browser errors", not errors, errors)
+    browser.close()
+
+# --- W8 taken off its playlist the song stays (a web radio would be forgotten); Unused deletes it, and no file
+j.send("PLAYLIST_UPDATE", {"playlist": {"id": pid, "tracks": [x for x in j.pls[pid]["tracks"] if x != tid]}})
+j.wait(lambda: tid in unused(), 10, "deep.ogg back in Unused")
+check("W8 taken off its playlist, the song stays in the library", tid in j.tracks and tid not in j.pls[pid]["tracks"], j.pls[pid]["tracks"])
+j.send("PLAYLIST_UPDATE", {"playlist": {"id": "TRASH", "tracks": [x for x in unused() if x != tid]}})
+j.wait(lambda: tid not in j.tracks, 10, "deep.ogg deleted")
+check("W8 deleted from Unused, it is gone, the playlist's songs untouched", not deep_ids() and len(j.pls[pid]["tracks"]) == 2, j.pls[pid]["tracks"])
+
+# --- W9 disconnect: the account and the login file are cleared
 j.send("OJ_WEBDAV_DISCONNECT", {})
 j.wait_state("webdav.connected", t=10, pred=lambda v: not v)
-check("W6 the account is forgotten", not j.get("webdav.url") and not j.get("webdav.connected"), j.get("webdav"))
-check("W6 the login file is emptied", (not os.path.exists(cred)) or open(cred).read() == "", cred)
+check("W9 the account is forgotten", not j.get("webdav.url") and not j.get("webdav.connected"), j.get("webdav"))
+check("W9 the login file is emptied", (not os.path.exists(cred)) or open(cred).read() == "", cred)
 
 srv.shutdown()
 audio_out.close()

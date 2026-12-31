@@ -291,7 +291,7 @@ H.OJ_PARENT_CLEAR = function(doc, p) return security.on_parent_clear(doc, { curr
 H.OJ_WEBDAV_CONNECT = function(doc, p) return webdav.on_connect(doc, { url = p.url, user = p.user, password = p.password }) end
 H.OJ_WEBDAV_DISCONNECT = function(doc) return webdav.on_disconnect(doc) end
 H.OJ_WEBDAV_LIST = function(doc, p) return webdav.on_list(doc, { url = p.url }) end
-H.OJ_WEBDAV_ADD = function(doc, p, ev) return webdav.on_add_folder(doc, { url = p.url, playlistId = p.playlistId, title = p.title, now = ev.wall or ev.now or 0 }) end
+H.OJ_WEBDAV_ADD = function(doc, p, ev) return webdav.on_add_folder(doc, { url = p.url, playlistId = p.playlistId, title = p.title, library = p.library, now = ev.wall or ev.now or 0 }) end
 
 -- Parent code (docs/adr/0007): when a code is set, the page must carry it to change
 -- anything (delete a playlist, change Wi-Fi, start an update, flip a switch...).

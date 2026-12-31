@@ -100,6 +100,8 @@
     wd_unreachable: 'Server nicht erreichbar oder Anmeldung abgelehnt. Prüfe Adresse und Passwort.',
     wd_empty: 'Hier gibt es keine Titel oder Ordner.',
     wd_add: function (n) { return n + ' Titel zu einer Playlist hinzufügen'; },
+    wd_add_lib: function (n) { return n + ' Titel zur Mediathek hinzufügen'; },
+    wd_added_lib: function (n) { return n ? n + ' Titel zur Mediathek hinzugefügt.' : 'Schon in der Mediathek.'; },
     wd_adding: 'Wird hinzugefügt…',
     wd_added: function (n) { return n + ' Titel zu einer neuen Playlist hinzugefügt.'; },
     wd_add_err: 'Dieser Ordner konnte nicht hinzugefügt werden. Versuche es erneut.',

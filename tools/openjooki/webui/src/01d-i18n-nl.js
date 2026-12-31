@@ -136,6 +136,8 @@
     wd_unreachable: 'Server onbereikbaar of aanmelding geweigerd. Controleer het adres en het wachtwoord.',
     wd_empty: 'Hier staan geen nummers of mappen.',
     wd_add: function (n) { return n + (n > 1 ? ' nummers' : ' nummer') + ' aan een afspeellijst toevoegen'; },
+    wd_add_lib: function (n) { return n + (n > 1 ? ' nummers' : ' nummer') + ' aan de bibliotheek toevoegen'; },
+    wd_added_lib: function (n) { return n ? n + (n > 1 ? ' nummers toegevoegd' : ' nummer toegevoegd') + ' aan de bibliotheek.' : 'Staat al in de bibliotheek.'; },
     wd_adding: 'Bezig met toevoegen…',
     wd_added: function (n) { return n + (n > 1 ? ' nummers toegevoegd' : ' nummer toegevoegd') + ' aan een nieuwe afspeellijst.'; },
     wd_add_err: 'Kan deze map niet toevoegen. Probeer opnieuw.',

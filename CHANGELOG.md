@@ -1,5 +1,11 @@
 # OpenJooki — Changelog
 
+## Next release
+- **Your server's songs in the library.** In *Settings → Music server*, a folder now has a second button: *Add … tracks to the library*. Its songs then sit in the *Library* tab, under their folder's name, and every playlist can take them one by one with *From the library*. So you can make a playlist with songs from several folders (#61, thank you scheuerbauer).
+- A song from your server is listed once, even if you add its folder again. Taken off its last playlist, it stays in the library, under *Unused*: delete it there if you no longer want it. Nothing is ever deleted on your server.
+- After *Add … tracks to a playlist*, the page now says how many songs were added. It said nothing before.
+- For the tinkerers: `OJ_WEBDAV_ADD { url, library: true }` / `webdav.add_folder`; a `webdav` track carries its folder's name as `album` and is no longer dropped with the orphan streams.
+
 ## OpenJooki 2.7.2 (31 December 2026) — Spotify music without a token
 - **Spotify music without a token.** Saving what Spotify plays asked for a character, always. *No token* is now the first choice: it just makes the playlist, which you start from the page or put on a character later. The button is now called *Save this playlist* (#70, thank you footstep86).
 

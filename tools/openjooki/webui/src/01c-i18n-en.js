@@ -136,6 +136,8 @@
     wd_unreachable: 'Server unreachable or login refused. Check the address and the password.',
     wd_empty: 'No tracks or folders here.',
     wd_add: function (n) { return 'Add ' + n + (n > 1 ? ' tracks' : ' track') + ' to a playlist'; },
+    wd_add_lib: function (n) { return 'Add ' + n + (n > 1 ? ' tracks' : ' track') + ' to the library'; },
+    wd_added_lib: function (n) { return n ? n + (n > 1 ? ' tracks added' : ' track added') + ' to the library.' : 'Already in the library.'; },
     wd_adding: 'Adding…',
     wd_added: function (n) { return n + (n > 1 ? ' tracks added' : ' track added') + ' to a new playlist.'; },
     wd_add_err: 'Could not add this folder. Try again.',

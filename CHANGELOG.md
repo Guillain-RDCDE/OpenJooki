@@ -1,6 +1,6 @@
 # OpenJooki — Changelog
 
-## Next release
+## OpenJooki 2.7.3 (31 December 2026) — Your server's songs in the library
 - **Your server's songs in the library.** In *Settings → Music server*, a folder now has a second button: *Add … tracks to the library*. Its songs then sit in the *Library* tab, under their folder's name, and every playlist can take them one by one with *From the library*. So you can make a playlist with songs from several folders (#61, thank you scheuerbauer).
 - A song from your server is listed once, even if you add its folder again. Taken off its last playlist, it stays in the library, under *Unused*: delete it there if you no longer want it. Nothing is ever deleted on your server.
 - After *Add … tracks to a playlist*, the page now says how many songs were added. It said nothing before.

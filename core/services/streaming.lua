@@ -537,7 +537,7 @@ function on_spotify(doc, ev)
     if active(doc, "SPOTIFY") then
       local was = doc.playback.now
       -- another context started from the phone is no longer the token's playlist: kept as it,
-      -- the page would offer no "Put on a character" and the resume tick would save its place
+      -- the page would offer no "Save this playlist" and the resume tick would save its place
       -- as the token's. It may be another character's playlist set to resume.
       local p = was.playlist and doc.library and doc.library.playlists[was.playlist]
       local uri = p and p.spotify and p.spotify.uri

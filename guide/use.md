@@ -206,10 +206,10 @@ the day: the music pauses and comes back.
   work.
 - **One sound at a time**: put a token on and Spotify pauses; press play on the phone and
   the token's music stops.
-- **Put your Spotify music on a character**: while it plays on the Jooki, tap the player at
-  the bottom of the page, then **Put on a character**. Afterwards the character plays that
-  music by itself, even without the phone. The Spotify account must stay connected to the
-  Jooki.
+- **Keep your Spotify music on the Jooki**: while it plays, tap the player at the bottom of
+  the page, then **Save this playlist**, and pick a character: it then plays that music by
+  itself, even without the phone. Or pick **No token**: the playlist waits on the page, and you
+  can put it on a character later. The Spotify account must stay connected to the Jooki.
 - **Pick up where it stopped**: take the character off and put it back, and its Spotify
   playlist starts from the beginning every time. Switch on *Pick up where it stopped*, on that
   playlist's page or on the character's sheet in **Tokens**, and it continues where it stopped

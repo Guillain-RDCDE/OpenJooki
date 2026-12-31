@@ -102,11 +102,11 @@ with sync_playwright() as p:
     pg.locator("[data-k=player] .info").click()
     try: pg.wait_for_selector("[data-k=spsave]", timeout=4000)
     except Exception: pass
-    check("SP8 the now-playing sheet offers 'Put on a character'", pg.locator("[data-k=spsave]").count() == 1, pg.locator(".np").inner_text() if pg.locator(".np").count() else "")
+    check("SP8 the now-playing sheet offers 'Save this playlist'", pg.locator("[data-k=spsave]").count() == 1, pg.locator(".np").inner_text() if pg.locator(".np").count() else "")
     pg.click("[data-k=spsave]")
     pg.wait_for_selector("[data-k=spname]")
     check("SP8 the name is what Spotify plays from", pg.input_value("[data-k=spname]") == "Peaceful Piano", pg.input_value("[data-k=spname]"))
-    check("SP8 'Save' waits for a character", pg.locator("[data-k=spsaveok]").is_disabled())
+    check("SP8 'Save' waits for a choice (a character, or no token)", pg.locator("[data-k=spsaveok]").is_disabled())
     pg.click(".sheet [data-char='Jooki.Whale']")
     moved = pg.locator(".sheet .banner").inner_text() if pg.locator(".sheet .banner").count() else ""
     check("SP8 taking a character already used says so", "Le carnaval des animaux" in moved, moved)
@@ -269,6 +269,49 @@ with sync_playwright() as p:
     daemon("set_cfg", {"shuffle_mode": 1, "repeat_mode": 2}); J.barrier()
     check("SP11 the app's shuffle and repeat leave the Jooki's own setting alone", J.get("audio.config.shuffle_mode") is False
           and J.get("audio.config.repeat_mode") == 0, J.get("audio.config"))
+
+    # SP17 (#70) saved with no token: just the playlist, on no character, and the page plays it
+    stars = {k: v.get("star") for k, v in J.pls.items()}
+    pg.goto(URL + "/#/"); pg.wait_for_selector(".pl[data-pl]")
+    pg.locator("[data-k=player] .info").click(); pg.wait_for_selector("[data-k=spsave]"); pg.click("[data-k=spsave]")
+    pg.wait_for_selector("[data-k=spname]")
+    first = pg.locator(".sheet .charopt").first
+    check("SP17 'No token' is the first choice, not chosen beforehand", first.get_attribute("data-char") == "none"
+          and first.inner_text().strip() == "Aucun jeton" and first.get_attribute("aria-pressed") == "false", first.inner_text())
+    check("SP17 'Save' waits for a choice", pg.locator("[data-k=spsaveok]").is_disabled())
+    pg.fill("[data-k=spname]", "Sans jeton")
+    check("SP17 ... a name alone is not enough", pg.locator("[data-k=spsaveok]").is_disabled())
+    pg.click(".sheet [data-char='none']")
+    check("SP17 'No token' chosen: 'Save' is ready", pg.locator(".sheet [data-char='none']").get_attribute("aria-pressed") == "true"
+          and pg.locator("[data-k=spsaveok]").is_enabled())
+    pg.fill("[data-k=spname]", ""); empty = pg.locator("[data-k=spsaveok]").is_disabled(); pg.fill("[data-k=spname]", "Sans jeton")
+    check("SP17 ... but not without a name", empty and pg.locator("[data-k=spsaveok]").is_enabled())
+    n = mark(); pg.click("[data-k=spsaveok]")
+    B.poll(lambda: since(n, "/j/spotify/output/save_preset"))
+    daemon("new_preset", "NO-TOKEN")
+    def bare(): return next(((k, v) for k, v in J.pls.items() if k not in stars), (None, None))
+    J.poll(lambda: bare()[0])
+    nid, npl = bare()
+    check("SP17 the playlist is there, on no character", npl and npl.get("title") == "Sans jeton" and not npl.get("star") and not npl.get("also")
+          and npl["spotify"].get("preset") == "NO-TOKEN".encode().hex().upper(), npl)
+    check("SP17 ... and no other playlist lost its character", {k: J.pls[k].get("star") for k in stars} == stars, J.pls)
+    try: pg.wait_for_function("id => location.hash === '#/p/' + encodeURIComponent(id)", arg=nid, timeout=5000)
+    except Exception: pass
+    toasts = pg.locator(".toast").all_inner_texts()
+    check("SP17 the page opens it and says it is in the playlists", pg.locator("[data-k=sphelp]").count() == 1
+          and any("Sans jeton" in x and "dans tes playlists" in x for x in toasts), (pg.url, toasts))
+    daemon("paused"); J.wait_state("audio.playback.state", "PAUSED")
+    n = mark(); pg.click("[data-k=spplay]")
+    B.poll(lambda: since(n, "/j/spotify/output/play_preset"))
+    got = since(n, "/j/spotify/output/play_preset")
+    check("SP17 the page plays it", got and got[0][1] == "NO-TOKEN", since(n, "/j/spotify/output/"))
+    daemon("playing"); J.wait_state("audio.playback.state", "PLAYING"); daemon("paused"); J.wait_state("audio.playback.state", "PAUSED")
+    # and put on a character afterwards, as any playlist
+    J.send("PLAYLIST_UPDATE", {"playlist": {"id": nid, "star": "Jooki.Dragon"}}); J.poll(lambda: J.pls[nid].get("star") == "Jooki.Dragon")
+    check("SP17 a character can be given later", J.pls[nid].get("star") == "Jooki.Dragon", J.pls[nid])
+    J.send("PLAYLIST_DELETE", {"playlistId": nid}); J.poll(lambda: nid not in J.pls)
+    for k, s in stars.items():
+        if s and J.pls[k].get("star") != s: J.send("PLAYLIST_UPDATE", {"playlist": {"id": k, "star": s}}); J.poll(lambda: J.pls[k].get("star") == s)
 
     # SP12 the Jooki's own Spotify account (19/10/2026, a parent's report): Spotify keeps only the first account that
     # sets the Jooki up; another one is a guest until the next restart. The page says which, and can change it.

@@ -103,7 +103,7 @@
           book || stream ? null : h('div', { class: 'toggles' },
             h('button', { class: 'toggle' + (md.shuffle ? ' on' : ''), 'aria-pressed': String(md.shuffle), 'data-k': 'npshuffle', onclick: function () { setMode('shuffle_mode', !md.shuffle); } }, icon('shuffle'), t('shuffle')),
             h('button', { class: 'toggle' + (rep ? ' on' : ''), 'aria-pressed': String(rep > 0), 'data-k': 'nprepeat', 'data-mode': String(rep), onclick: function () { setMode('repeat_mode', (rep + 1) % 3); } }, icon('repeat'), rep === 2 ? t('repeat_one') : t('repeat'))),
-          // Spotify started from the phone: offer to put it on a character
+          // Spotify started from the phone: offer to keep it as a playlist
           np.service === 'SPOTIFY' && !np.playlistId ? h('div', { class: 'actions', style: 'justify-content:center;margin-top:12px' },
             h('button', { class: 'btn primary', 'data-k': 'spsave', onclick: spotifySaveModal }, icon('plus'), t('sp_save'))) : null,
           S.bedtime.cfg.start !== undefined ? sleepPanel() : null,

@@ -148,25 +148,27 @@
     });
   }
 
-  // What Spotify plays on the Jooki, put on a character (1.x "preset", the Muuselabs app had it):
+  // What Spotify plays on the Jooki, kept as a playlist, on a character or with no token (#70) (1.x "preset", the Muuselabs app had it):
   // the Jooki asks Spotify for a preset of what plays, the core stores it in a new playlist.
   function spotifySaveModal() {
     var np = S.audio.nowPlaying;
-    var name = cleanTitle(np.source || np.track || '') || 'Spotify', chosen = null, saving = false;
+    var name = cleanTitle(np.source || np.track || '') || 'Spotify', chosen, saving = false;   // chosen: undefined = not yet, null = no token
     function save() {
       var v = name.trim();
-      if (!v || !chosen || saving) return;
+      if (!v || chosen === undefined || saving) return;
       saving = true; renderModal();
       var star = chosen, over = false;
       var wait = whenNewPlaylist(function (k) { return pls()[k] && pls()[k].spotify; }, 20000);
       wait.then(function (fresh) {
-        over = true; closeModal(); dropOwnPlaylist(star);
-        toast(t('sp_saved', charName(star), pls()[fresh].title || v));
+        over = true; closeModal();
+        var title = pls()[fresh].title || v;
+        if (star) dropOwnPlaylist(star);
+        toast(star ? t('sp_saved', charName(star), title) : t('sp_saved_none', title));
         go('#/p/' + encodeURIComponent(fresh));
       }, function () { over = true; saving = false; renderModal(); toast(t('sp_timeout'), 'error'); });
       // an error answer (Spotify paused meanwhile) comes as the usual toast; let the parent try again
       onCmdError = function () { if (over) return; over = true; wait.cancel(); saving = false; renderModal(); };
-      send('PLAYLIST_NEW_SPOTIFY', { title: v, star: star });
+      send('PLAYLIST_NEW_SPOTIFY', star ? { title: v, star: star } : { title: v });
     }
     openModal({
       autofocus: 'spname',
@@ -174,12 +176,12 @@
         var other = chosen ? playlistOfChar(chosen) : null;
         return [h('h3', null, t('sp_save_title')), h('p', { class: 'small muted' }, t('sp_save_help')),
           field(t('name'), { 'data-k': 'spname', maxlength: '100', value: name,
-              oninput: function (e) { name = e.target.value; var b = document.querySelector('[data-k="spsaveok"]'); if (b) b.disabled = !name.trim() || !chosen; } }),
+              oninput: function (e) { name = e.target.value; var b = document.querySelector('[data-k="spsaveok"]'); if (b) b.disabled = !name.trim() || chosen === undefined; } }),
           h('div', { class: 'small muted', style: 'margin:12px 0 6px' }, t('sp_pick_char')),
-          charGrid(chosen, null, function (id) { chosen = id; }, false),
+          charGrid(chosen, null, function (id) { chosen = id; }, true),
           other ? h('div', { class: 'banner', style: 'margin-top:12px' }, t('token_moved', other.title || '—')) : null,
           apartNote(chosen, null),
-          modalFoot(saving ? t('sp_saving') : t('save'), save, { k: 'spsaveok', disabled: saving || !name.trim() || !chosen })];
+          modalFoot(saving ? t('sp_saving') : t('save'), save, { k: 'spsaveok', disabled: saving || !name.trim() || chosen === undefined })];
       }
     });
   }

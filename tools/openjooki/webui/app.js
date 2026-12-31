@@ -120,9 +120,10 @@
     bt_air: 'Le Bluetooth est coupé pendant le mode avion.', bt_unnamed: 'Appareil sans nom',
     bt_known: 'Déjà utilisée : allumez-la simplement, pas besoin du mode appairage',
     nothing_playing: 'Rien en lecture', nothing_hint: 'Pose un jeton ou choisis une playlist',
-    sp_save: 'Mettre sur un personnage', sp_save_title: 'Mettre cette musique Spotify sur un personnage',
-    sp_save_help: 'Pose ensuite le personnage sur le Jooki : il relancera cette playlist Spotify, même sans le téléphone. Le compte Spotify doit rester connecté au Jooki.',
-    sp_pick_char: 'Choisis un personnage', sp_saving: 'Spotify enregistre…',
+    sp_save: 'Enregistrer cette playlist', sp_save_title: 'Enregistrer cette musique Spotify',
+    sp_save_help: 'Le Jooki en fait une playlist. Avec un personnage, il suffit de le poser pour la relancer, même sans le téléphone. Avec « Aucun jeton », tu la lances depuis cette page. Le compte Spotify doit rester connecté au Jooki.',
+    sp_pick_char: 'Choisis un personnage, ou « Aucun jeton »', sp_saving: 'Spotify enregistre…',
+    sp_saved_none: function (n) { return 'C\'est fait : « ' + n + ' » est dans tes playlists'; },
     sp_saved: function (c, n) { return 'C\'est fait : ' + c + ' lance « ' + n + ' »'; },
     sp_timeout: 'Spotify n\'a pas répondu. Relance la musique dans l\'appli Spotify et réessaie.',
     err_sp_not_playing: 'Lance d\'abord la musique sur le Jooki depuis l\'appli Spotify.',
@@ -373,9 +374,10 @@
     bt_air: 'Bluetooth is off during airplane mode.', bt_unnamed: 'Unnamed device',
     bt_known: 'Used before: just switch it on, no pairing mode needed',
     nothing_playing: 'Nothing playing', nothing_hint: 'Put a token or pick a playlist',
-    sp_save: 'Put on a character', sp_save_title: 'Put this Spotify music on a character',
-    sp_save_help: 'Then put the character on the Jooki: it plays this Spotify playlist again, even without the phone. The Spotify account must stay connected to the Jooki.',
-    sp_pick_char: 'Pick a character', sp_saving: 'Spotify is saving…',
+    sp_save: 'Save this playlist', sp_save_title: 'Save this Spotify music',
+    sp_save_help: 'The Jooki makes a playlist of it. On a character, just put the character on to play it again, even without the phone. With “No token”, you start it from this page. The Spotify account must stay connected to the Jooki.',
+    sp_pick_char: 'Pick a character, or “No token”', sp_saving: 'Spotify is saving…',
+    sp_saved_none: function (n) { return 'Done: “' + n + '” is in your playlists'; },
     sp_saved: function (c, n) { return 'Done: ' + c + ' plays “' + n + '”'; },
     sp_timeout: 'Spotify did not answer. Play the music again in the Spotify app and try again.',
     err_sp_not_playing: 'First play the music on the Jooki from the Spotify app.',
@@ -601,7 +603,8 @@
     bt_on: function (n) { return 'Tonausgabe über: ' + n; }, bt_on_help: 'Wenn der Lautsprecher ausgeht, spielt der Jooki selbst weiter. Beim nächsten Einschalten verbindet sich der Lautsprecher automatisch wieder.',
     bt_off_btn: 'Diesen Lautsprecher trennen', bt_off_q: 'Diesen Lautsprecher trennen?', bt_off_text: 'Der Ton wird wieder auf dem Jooki ausgegeben. Er verbindet sich nicht mehr automatisch mit diesem Lautsprecher.', bt_air: 'Bluetooth ist im Flugmodus ausgeschaltet.', bt_unnamed: 'Gerät ohne Namen', bt_known: 'Schon einmal verwendet: einfach einschalten, kein Kopplungsmodus nötig',
     nothing_playing: 'Keine Wiedergabe', nothing_hint: 'Figur aufstellen oder Wiedergabeliste wählen',
-    sp_save: 'Einer Figur zuweisen', sp_save_title: 'Diese Spotify-Musik einer Figur zuweisen', sp_save_help: 'Stelle die Figur danach auf den Jooki. Sie startet diese Spotify-Wiedergabeliste auch ohne Handy. Das Spotify-Konto muss mit dem Jooki verbunden bleiben.', sp_pick_char: 'Figur auswählen', sp_saving: 'Spotify speichert…',
+    sp_save: 'Wiedergabeliste speichern', sp_save_title: 'Diese Spotify-Musik speichern', sp_save_help: 'Der Jooki macht daraus eine Wiedergabeliste. Mit einer Figur startet sie, sobald du die Figur aufstellst, auch ohne Handy. Mit „Keine Figur“ startest du sie auf dieser Seite. Das Spotify-Konto muss mit dem Jooki verbunden bleiben.', sp_pick_char: 'Figur auswählen oder „Keine Figur“', sp_saving: 'Spotify speichert…',
+    sp_saved_none: function (n) { return 'Fertig: „' + n + '“ ist in deinen Wiedergabelisten'; },
     sp_saved: function (c, n) { return 'Fertig: ' + c + ' spielt „' + n + '“'; }, sp_timeout: 'Spotify hat nicht geantwortet. Starte die Musik erneut in der Spotify-App und versuche es noch einmal.', err_sp_not_playing: 'Spiele die Musik zuerst über die Spotify-App auf dem Jooki ab.',
     sp_resume: 'An der letzten Stelle weiterspielen', sp_resume_help: 'Stelle die Figur wieder auf: Die Wiedergabeliste läuft an der letzten Stelle weiter, einige Sekunden zurückgesetzt. Das gilt auch nach einer anderen Figur oder einem Neustart. Ausgeschaltet beginnt sie immer von vorn.', sp_playlist: 'Spotify-Wiedergabeliste', sp_playlist_help: 'Diese Wiedergabeliste kommt von Spotify. Dateien können nicht hinzugefügt werden. Zum Ändern die Musik in Spotify abspielen und der Figur erneut zuweisen.',
     s_sp: 'Spotify', sp_set: 'Eingerichtet', sp_unset: 'Nicht eingerichtet', sp_guest_v: 'Anderes Konto', sp_own_t: 'Spotify ist eingerichtet', sp_own: 'Figuren spielen über das eigene Konto des Jooki, auch nach einem Neustart.', sp_guest_t: 'Ein anderes Konto spielt gerade', sp_guest: 'Der Jooki spielt gerade für ein anderes Spotify-Konto. Nach dem nächsten Neustart verwendet er wieder sein eigenes Konto, auch für Figuren.',
@@ -768,9 +771,10 @@
     bt_air: 'Bluetooth staat uit tijdens de vliegtuigmodus.', bt_unnamed: 'Apparaat zonder naam',
     bt_known: 'Eerder gebruikt: gewoon aanzetten, koppelmodus is niet nodig',
     nothing_playing: 'Er speelt niets', nothing_hint: 'Zet een figuurtje neer of kies een afspeellijst',
-    sp_save: 'Op een figuurtje zetten', sp_save_title: 'Deze Spotify-muziek op een figuurtje zetten',
-    sp_save_help: 'Zet daarna het figuurtje op de Jooki: het speelt deze Spotify-afspeellijst weer af, ook zonder telefoon. Het Spotify-account moet met de Jooki verbonden blijven.',
-    sp_pick_char: 'Kies een figuurtje', sp_saving: 'Spotify slaat op…',
+    sp_save: 'Deze afspeellijst opslaan', sp_save_title: 'Deze Spotify-muziek opslaan',
+    sp_save_help: 'De Jooki maakt er een afspeellijst van. Met een figuurtje speel je ze weer af door het erop te zetten, ook zonder telefoon. Met “Geen figuurtje” start je ze vanaf deze pagina. Het Spotify-account moet met de Jooki verbonden blijven.',
+    sp_pick_char: 'Kies een figuurtje, of “Geen figuurtje”', sp_saving: 'Spotify slaat op…',
+    sp_saved_none: function (n) { return 'Klaar: “' + n + '” staat bij je afspeellijsten'; },
     sp_saved: function (c, n) { return 'Klaar: ' + c + ' speelt „' + n + '”'; },
     sp_timeout: 'Spotify antwoordde niet. Speel de muziek opnieuw af in de Spotify-app en probeer het nog eens.',
     err_sp_not_playing: 'Speel eerst de muziek op de Jooki af vanuit de Spotify-app.',
@@ -2403,25 +2407,27 @@
     });
   }
 
-  // What Spotify plays on the Jooki, put on a character (1.x "preset", the Muuselabs app had it):
+  // What Spotify plays on the Jooki, kept as a playlist, on a character or with no token (#70) (1.x "preset", the Muuselabs app had it):
   // the Jooki asks Spotify for a preset of what plays, the core stores it in a new playlist.
   function spotifySaveModal() {
     var np = S.audio.nowPlaying;
-    var name = cleanTitle(np.source || np.track || '') || 'Spotify', chosen = null, saving = false;
+    var name = cleanTitle(np.source || np.track || '') || 'Spotify', chosen, saving = false;   // chosen: undefined = not yet, null = no token
     function save() {
       var v = name.trim();
-      if (!v || !chosen || saving) return;
+      if (!v || chosen === undefined || saving) return;
       saving = true; renderModal();
       var star = chosen, over = false;
       var wait = whenNewPlaylist(function (k) { return pls()[k] && pls()[k].spotify; }, 20000);
       wait.then(function (fresh) {
-        over = true; closeModal(); dropOwnPlaylist(star);
-        toast(t('sp_saved', charName(star), pls()[fresh].title || v));
+        over = true; closeModal();
+        var title = pls()[fresh].title || v;
+        if (star) dropOwnPlaylist(star);
+        toast(star ? t('sp_saved', charName(star), title) : t('sp_saved_none', title));
         go('#/p/' + encodeURIComponent(fresh));
       }, function () { over = true; saving = false; renderModal(); toast(t('sp_timeout'), 'error'); });
       // an error answer (Spotify paused meanwhile) comes as the usual toast; let the parent try again
       onCmdError = function () { if (over) return; over = true; wait.cancel(); saving = false; renderModal(); };
-      send('PLAYLIST_NEW_SPOTIFY', { title: v, star: star });
+      send('PLAYLIST_NEW_SPOTIFY', star ? { title: v, star: star } : { title: v });
     }
     openModal({
       autofocus: 'spname',
@@ -2429,12 +2435,12 @@
         var other = chosen ? playlistOfChar(chosen) : null;
         return [h('h3', null, t('sp_save_title')), h('p', { class: 'small muted' }, t('sp_save_help')),
           field(t('name'), { 'data-k': 'spname', maxlength: '100', value: name,
-              oninput: function (e) { name = e.target.value; var b = document.querySelector('[data-k="spsaveok"]'); if (b) b.disabled = !name.trim() || !chosen; } }),
+              oninput: function (e) { name = e.target.value; var b = document.querySelector('[data-k="spsaveok"]'); if (b) b.disabled = !name.trim() || chosen === undefined; } }),
           h('div', { class: 'small muted', style: 'margin:12px 0 6px' }, t('sp_pick_char')),
-          charGrid(chosen, null, function (id) { chosen = id; }, false),
+          charGrid(chosen, null, function (id) { chosen = id; }, true),
           other ? h('div', { class: 'banner', style: 'margin-top:12px' }, t('token_moved', other.title || '—')) : null,
           apartNote(chosen, null),
-          modalFoot(saving ? t('sp_saving') : t('save'), save, { k: 'spsaveok', disabled: saving || !name.trim() || !chosen })];
+          modalFoot(saving ? t('sp_saving') : t('save'), save, { k: 'spsaveok', disabled: saving || !name.trim() || chosen === undefined })];
       }
     });
   }
@@ -4282,7 +4288,7 @@
           book || stream ? null : h('div', { class: 'toggles' },
             h('button', { class: 'toggle' + (md.shuffle ? ' on' : ''), 'aria-pressed': String(md.shuffle), 'data-k': 'npshuffle', onclick: function () { setMode('shuffle_mode', !md.shuffle); } }, icon('shuffle'), t('shuffle')),
             h('button', { class: 'toggle' + (rep ? ' on' : ''), 'aria-pressed': String(rep > 0), 'data-k': 'nprepeat', 'data-mode': String(rep), onclick: function () { setMode('repeat_mode', (rep + 1) % 3); } }, icon('repeat'), rep === 2 ? t('repeat_one') : t('repeat'))),
-          // Spotify started from the phone: offer to put it on a character
+          // Spotify started from the phone: offer to keep it as a playlist
           np.service === 'SPOTIFY' && !np.playlistId ? h('div', { class: 'actions', style: 'justify-content:center;margin-top:12px' },
             h('button', { class: 'btn primary', 'data-k': 'spsave', onclick: spotifySaveModal }, icon('plus'), t('sp_save'))) : null,
           S.bedtime.cfg.start !== undefined ? sleepPanel() : null,

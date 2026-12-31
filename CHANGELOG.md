@@ -1,5 +1,8 @@
 # OpenJooki — Changelog
 
+## Next release
+- **Spotify music without a token.** Saving what Spotify plays asked for a character, always. *No token* is now the first choice: it just makes the playlist, which you start from the page or put on a character later. The button is now called *Save this playlist* (#70, thank you footstep86).
+
 ## OpenJooki 2.7.1 (30 December 2026) — Updates that get there on a weak Wi-Fi
 - **Updates on a weak Wi-Fi.** An update could look stuck while downloading: when the connection went silent, the Jooki could wait up to twenty minutes before trying again. It now tries again after one minute, and keeps trying as long as something still arrives (#69, thank you joranwamelink-wq).
 - **An update started again goes on from where it stopped.** Switching the Jooki off in the middle of a download used to throw away what had already arrived.

@@ -105,6 +105,7 @@
     wd_adding: 'Wird hinzugefügt…',
     wd_added: function (n) { return n + ' Titel zu einer neuen Playlist hinzugefügt.'; },
     wd_add_err: 'Dieser Ordner konnte nicht hinzugefügt werden. Versuche es erneut.',
+    wd_new: 'Weiteren Server hinzufügen',
     wd_disc: 'Server trennen', wd_disc_q: 'Server trennen?',
     wd_disc_text: 'Der Jooki vergisst Adresse und Passwort. Bereits erstellte Playlists bleiben, aber ihre Titel können erst wieder abgespielt werden, wenn der Server erneut verbunden ist.',
     wd_why: 'Der Jooki behält Adresse und Passwort für sich und holt jeden Titel direkt von deinem Server, wenn er ihn abspielt.',

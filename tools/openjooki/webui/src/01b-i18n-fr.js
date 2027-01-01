@@ -141,6 +141,7 @@
     wd_adding: 'Ajout en cours…',
     wd_added: function (n) { return n + (n > 1 ? ' morceaux ajoutés' : ' morceau ajouté') + ' à une nouvelle playlist.'; },
     wd_add_err: 'Impossible d’ajouter ce dossier. Réessaie.',
+    wd_new: 'Ajouter un autre serveur',
     wd_disc: 'Déconnecter le serveur', wd_disc_q: 'Déconnecter le serveur ?',
     wd_disc_text: 'Le Jooki oublie l’adresse et le mot de passe. Les playlists déjà créées restent, mais leurs morceaux ne pourront plus être lus tant que le serveur n’est pas reconnecté.',
     wd_why: 'Le Jooki garde l’adresse et le mot de passe pour lui, et va chercher chaque morceau directement sur ton serveur quand il le joue.',

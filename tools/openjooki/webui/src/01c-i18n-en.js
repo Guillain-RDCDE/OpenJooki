@@ -141,6 +141,7 @@
     wd_adding: 'Adding…',
     wd_added: function (n) { return n + (n > 1 ? ' tracks added' : ' track added') + ' to a new playlist.'; },
     wd_add_err: 'Could not add this folder. Try again.',
+    wd_new: 'Add another server',
     wd_disc: 'Disconnect the server', wd_disc_q: 'Disconnect the server?',
     wd_disc_text: 'The Jooki forgets the address and the password. Playlists you already made stay, but their tracks can no longer play until the server is connected again.',
     wd_why: 'The Jooki keeps the address and password to itself, and fetches each track straight from your server when it plays it.',

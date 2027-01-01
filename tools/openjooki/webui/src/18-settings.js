@@ -183,7 +183,7 @@
         sRow({ icon: 'wifi', label: t('wifi'), value: w.ssid || '—', href: '#/settings/wifi', k: 'wifinav' }),
         typeof b.state === 'number' ? sRow({ icon: 'bt', label: t('s_bt'), value: con.mac ? (con.name || t('bt_unnamed')) : t('s_none'), href: '#/settings/bluetooth', k: 'btrow' }) : null,
         spOn() ? sRow({ icon: 'note', label: t('s_sp'), value: t(spGuest() ? 'sp_guest_v' : spSaved() ? 'sp_set' : 'sp_unset'), href: '#/settings/spotify', k: 'sprow' }) : null,
-        wdOn() ? sRow({ icon: 'globe', label: t('s_wd'), value: obj(S.webdav).connected ? wdHost(obj(S.webdav).url) : t('s_none'), href: '#/settings/webdav', k: 'wdrow' }) : null
+        wdOn() ? sRow({ icon: 'globe', label: t('s_wd'), value: obj(S.webdav).connected ? wdHost(obj(S.webdav).url) + (arr(obj(S.webdav).servers).length > 1 ? ' +' + (arr(obj(S.webdav).servers).length - 1) : '') : t('s_none'), href: '#/settings/webdav', k: 'wdrow' }) : null
       ]),
       sect(t('s_general'), [
         sRow({ icon: 'up', label: t('s_update'), value: avail ? t('s_avail', upd.latest) : upd.state === 'checked' ? t('s_uptodate') : '', vcls: avail ? 'acc' : 'good', href: '#/settings/update', k: 'updnav' }),
@@ -269,9 +269,11 @@
       } }, t('sp_change')) : null,
       h('p', { class: 'gfoot' }, t('sp_why'))];
   }
-  // A WebDAV / Nextcloud music server (#61), only on a core that offers it (state.webdav). Connect once
+  // WebDAV / Nextcloud music servers (#61), only on a core that offers it (state.webdav). Connect one
   // (address + login), browse the folders, add a whole folder to a playlist. The core fetches each song
   // itself WITH the login, through the relay; the page lists and never sees the password again.
+  // Several servers: state.webdav.servers, the one being browsed is state.webdav.url; ui.wdNew = the
+  // form is open for one more.
   function wdOn() { return S.webdav !== undefined; }
   function wdHost(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''); }
   function wdDec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
@@ -281,7 +283,7 @@
     return up.length < root.length ? root : up;
   }
   function wdConnectForm(w) {
-    if (ui.wdUrl === undefined) { ui.wdUrl = w.url || ''; ui.wdUser = w.user || ''; ui.wdPass = ''; }
+    if (ui.wdUrl === undefined) { ui.wdUrl = ui.wdUser = ui.wdPass = ''; }
     function field(k, type, ph, extra) {
       return h('label', { class: 'srow col' }, h('span', { class: 'lbl' }, h('span', { class: 'l1' }, t('wd_' + k))),
         h('input', Object.assign({ class: 'input', type: type, 'data-k': 'wd' + k, autocomplete: 'off', value: ui['wd' + k.charAt(0).toUpperCase() + k.slice(1)] || '', placeholder: ph || null,
@@ -290,7 +292,7 @@
     function connect() {
       var url = (ui.wdUrl || '').trim(), user = (ui.wdUser || '').trim();
       if (!/^https?:\/\/\S+$/.test(url) || !user || !ui.wdPass) { toast(t('wd_bad')); return; }
-      if (send('OJ_WEBDAV_CONNECT', { url: url, user: user, password: ui.wdPass }) !== false) { ui.wdPass = ''; toast(t('wd_connecting')); }
+      if (send('OJ_WEBDAV_CONNECT', { url: url, user: user, password: ui.wdPass }) !== false) { ui.wdPass = ''; ui.wdNew = false; toast(t('wd_connecting')); }
     }
     return [h('p', { class: 'gfoot', style: 'margin:0 16px 14px' }, t('wd_intro')),
       sGroup(null, [
@@ -299,12 +301,13 @@
         field('pass', 'password')
       ], t('wd_pass_help')),
       h('button', { class: 'btn block primary', 'data-k': 'wdconnect', onclick: connect }, t('wd_connect')),
+      ui.wdNew ? h('button', { class: 'btn block', 'data-k': 'wdcancel', onclick: function () { ui.wdNew = false; render(); } }, t('cancel')) : null,
       h('p', { class: 'gfoot' }, t('wd_why'))];
   }
   function wdPage() {
     if (!wdOn()) return null;
-    var w = obj(S.webdav);
-    if (!w.connected && !w.url) return wdConnectForm(w);
+    var w = obj(S.webdav), list = arr(w.servers);
+    if ((!w.connected && !w.url) || ui.wdNew) return wdConnectForm(w);
     var b = obj(w.browse), atRoot = !b.url || b.url === w.url, here = wdName(b.url || w.url);
     var folders = arr(b.folders), files = arr(b.files), rows = [];
     if (!atRoot) rows.push(sRow({ icon: 'up', label: t('wd_up'), nochev: true, k: 'wdup', disabled: b.pending ? 'disabled' : null,
@@ -317,6 +320,11 @@
     return [
       h('div', { class: 'statuscard', 'data-k': 'wdcard' }, h('div', { class: 'bigico green' }, icon('globe')),
         h('b', { 'data-k': 'wdstate' }, t('wd_connected')), h('p', null, wdHost(w.url) + (w.user ? ' · ' + w.user : ''))),
+      // several servers: each one a row, the one being browsed ticked; a tap opens another
+      list.length > 1 ? sGroup(null, list.map(function (s) {
+        return sRow({ icon: 'globe', label: wdHost(s.url), sub: s.user + ' · ' + wdName(s.url), check: s.url === w.url, nochev: true, k: 'wdsrv-' + s.id,
+          disabled: b.pending ? 'disabled' : null, onclick: function () { if (s.url !== w.url) send('OJ_WEBDAV_LIST', { url: s.url }); } });
+      }), null, 'wdservers') : null,
       h('div', { class: 'gtitle', 'data-k': 'wdhere' }, here),
       b.pending ? h('p', { class: 'gfoot', 'data-k': 'wdload' }, t('wd_loading'))
         : b.error ? h('p', { class: 'gfoot accent-text', 'data-k': 'wderr' }, t(b.error === 'timeout' ? 'wd_timeout' : 'wd_unreachable')) : null,
@@ -331,8 +339,13 @@
       b.library && b.added != null ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdaddedlib' }, t('wd_added_lib', b.added))
         : b.added ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdadded' }, t('wd_added', b.added)) : null,
       b.add_error ? h('p', { class: 'gfoot accent-text', 'data-k': 'wdadderr' }, t('wd_add_err')) : null,
+      list.length < 8 ? h('button', { class: 'btn block', 'data-k': 'wdnew', onclick: function () {
+        ui.wdUrl = ui.wdUser = ui.wdPass = ''; ui.wdNew = true; render();
+      } }, t('wd_new')) : null,
       h('button', { class: 'btn block danger', 'data-k': 'wddisc', onclick: function () {
-        confirmBox(t('wd_disc_q'), t('wd_disc_text'), t('wd_disc'), true).then(function (ok) { if (ok) send('OJ_WEBDAV_DISCONNECT', {}); });
+        var id = (list.filter(function (s) { return s.url === w.url; })[0] || {}).id;
+        confirmBox(t('wd_disc_q'), wdHost(w.url) + (w.user ? ' · ' + w.user : '') + '. ' + t('wd_disc_text'), t('wd_disc'), true)
+          .then(function (ok) { if (ok) send('OJ_WEBDAV_DISCONNECT', id ? { id: id } : {}); });
       } }, t('wd_disc')),
       h('p', { class: 'gfoot' }, t('wd_why'))];
   }

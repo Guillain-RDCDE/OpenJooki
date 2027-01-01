@@ -1,23 +1,35 @@
--- services.webdav: a WebDAV / Nextcloud music server the Jooki reads by itself (#61).
--- The parents connect their server once (address + login); the Jooki lists its folders (PROPFIND,
+-- services.webdav: the WebDAV / Nextcloud music servers the Jooki reads by itself (#61).
+-- The parents connect a server once (address + login), and as many as MAX_SERVERS of them: each has
+-- its own login file, and a song is fetched with the login of the server it lives on (cred_for).
+-- The Jooki lists a server's folders (PROPFIND,
 -- adapters.shell webdav_list) and a whole folder can be added to a playlist. Each song is then a
 -- stream track the Jooki pulls itself, with the login, through the relay (services.playback,
 -- adapters.shell relay_start with a curl config file). Off until an account is set.
 --
--- The login's password NEVER lives in the document or the state: it is written once to a curl config
+-- A login's password NEVER lives in the document or the state: it is written once to a curl config
 -- file on /data (files.write_text + webdav_cred_finalize, mode 600), and curl reads it with -K.
--- Owns state.webdav = { url, user, connected, browse = { url, pending?, error?, folders, files } }
+-- Owns state.webdav = { servers = { { id, url, user }... }, url, user, connected,
+--                       browse = { url, pending?, error?, folders, files } }
+-- url and user are those of the server being browsed (one of `servers`); connected = there is one.
 -- After an add, browse also says { added, library?, playlistId?, add_error? }.
--- (browse is in memory only; only { url, user, connected } is persisted next to audiocfg).
+-- (browse is in memory only; { servers, url, user, connected } is persisted next to audiocfg, where
+-- url / user / connected describe server "1", all a version before 2.7.4 knows about).
 local util = require("services.util")
 local upnp = require("services.upnp")   -- its XML unescape and the player's readable-MIME list
 local library = require("services.library")
 local webdav = {}
 
 local POLL_TRIES = 30   -- the listing's background curl has this many one-second polls to finish
+local MAX_SERVERS = 8
+webdav.MAX_SERVERS = MAX_SERVERS
 
 -- ------------------------------------------------------------------ paths and small checks
-local function cred_path(doc) return (doc.config or {}).webdav_cred_file or "/data/openjooki/webdav.conf" end
+-- a server's login file: server "1" has the file there has always been, the others their number in the name
+local function cred_path(doc, id)
+  local base = (doc.config or {}).webdav_cred_file or "/data/openjooki/webdav.conf"
+  if base == "" or id == nil or tostring(id) == "1" then return base end
+  return (base:gsub("%.conf$", "")) .. "-" .. tostring(id) .. ".conf"
+end
 webdav.cred_path = cred_path
 local function account_path(doc) return util.data_dir(doc) .. "/webdav.json" end
 webdav.account_path = account_path
@@ -48,6 +60,62 @@ local function is_playable(ctype, name)
 end
 webdav.is_playable = is_playable
 
+-- ------------------------------------------------------------------ the servers
+-- The list, clean: { id, url, user } each. An account saved before 2.7.4 has no list, only its one
+-- url and user: that is server "1", whose login file is the one already on the card.
+local function servers(w)
+  local out = {}
+  if type(w) ~= "table" then return out end
+  if type(w.servers) == "table" then
+    for _, s in ipairs(w.servers) do
+      if type(s) == "table" and is_url(s.url) and s.id ~= nil and #out < MAX_SERVERS then
+        out[#out + 1] = { id = tostring(s.id), url = s.url, user = s.user }
+      end
+    end
+  elseif is_url(w.url) then
+    out[1] = { id = "1", url = w.url, user = w.user }
+  end
+  return out
+end
+webdav.servers = servers
+
+-- The server an address belongs to: the one whose own address starts it (the longest wins, so two
+-- accounts of one Nextcloud each keep their songs), else the first on the same host.
+local function server_for(list, url)
+  if type(url) ~= "string" then return nil end
+  local best, same_host
+  for _, s in ipairs(list) do
+    if url:sub(1, #s.url) == s.url or url .. "/" == s.url then
+      if not best or #s.url > #best.url then best = s end
+    elseif not same_host and origin_of(s.url) == origin_of(url) then
+      same_host = s
+    end
+  end
+  return best or same_host
+end
+webdav.server_for = server_for
+
+-- the login file for a song's address (services.playback): its server's; a song whose server is gone
+-- gets server "1"'s file, as before there were several
+function webdav.cred_for(doc, url)
+  local s = server_for(servers(doc.webdav), url)
+  return cred_path(doc, s and s.id)
+end
+
+-- the server being browsed: the one state.webdav.url names, else the first
+local function current(w, list)
+  for _, s in ipairs(list) do if s.url == w.url then return s end end
+  return list[1]
+end
+
+-- state.webdav, whole: the list, the server being browsed (`active`, else the current one) and `browse`
+local function keep(w, browse, active, list)
+  list = list or servers(w)
+  local a = active or current(w, list)
+  if not a then return {} end
+  return { servers = list, url = a.url, user = a.user, connected = true, browse_seq = w.browse_seq, browse = browse }
+end
+
 -- ------------------------------------------------------------------ the public view (no password)
 local function view(doc)
   local w = doc.webdav or {}
@@ -58,12 +126,19 @@ local function view(doc)
                folders = b.folders or {}, files = b.files or {},
                added = b.added, library = b.library, add_error = b.add_error }
   end
-  return { url = w.url, user = w.user, connected = w.connected == true, browse = browse }
+  local list = servers(w)
+  return { url = w.url, user = w.user, connected = w.connected == true, browse = browse,
+           servers = #list > 0 and list or nil }
 end
 webdav.view = view
 
--- the account as persisted (only these three keys ever reach the card)
-local function account_doc(w) return { url = w.url, user = w.user, connected = w.connected == true } end
+-- the accounts as persisted (never a password). url / user / connected are server "1"'s: an older
+-- version put back on the Jooki reads only those, and server "1" is the one whose login file it knows.
+local function account_doc(list)
+  local first
+  for _, s in ipairs(list) do if s.id == "1" then first = s end end
+  return { servers = list, url = first and first.url, user = first and first.user, connected = first ~= nil }
+end
 
 -- ------------------------------------------------------------------ the curl config file (-K)
 -- curl reads `user = "name:password"`; a quote or backslash in the password is escaped for that parser.
@@ -128,47 +203,83 @@ function webdav.on_connect(doc, p)
   if type(p.user) ~= "string" or p.user == "" or #p.user > 256 then return nil, { code = "invalid_argument", field = "user", message = "invalid user" } end
   if type(p.password) ~= "string" or p.password == "" or #p.password > 256 then return nil, { code = "invalid_argument", field = "password", message = "invalid password" } end
   local url = p.url:gsub("/+$", "") .. "/"   -- a collection ends with a slash
+  local w = doc.webdav or {}
+  local list, server = servers(w), nil
+  for _, s in ipairs(list) do if s.url == url then server = s end end
+  if server then
+    server.user = p.user   -- the same address again: its login is replaced
+  else
+    if #list >= MAX_SERVERS then return nil, { code = "invalid_argument", field = "url", message = "too many servers" } end
+    local used, id = {}, 1
+    for _, s in ipairs(list) do used[s.id] = true end
+    while used[tostring(id)] do id = id + 1 end
+    server = { id = tostring(id), url = url, user = p.user }
+    list[#list + 1] = server
+  end
   -- `connected` means "an account is configured" (kept across reboots, like Spotify's saved account);
   -- a wrong address or login does not clear it, it shows as browse.error until the parents fix it.
-  local w = { url = url, user = p.user, connected = true }
   local cmds = {
-    { kind = "files.write_text", path = cred_path(doc), text = cred_text(p.user, p.password) },
-    { kind = "shell", action = "webdav_cred_finalize", args = { path = cred_path(doc) } },
-    { kind = "files.write", path = account_path(doc), doc = account_doc(w), version = 1 },
+    { kind = "files.write_text", path = cred_path(doc, server.id), text = cred_text(p.user, p.password) },
+    { kind = "shell", action = "webdav_cred_finalize", args = { path = cred_path(doc, server.id) } },
+    { kind = "files.write", path = account_path(doc), doc = account_doc(list), version = 1 },
     util.emit("webdav.list", { url = url }),   -- a first listing checks the login and fills the browser
   }
-  return { state = { webdav = { url = url, user = p.user, connected = true, browse = { url = url, pending = true } } }, commands = cmds }
+  return { state = { webdav = keep(w, { url = url, pending = true }, server, list) }, commands = cmds }
 end
 
-function webdav.on_disconnect(doc)
+-- forget one server (`id`; without one, the server being browsed): its login file is emptied. The
+-- others stay, and the first of them is the one browsed next.
+function webdav.on_disconnect(doc, p)
+  local w = doc.webdav or {}
+  local list = servers(w)
+  local id = (p or {}).id
+  if id == nil then id = (current(w, list) or {}).id end
+  local left, gone = {}, nil
+  for _, s in ipairs(list) do
+    if s.id == tostring(id) then gone = s else left[#left + 1] = s end
+  end
+  if not gone and #list > 0 then return nil, { code = "not_found", field = "id", message = "unknown server" } end
   local cmds = {
-    { kind = "files.write_text", path = cred_path(doc), text = "" },
-    { kind = "files.remove", path = account_path(doc) },
+    { kind = "files.write_text", path = cred_path(doc, gone and gone.id), text = "" },
     { kind = "timer.cancel", name = "webdav.poll" },
   }
-  return { state = { webdav = {} }, commands = cmds }
+  if #left == 0 then
+    cmds[#cmds + 1] = { kind = "files.remove", path = account_path(doc) }
+    return { state = { webdav = {} }, commands = cmds }
+  end
+  cmds[#cmds + 1] = { kind = "files.write", path = account_path(doc), doc = account_doc(left), version = 1 }
+  -- the server being browsed stays if it is not the one leaving
+  local nxt = (gone.url ~= w.url and current(w, left)) or left[1]
+  cmds[#cmds + 1] = util.emit("webdav.list", { url = nxt.url })
+  return { state = { webdav = keep(w, { url = nxt.url, pending = true }, nxt, left) }, commands = cmds }
 end
 
 -- ------------------------------------------------------------------ browse a folder (async PROPFIND)
--- The URL must belong to the connected account's server (no reaching other hosts). `then_add` carries a
--- playlist to fill once the listing comes back (used by add_folder).
+-- The URL must belong to one of the connected servers (no reaching other hosts), and that server
+-- becomes the one being browsed: its login is the one sent. `then_add` carries a playlist to fill
+-- once the listing comes back (used by add_folder).
 local function start_list(doc, url, then_add)
   local w = doc.webdav or {}
-  if not w.url then return nil, { code = "unavailable", field = "", message = "no server connected" } end
-  if not is_url(url) or origin_of(url) ~= origin_of(w.url) then
+  local list = servers(w)
+  if #list == 0 then return nil, { code = "unavailable", field = "", message = "no server connected" } end
+  if url == nil then url = current(w, list).url end
+  local server = is_url(url) and server_for(list, url) or nil
+  if not server then
     return nil, { code = "invalid_argument", field = "url", message = "address not on this server" }
   end
   local seq = ((tonumber(w.browse_seq) or 0) % 1000000000) + 1
   local browse = { url = url, pending = true, seq = seq, tries = 0, then_add = then_add }
   local cmds = {
-    { kind = "shell", action = "webdav_list", args = { url = url, cred = cred_path(doc), out = list_out(doc, seq) } },
+    { kind = "shell", action = "webdav_list", args = { url = url, cred = cred_path(doc, server.id), out = list_out(doc, seq) } },
     { kind = "timer.every", name = "webdav.poll", seconds = 1 },
   }
-  return { state = { webdav = { url = w.url, user = w.user, connected = w.connected, browse_seq = seq, browse = browse } }, commands = cmds }
+  local st = keep(w, browse, server, list)
+  st.browse_seq = seq
+  return { state = { webdav = st }, commands = cmds }
 end
 
 function webdav.on_list(doc, p)
-  return start_list(doc, (p or {}).url or (doc.webdav or {}).url)
+  return start_list(doc, (p or {}).url)
 end
 
 -- the poll timer: read the listing file; parse it when the background curl has written it
@@ -178,11 +289,10 @@ function webdav.on_poll(doc)
   if not b or not b.pending then return { commands = { { kind = "timer.cancel", name = "webdav.poll" } } } end
   if (tonumber(b.tries) or 0) >= POLL_TRIES then
     local nb = util.copy(b); nb.pending = nil; nb.error = "timeout"; nb.then_add = nil
-    return { state = { webdav = { url = w.url, user = w.user, connected = w.connected, browse_seq = w.browse_seq, browse = nb } },
-             commands = { { kind = "timer.cancel", name = "webdav.poll" } } }
+    return { state = { webdav = keep(w, nb) }, commands = { { kind = "timer.cancel", name = "webdav.poll" } } }
   end
   local nb = util.copy(b); nb.tries = (tonumber(b.tries) or 0) + 1
-  return { state = { webdav = { url = w.url, user = w.user, connected = w.connected, browse_seq = w.browse_seq, browse = nb } },
+  return { state = { webdav = keep(w, nb) },
            commands = { { kind = "files.read_text", path = list_out(doc, b.seq), reply = "webdav.listed", ref = b.seq } } }
 end
 
@@ -196,10 +306,8 @@ function webdav.on_listed(doc, ev)
   local cmds = { { kind = "timer.cancel", name = "webdav.poll" }, { kind = "files.remove", path = list_out(doc, b.seq) } }
   local parsed = webdav.parse(text, b.url)
   if not parsed then
-    local nb = { url = b.url, error = "unreachable" }
-    return { state = { webdav = { url = w.url, user = w.user, connected = w.connected, browse_seq = w.browse_seq, browse = nb } }, commands = cmds }
+    return { state = { webdav = keep(w, { url = b.url, error = "unreachable" }) }, commands = cmds }
   end
-  local base = { url = w.url, user = w.user, connected = true, browse_seq = w.browse_seq }
   if b.then_add then
     -- add_folder: turn the folder's playable files into stream tracks on a playlist
     local add = b.then_add
@@ -222,15 +330,13 @@ function webdav.on_listed(doc, ev)
       return { playlistId = pid, added = n }
     end)
     local st = res and res.state or {}
-    st.webdav = { url = base.url, user = base.user, connected = true, browse_seq = w.browse_seq,
-                  browse = { url = b.url, folders = parsed.folders, files = parsed.files,
-                             added = val and val.added, playlistId = val and val.playlistId,
-                             library = add.library, add_error = (not res) or nil } }
+    st.webdav = keep(w, { url = b.url, folders = parsed.folders, files = parsed.files,
+                          added = val and val.added, playlistId = val and val.playlistId,
+                          library = add.library, add_error = (not res) or nil })
     if res and res.commands then for _, c in ipairs(res.commands) do cmds[#cmds + 1] = c end end
     return { state = st, commands = cmds }
   end
-  base.browse = { url = b.url, folders = parsed.folders, files = parsed.files }
-  return { state = { webdav = base }, commands = cmds }
+  return { state = { webdav = keep(w, { url = b.url, folders = parsed.folders, files = parsed.files }) }, commands = cmds }
 end
 
 -- add every playable file of a folder to a playlist (new or existing), or, with `library`, to the
@@ -241,15 +347,18 @@ function webdav.on_add_folder(doc, p)
   if not to_library and type(p.title) ~= "string" and p.playlistId == nil then
     return nil, { code = "invalid_argument", field = "title", message = "a playlist name or id is needed" }
   end
-  return start_list(doc, p.url or (doc.webdav or {}).url,
+  return start_list(doc, p.url,
                     { playlistId = p.playlistId, title = p.title, now = p.now, library = to_library or nil })
 end
 
 -- ------------------------------------------------------------------ boot
-function webdav.on_boot(doc)
-  local w = doc.webdav
-  if not w or not w.url then return nil end
-  return { state = { webdav = { url = w.url, user = w.user, connected = w.connected == true } } }
+-- The boot event carries what the card holds (main reads webdav.json; handlers do no I/O): the list,
+-- or the one account of a version before 2.7.4 (-> server "1"). Until 2.7.4 this read the document,
+-- empty at boot: after a restart the songs still played, but the page asked for the server again.
+function webdav.on_boot(_, ev)
+  local w = (ev or {}).webdav
+  if type(w) ~= "table" or #servers(w) == 0 then return nil end
+  return { state = { webdav = keep({ servers = w.servers, url = w.url, user = w.user }) } }
 end
 
 -- ------------------------------------------------------------------ install
@@ -259,7 +368,7 @@ function webdav.install(api, dispatch)
   dispatch.on_timer("webdav.poll", "webdav", webdav.on_poll)
   dispatch.on("webdav.listed", "webdav", webdav.on_listed)
   api.command("webdav.connect", webdav.S.connect, function(doc, p) return webdav.on_connect(doc, p) end)
-  api.command("webdav.disconnect", nil, function(doc) return webdav.on_disconnect(doc) end)
+  api.command("webdav.disconnect", webdav.S.disconnect, function(doc, p) return webdav.on_disconnect(doc, p) end)
   api.command("webdav.list", webdav.S.list, function(doc, p) return webdav.on_list(doc, p) end)
   api.command("webdav.add_folder", webdav.S.add, function(doc, p, ev) p = util.copy(p or {}); p.now = ev.wall or ev.now or 0; return webdav.on_add_folder(doc, p) end)
 end
@@ -268,6 +377,7 @@ end
 webdav.S = {
   connect = { type = "object", required = { "url", "user", "password" }, additionalProperties = false,
               properties = { url = { type = "string", maxLength = 2048 }, user = { type = "string", maxLength = 256 }, password = { type = "string", maxLength = 256 } } },
+  disconnect = { type = "object", additionalProperties = false, properties = { id = { type = "string", maxLength = 8 } } },
   list = { type = "object", additionalProperties = false, properties = { url = { type = "string", maxLength = 2048 } } },
   add = { type = "object", additionalProperties = false, properties = { url = { type = "string", maxLength = 2048 }, playlistId = { type = "string", maxLength = 64 }, title = { type = "string", maxLength = 200 }, library = { type = "boolean" } } },
 }

@@ -153,6 +153,7 @@
     wd_adding: 'Ajout en cours…',
     wd_added: function (n) { return n + (n > 1 ? ' morceaux ajoutés' : ' morceau ajouté') + ' à une nouvelle playlist.'; },
     wd_add_err: 'Impossible d’ajouter ce dossier. Réessaie.',
+    wd_new: 'Ajouter un autre serveur',
     wd_disc: 'Déconnecter le serveur', wd_disc_q: 'Déconnecter le serveur ?',
     wd_disc_text: 'Le Jooki oublie l’adresse et le mot de passe. Les playlists déjà créées restent, mais leurs morceaux ne pourront plus être lus tant que le serveur n’est pas reconnecté.',
     wd_why: 'Le Jooki garde l’adresse et le mot de passe pour lui, et va chercher chaque morceau directement sur ton serveur quand il le joue.',
@@ -409,6 +410,7 @@
     wd_adding: 'Adding…',
     wd_added: function (n) { return n + (n > 1 ? ' tracks added' : ' track added') + ' to a new playlist.'; },
     wd_add_err: 'Could not add this folder. Try again.',
+    wd_new: 'Add another server',
     wd_disc: 'Disconnect the server', wd_disc_q: 'Disconnect the server?',
     wd_disc_text: 'The Jooki forgets the address and the password. Playlists you already made stay, but their tracks can no longer play until the server is connected again.',
     wd_why: 'The Jooki keeps the address and password to itself, and fetches each track straight from your server when it plays it.',
@@ -629,6 +631,7 @@
     wd_adding: 'Wird hinzugefügt…',
     wd_added: function (n) { return n + ' Titel zu einer neuen Playlist hinzugefügt.'; },
     wd_add_err: 'Dieser Ordner konnte nicht hinzugefügt werden. Versuche es erneut.',
+    wd_new: 'Weiteren Server hinzufügen',
     wd_disc: 'Server trennen', wd_disc_q: 'Server trennen?',
     wd_disc_text: 'Der Jooki vergisst Adresse und Passwort. Bereits erstellte Playlists bleiben, aber ihre Titel können erst wieder abgespielt werden, wenn der Server erneut verbunden ist.',
     wd_why: 'Der Jooki behält Adresse und Passwort für sich und holt jeden Titel direkt von deinem Server, wenn er ihn abspielt.',
@@ -810,6 +813,7 @@
     wd_adding: 'Bezig met toevoegen…',
     wd_added: function (n) { return n + (n > 1 ? ' nummers toegevoegd' : ' nummer toegevoegd') + ' aan een nieuwe afspeellijst.'; },
     wd_add_err: 'Kan deze map niet toevoegen. Probeer opnieuw.',
+    wd_new: 'Nog een server toevoegen',
     wd_disc: 'Server loskoppelen', wd_disc_q: 'Server loskoppelen?',
     wd_disc_text: 'De Jooki vergeet het adres en het wachtwoord. Al gemaakte afspeellijsten blijven, maar hun nummers kunnen pas weer afspelen als de server opnieuw is verbonden.',
     wd_why: 'De Jooki houdt het adres en wachtwoord voor zich en haalt elk nummer rechtstreeks van je server wanneer het speelt.',
@@ -2256,12 +2260,13 @@
   function goBack() {
     // the music server's folders are one address: there, one step back is the folder above
     var w = obj(S.webdav), url = obj(w.browse).url;
+    if (location.hash === '#/settings/webdav' && ui.wdNew) { ui.wdNew = false; render(); return true; }   // the form for one more server: back closes it
     if (location.hash === '#/settings/webdav' && url && url !== w.url) { send('OJ_WEBDAV_LIST', { url: wdParent(url, w.url) }); return true; }
     if (!depth) return false;
     history.back();
     return true;
   }
-  window.addEventListener('hashchange', function () { ui.sel = {}; ui.search = ''; ui.editTitle = null; ui.ordering = false; ui.addr = undefined; ui.addrBad = false; window.scrollTo(0, 0); render(); });
+  window.addEventListener('hashchange', function () { ui.sel = {}; ui.search = ''; ui.editTitle = null; ui.ordering = false; ui.addr = undefined; ui.addrBad = false; ui.wdNew = false; window.scrollTo(0, 0); render(); });
 
   /* ------------------------------------------------------------------ UI state */
   var ui = { search: '', sel: {}, editTitle: null, dragging: false, ordering: false };
@@ -3647,7 +3652,7 @@
         sRow({ icon: 'wifi', label: t('wifi'), value: w.ssid || '—', href: '#/settings/wifi', k: 'wifinav' }),
         typeof b.state === 'number' ? sRow({ icon: 'bt', label: t('s_bt'), value: con.mac ? (con.name || t('bt_unnamed')) : t('s_none'), href: '#/settings/bluetooth', k: 'btrow' }) : null,
         spOn() ? sRow({ icon: 'note', label: t('s_sp'), value: t(spGuest() ? 'sp_guest_v' : spSaved() ? 'sp_set' : 'sp_unset'), href: '#/settings/spotify', k: 'sprow' }) : null,
-        wdOn() ? sRow({ icon: 'globe', label: t('s_wd'), value: obj(S.webdav).connected ? wdHost(obj(S.webdav).url) : t('s_none'), href: '#/settings/webdav', k: 'wdrow' }) : null
+        wdOn() ? sRow({ icon: 'globe', label: t('s_wd'), value: obj(S.webdav).connected ? wdHost(obj(S.webdav).url) + (arr(obj(S.webdav).servers).length > 1 ? ' +' + (arr(obj(S.webdav).servers).length - 1) : '') : t('s_none'), href: '#/settings/webdav', k: 'wdrow' }) : null
       ]),
       sect(t('s_general'), [
         sRow({ icon: 'up', label: t('s_update'), value: avail ? t('s_avail', upd.latest) : upd.state === 'checked' ? t('s_uptodate') : '', vcls: avail ? 'acc' : 'good', href: '#/settings/update', k: 'updnav' }),
@@ -3733,9 +3738,11 @@
       } }, t('sp_change')) : null,
       h('p', { class: 'gfoot' }, t('sp_why'))];
   }
-  // A WebDAV / Nextcloud music server (#61), only on a core that offers it (state.webdav). Connect once
+  // WebDAV / Nextcloud music servers (#61), only on a core that offers it (state.webdav). Connect one
   // (address + login), browse the folders, add a whole folder to a playlist. The core fetches each song
   // itself WITH the login, through the relay; the page lists and never sees the password again.
+  // Several servers: state.webdav.servers, the one being browsed is state.webdav.url; ui.wdNew = the
+  // form is open for one more.
   function wdOn() { return S.webdav !== undefined; }
   function wdHost(u) { return String(u || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''); }
   function wdDec(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
@@ -3745,7 +3752,7 @@
     return up.length < root.length ? root : up;
   }
   function wdConnectForm(w) {
-    if (ui.wdUrl === undefined) { ui.wdUrl = w.url || ''; ui.wdUser = w.user || ''; ui.wdPass = ''; }
+    if (ui.wdUrl === undefined) { ui.wdUrl = ui.wdUser = ui.wdPass = ''; }
     function field(k, type, ph, extra) {
       return h('label', { class: 'srow col' }, h('span', { class: 'lbl' }, h('span', { class: 'l1' }, t('wd_' + k))),
         h('input', Object.assign({ class: 'input', type: type, 'data-k': 'wd' + k, autocomplete: 'off', value: ui['wd' + k.charAt(0).toUpperCase() + k.slice(1)] || '', placeholder: ph || null,
@@ -3754,7 +3761,7 @@
     function connect() {
       var url = (ui.wdUrl || '').trim(), user = (ui.wdUser || '').trim();
       if (!/^https?:\/\/\S+$/.test(url) || !user || !ui.wdPass) { toast(t('wd_bad')); return; }
-      if (send('OJ_WEBDAV_CONNECT', { url: url, user: user, password: ui.wdPass }) !== false) { ui.wdPass = ''; toast(t('wd_connecting')); }
+      if (send('OJ_WEBDAV_CONNECT', { url: url, user: user, password: ui.wdPass }) !== false) { ui.wdPass = ''; ui.wdNew = false; toast(t('wd_connecting')); }
     }
     return [h('p', { class: 'gfoot', style: 'margin:0 16px 14px' }, t('wd_intro')),
       sGroup(null, [
@@ -3763,12 +3770,13 @@
         field('pass', 'password')
       ], t('wd_pass_help')),
       h('button', { class: 'btn block primary', 'data-k': 'wdconnect', onclick: connect }, t('wd_connect')),
+      ui.wdNew ? h('button', { class: 'btn block', 'data-k': 'wdcancel', onclick: function () { ui.wdNew = false; render(); } }, t('cancel')) : null,
       h('p', { class: 'gfoot' }, t('wd_why'))];
   }
   function wdPage() {
     if (!wdOn()) return null;
-    var w = obj(S.webdav);
-    if (!w.connected && !w.url) return wdConnectForm(w);
+    var w = obj(S.webdav), list = arr(w.servers);
+    if ((!w.connected && !w.url) || ui.wdNew) return wdConnectForm(w);
     var b = obj(w.browse), atRoot = !b.url || b.url === w.url, here = wdName(b.url || w.url);
     var folders = arr(b.folders), files = arr(b.files), rows = [];
     if (!atRoot) rows.push(sRow({ icon: 'up', label: t('wd_up'), nochev: true, k: 'wdup', disabled: b.pending ? 'disabled' : null,
@@ -3781,6 +3789,11 @@
     return [
       h('div', { class: 'statuscard', 'data-k': 'wdcard' }, h('div', { class: 'bigico green' }, icon('globe')),
         h('b', { 'data-k': 'wdstate' }, t('wd_connected')), h('p', null, wdHost(w.url) + (w.user ? ' · ' + w.user : ''))),
+      // several servers: each one a row, the one being browsed ticked; a tap opens another
+      list.length > 1 ? sGroup(null, list.map(function (s) {
+        return sRow({ icon: 'globe', label: wdHost(s.url), sub: s.user + ' · ' + wdName(s.url), check: s.url === w.url, nochev: true, k: 'wdsrv-' + s.id,
+          disabled: b.pending ? 'disabled' : null, onclick: function () { if (s.url !== w.url) send('OJ_WEBDAV_LIST', { url: s.url }); } });
+      }), null, 'wdservers') : null,
       h('div', { class: 'gtitle', 'data-k': 'wdhere' }, here),
       b.pending ? h('p', { class: 'gfoot', 'data-k': 'wdload' }, t('wd_loading'))
         : b.error ? h('p', { class: 'gfoot accent-text', 'data-k': 'wderr' }, t(b.error === 'timeout' ? 'wd_timeout' : 'wd_unreachable')) : null,
@@ -3795,8 +3808,13 @@
       b.library && b.added != null ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdaddedlib' }, t('wd_added_lib', b.added))
         : b.added ? h('p', { class: 'gfoot ok-text', 'data-k': 'wdadded' }, t('wd_added', b.added)) : null,
       b.add_error ? h('p', { class: 'gfoot accent-text', 'data-k': 'wdadderr' }, t('wd_add_err')) : null,
+      list.length < 8 ? h('button', { class: 'btn block', 'data-k': 'wdnew', onclick: function () {
+        ui.wdUrl = ui.wdUser = ui.wdPass = ''; ui.wdNew = true; render();
+      } }, t('wd_new')) : null,
       h('button', { class: 'btn block danger', 'data-k': 'wddisc', onclick: function () {
-        confirmBox(t('wd_disc_q'), t('wd_disc_text'), t('wd_disc'), true).then(function (ok) { if (ok) send('OJ_WEBDAV_DISCONNECT', {}); });
+        var id = (list.filter(function (s) { return s.url === w.url; })[0] || {}).id;
+        confirmBox(t('wd_disc_q'), wdHost(w.url) + (w.user ? ' · ' + w.user : '') + '. ' + t('wd_disc_text'), t('wd_disc'), true)
+          .then(function (ok) { if (ok) send('OJ_WEBDAV_DISCONNECT', id ? { id: id } : {}); });
       } }, t('wd_disc')),
       h('p', { class: 'gfoot' }, t('wd_why'))];
   }

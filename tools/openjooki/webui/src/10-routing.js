@@ -15,12 +15,13 @@
   function goBack() {
     // the music server's folders are one address: there, one step back is the folder above
     var w = obj(S.webdav), url = obj(w.browse).url;
+    if (location.hash === '#/settings/webdav' && ui.wdNew) { ui.wdNew = false; render(); return true; }   // the form for one more server: back closes it
     if (location.hash === '#/settings/webdav' && url && url !== w.url) { send('OJ_WEBDAV_LIST', { url: wdParent(url, w.url) }); return true; }
     if (!depth) return false;
     history.back();
     return true;
   }
-  window.addEventListener('hashchange', function () { ui.sel = {}; ui.search = ''; ui.editTitle = null; ui.ordering = false; ui.addr = undefined; ui.addrBad = false; window.scrollTo(0, 0); render(); });
+  window.addEventListener('hashchange', function () { ui.sel = {}; ui.search = ''; ui.editTitle = null; ui.ordering = false; ui.addr = undefined; ui.addrBad = false; ui.wdNew = false; window.scrollTo(0, 0); render(); });
 
   /* ------------------------------------------------------------------ UI state */
   var ui = { search: '', sel: {}, editTitle: null, dragging: false, ordering: false };

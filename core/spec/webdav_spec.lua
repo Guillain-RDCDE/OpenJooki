@@ -129,7 +129,8 @@ describe("services.webdav — connect / disconnect", function()
     assert_eq(cred.path, "/data/openjooki/webdav.conf"); assert_eq(cred.text, 'user = "alice:pw"\n')
     assert_eq(finalize.args.path, "/data/openjooki/webdav.conf")
     assert_eq(account.path, "/d/webdav.json")
-    assert_eq(account.doc, { url = BASE, user = "alice", connected = true })   -- NO password persisted
+    -- NO password persisted; the first server is "1", and the three old keys still describe it
+    assert_eq(account.doc, { servers = { { id = "1", url = BASE, user = "alice" } }, url = BASE, user = "alice", connected = true })
     assert_eq(emit.event.type, "webdav.list")
   end)
   it("refuses a bad address, user or password", function()
@@ -143,6 +144,160 @@ describe("services.webdav — connect / disconnect", function()
     local k = cmdkinds(r)
     local function has(x) for _, v in ipairs(k) do if v == x then return true end end return false end
     assert_true(has("files.write_text")); assert_true(has("files.remove")); assert_true(has("timer.cancel"))
+  end)
+end)
+
+describe("services.webdav — several servers", function()
+  local NAS = "http://192.168.1.9/webdav/"
+  local BOB = ORIGIN .. "/remote.php/dav/files/bob/"
+  local function find(r, key, val) for _, c in ipairs(r.commands or {}) do if c[key] == val then return c end end end
+  -- a document that follows what the handlers answer, like the kernel does
+  local function two()
+    local doc = { config = CFG }
+    doc.webdav = webdav.on_connect(doc, { url = BASE, user = "alice", password = "pw1" }).state.webdav
+    local r = webdav.on_connect(doc, { url = NAS, user = "nas", password = "pw2" })
+    doc.webdav = r.state.webdav
+    return doc, r
+  end
+
+  it("a second server gets its own number, its own login file, and both are saved", function()
+    local doc, r = two()
+    assert_eq(doc.webdav.servers, { { id = "1", url = BASE, user = "alice" }, { id = "2", url = NAS, user = "nas" } })
+    assert_eq(doc.webdav.url, NAS); assert_eq(doc.webdav.user, "nas")   -- the new one is the one browsed
+    assert_true(doc.webdav.browse.pending)
+    local cred = find(r, "kind", "files.write_text")
+    assert_eq(cred.path, "/data/openjooki/webdav-2.conf"); assert_eq(cred.text, 'user = "nas:pw2"\n')
+    assert_eq(find(r, "action", "webdav_cred_finalize").args.path, "/data/openjooki/webdav-2.conf")
+    assert_eq(find(r, "kind", "files.write").doc,
+              { servers = { { id = "1", url = BASE, user = "alice" }, { id = "2", url = NAS, user = "nas" } },
+                url = BASE, user = "alice", connected = true })
+    assert_eq(find(r, "kind", "emit").event.url, NAS)
+    assert_nil(require("vendor.json").encode(r.state):find("pw"))
+    -- the page is given the list, and never more than id, address and user
+    assert_eq(webdav.view(doc).servers, { { id = "1", url = BASE, user = "alice" }, { id = "2", url = NAS, user = "nas" } })
+  end)
+
+  it("each server is listed with its own login, and browsing one makes it the current one", function()
+    local doc = two()
+    local r = webdav.on_list(doc, { url = BASE .. "Beta/" })
+    assert_eq(find(r, "action", "webdav_list").args.cred, "/data/openjooki/webdav.conf")
+    assert_eq(r.state.webdav.url, BASE); assert_eq(r.state.webdav.user, "alice")
+    assert_eq(#r.state.webdav.servers, 2)
+    doc.webdav = r.state.webdav
+    r = webdav.on_list(doc, { url = NAS .. "Kids/" })
+    assert_eq(find(r, "action", "webdav_list").args.cred, "/data/openjooki/webdav-2.conf")
+    assert_eq(r.state.webdav.url, NAS)
+    doc.webdav = r.state.webdav
+    -- no address: the current server's own folder
+    assert_eq(find(webdav.on_list(doc, {}), "action", "webdav_list").args.url, NAS)
+    -- a host that is none of them stays refused
+    assert_nil(webdav.on_list(doc, { url = "https://evil.example.com/x/" }))
+    -- the list survives the whole listing (poll, then the answer)
+    local seq = r.state.webdav.browse.seq
+    local pr = webdav.on_poll(doc)
+    assert_eq(#pr.state.webdav.servers, 2)
+    doc.webdav = pr.state.webdav
+    local lr = webdav.on_listed(doc, { ref = seq, text = "<multistatus></multistatus>" })
+    assert_eq(#lr.state.webdav.servers, 2); assert_eq(lr.state.webdav.url, NAS); assert_true(lr.state.webdav.connected)
+    assert_eq(#webdav.on_listed(doc, { ref = seq, text = "<oj-error/>" }).state.webdav.servers, 2)
+  end)
+
+  it("two accounts of one Nextcloud: each address goes with its own login", function()
+    local doc = { config = CFG }
+    doc.webdav = webdav.on_connect(doc, { url = BASE, user = "alice", password = "a" }).state.webdav
+    doc.webdav = webdav.on_connect(doc, { url = BOB, user = "bob", password = "b" }).state.webdav
+    assert_eq(webdav.cred_for(doc, BASE .. "x.mp3"), "/data/openjooki/webdav.conf")
+    assert_eq(webdav.cred_for(doc, BOB .. "Rock/y.mp3"), "/data/openjooki/webdav-2.conf")
+    assert_eq(webdav.cred_for(doc, BOB:sub(1, -2)), "/data/openjooki/webdav-2.conf")   -- the folder without its slash
+    assert_eq(webdav.cred_for(doc, ORIGIN .. "/elsewhere/z.mp3"), "/data/openjooki/webdav.conf")   -- same host only: the first
+    assert_eq(webdav.cred_for(doc, "https://gone.example.com/z.mp3"), "/data/openjooki/webdav.conf")   -- no server: the old file
+    assert_eq(webdav.cred_for({ config = { webdav_cred_file = "" }, webdav = doc.webdav }, BOB .. "y.mp3"), "")   -- integration refused
+  end)
+
+  it("the same address again replaces its login and adds no server", function()
+    local doc = two()
+    local r = webdav.on_connect(doc, { url = NAS:sub(1, -2), user = "kid", password = "pw3" })
+    assert_eq(r.state.webdav.servers, { { id = "1", url = BASE, user = "alice" }, { id = "2", url = NAS, user = "kid" } })
+    assert_eq(find(r, "kind", "files.write_text").path, "/data/openjooki/webdav-2.conf")
+    assert_eq(find(r, "kind", "files.write_text").text, 'user = "kid:pw3"\n')
+  end)
+
+  it("no more than MAX_SERVERS", function()
+    local doc = { config = CFG }
+    for i = 1, webdav.MAX_SERVERS do
+      doc.webdav = webdav.on_connect(doc, { url = "http://nas" .. i .. ".lan/m/", user = "u", password = "p" }).state.webdav
+    end
+    assert_eq(#doc.webdav.servers, webdav.MAX_SERVERS)
+    local r, e = webdav.on_connect(doc, { url = "http://onemore.lan/m/", user = "u", password = "p" })
+    assert_nil(r); assert_eq(e.code, "invalid_argument")
+    -- one already there can still change its login
+    assert_true(webdav.on_connect(doc, { url = "http://nas3.lan/m/", user = "u2", password = "p" }) ~= nil)
+  end)
+
+  it("disconnecting one server keeps the others: its login file is emptied, the rest is saved again", function()
+    local doc = two()   -- the NAS ("2") is the one browsed
+    local r = webdav.on_disconnect(doc, { id = "1" })
+    assert_eq(r.state.webdav.servers, { { id = "2", url = NAS, user = "nas" } })
+    assert_eq(r.state.webdav.url, NAS); assert_true(r.state.webdav.connected)   -- still browsing the one that stays
+    local w = find(r, "kind", "files.write_text")
+    assert_eq(w.path, "/data/openjooki/webdav.conf"); assert_eq(w.text, "")
+    -- saved without server "1": the three old keys say "nothing" to an older version
+    assert_eq(find(r, "kind", "files.write").doc, { servers = { { id = "2", url = NAS, user = "nas" } }, connected = false })
+    assert_nil(find(r, "kind", "files.remove"))
+    assert_eq(find(r, "kind", "emit").event.url, NAS)
+    -- the number left free is taken by the next server
+    doc.webdav = r.state.webdav
+    local c = webdav.on_connect(doc, { url = BOB, user = "bob", password = "b" })
+    assert_eq(c.state.webdav.servers[2], { id = "1", url = BOB, user = "bob" })
+    assert_eq(find(c, "kind", "files.write_text").path, "/data/openjooki/webdav.conf")
+  end)
+
+  it("without a number, the server being browsed leaves, and the first that stays is shown", function()
+    local doc = two()
+    local r = webdav.on_disconnect(doc)
+    assert_eq(r.state.webdav.servers, { { id = "1", url = BASE, user = "alice" } })
+    assert_eq(r.state.webdav.url, BASE); assert_true(r.state.webdav.browse.pending)
+    assert_eq(find(r, "kind", "files.write_text").path, "/data/openjooki/webdav-2.conf")
+    assert_eq(find(r, "kind", "emit").event.url, BASE)
+    -- the last one: everything is forgotten, as before
+    doc.webdav = r.state.webdav
+    r = webdav.on_disconnect(doc, { id = "1" })
+    assert_eq(r.state.webdav, {})
+    assert_eq(find(r, "kind", "files.remove").path, "/d/webdav.json")
+    assert_eq(find(r, "kind", "files.write_text").path, "/data/openjooki/webdav.conf")
+    -- an unknown number changes nothing
+    assert_nil(webdav.on_disconnect(two(), { id = "7" }))
+  end)
+
+  it("an account saved by an older version is server 1 after a restart", function()
+    -- what the card holds comes in the boot event (the document is still empty then)
+    local r = webdav.on_boot({ config = CFG }, { type = "boot", webdav = { url = BASE, user = "alice", connected = true } })
+    assert_eq(r.state.webdav, { servers = { { id = "1", url = BASE, user = "alice" } }, url = BASE, user = "alice", connected = true })
+    -- the new file, with no server "1" left: the first of the list is shown
+    r = webdav.on_boot({ config = CFG }, { type = "boot", webdav = { servers = { { id = "2", url = NAS, user = "nas" } }, connected = false } })
+    assert_eq(r.state.webdav, { servers = { { id = "2", url = NAS, user = "nas" } }, url = NAS, user = "nas", connected = true })
+    assert_nil(webdav.on_boot({ config = CFG }, { type = "boot", webdav = {} })); assert_nil(webdav.on_boot({ config = CFG }, { type = "boot" }))
+    assert_nil(webdav.on_boot({ config = CFG, webdav = { url = BASE, user = "alice" } }, { type = "boot" }))   -- never the document
+    -- a damaged list never gives a bad address to the shell
+    assert_eq(webdav.servers({ servers = { { id = "1", url = "ftp://x/" }, "junk", { url = NAS }, { id = 3, url = NAS, user = "n" } } }),
+              { { id = "3", url = NAS, user = "n" } })
+  end)
+
+  it("a song is fetched with the login of the server it lives on", function()
+    local doc = two()
+    doc.library = { playlists = { nc = { title = "NC", tracks = { "w1" } } },
+                    tracks = { w1 = { title = "Song", filename = NAS .. "Kids/song.mp3", isUrl = true, webdav = true } }, tokens = {} }
+    doc.audiocfg = { volume = 40 }; doc.playback = { state = "idle" }
+    local r = playback.on_request(doc, { playlist = "nc", now = 1 })
+    local sh = find(r, "action", "relay_start")
+    assert_eq(sh.args.cred, "/data/openjooki/webdav-2.conf"); assert_eq(sh.args.url, NAS .. "Kids/song.mp3")
+    doc.library.tracks.w1.filename = BASE .. "song.mp3"
+    assert_eq(find(playback.on_request(doc, { playlist = "nc", now = 1 }), "action", "relay_start").args.cred, "/data/openjooki/webdav.conf")
+  end)
+
+  it("the numbered login file passes the shell's checks", function()
+    assert_true(shell.ACTIONS.webdav_cred_finalize.argv({ path = "/data/openjooki/webdav-2.conf" }) ~= nil)
+    assert_true(shell.ACTIONS.webdav_list.argv({ url = NAS, cred = "/data/openjooki/webdav-8.conf", out = "/run/oj/webdav-list.1.xml" }) ~= nil)
   end)
 end)
 

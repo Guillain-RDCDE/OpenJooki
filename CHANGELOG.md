@@ -1,5 +1,11 @@
 # OpenJooki — Changelog
 
+## Next release
+- **Several music servers.** In *Settings → Music server*, a new button, *Add another server*, connects one more: a second Nextcloud, a NAS, another account. The page then lists your servers: tap one to open its folders. The songs of all of them go into the same library and the same playlists. Up to eight servers (#61, thank you scheuerbauer).
+- *Disconnect the server* forgets only the server on the screen. The others stay, and their songs keep playing.
+- **Your server is still there after a restart.** Once the Jooki had been switched off and on, the page asked for the server's address again, although its songs still played. It now remembers your servers. If you connected one with an earlier version, it comes back by itself with this update.
+- For the tinkerers: `state.webdav.servers = [{ id, url, user }]`, and `url` / `user` are the server being browsed. Each server has its own login file (`/data/openjooki/webdav.conf`, then `webdav-2.conf`…); a song is fetched with the login of the server whose address starts its own, so two accounts of one Nextcloud work. `OJ_WEBDAV_DISCONNECT { id }` / `webdav.disconnect`. The boot handler read the document instead of the boot event: that was the restart bug, there since 2.6.0. CI's cap for `app.js` goes from 360 to 384 KiB.
+
 ## OpenJooki 2.7.3 (31 December 2026) — Your server's songs in the library
 - **Your server's songs in the library.** In *Settings → Music server*, a folder now has a second button: *Add … tracks to the library*. Its songs then sit in the *Library* tab, under their folder's name, and every playlist can take them one by one with *From the library*. So you can make a playlist with songs from several folders (#61, thank you scheuerbauer).
 - A song from your server is listed once, even if you add its folder again. Taken off its last playlist, it stays in the library, under *Unused*: delete it there if you no longer want it. Nothing is ever deleted on your server.

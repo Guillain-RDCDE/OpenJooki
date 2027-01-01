@@ -289,7 +289,7 @@ H.OJ_PARENT_SET = function(doc, p) return security.on_parent_set(doc, { code = p
 H.OJ_PARENT_CLEAR = function(doc, p) return security.on_parent_clear(doc, { current = p.current }) end
 -- WebDAV / Nextcloud music server (#61)
 H.OJ_WEBDAV_CONNECT = function(doc, p) return webdav.on_connect(doc, { url = p.url, user = p.user, password = p.password }) end
-H.OJ_WEBDAV_DISCONNECT = function(doc) return webdav.on_disconnect(doc) end
+H.OJ_WEBDAV_DISCONNECT = function(doc, p) return webdav.on_disconnect(doc, { id = p.id }) end
 H.OJ_WEBDAV_LIST = function(doc, p) return webdav.on_list(doc, { url = p.url }) end
 H.OJ_WEBDAV_ADD = function(doc, p, ev) return webdav.on_add_folder(doc, { url = p.url, playlistId = p.playlistId, title = p.title, library = p.library, now = ev.wall or ev.now or 0 }) end
 

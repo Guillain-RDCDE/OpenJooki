@@ -141,6 +141,7 @@
     wd_adding: 'Bezig met toevoegen…',
     wd_added: function (n) { return n + (n > 1 ? ' nummers toegevoegd' : ' nummer toegevoegd') + ' aan een nieuwe afspeellijst.'; },
     wd_add_err: 'Kan deze map niet toevoegen. Probeer opnieuw.',
+    wd_new: 'Nog een server toevoegen',
     wd_disc: 'Server loskoppelen', wd_disc_q: 'Server loskoppelen?',
     wd_disc_text: 'De Jooki vergeet het adres en het wachtwoord. Al gemaakte afspeellijsten blijven, maar hun nummers kunnen pas weer afspelen als de server opnieuw is verbonden.',
     wd_why: 'De Jooki houdt het adres en wachtwoord voor zich en haalt elk nummer rechtstreeks van je server wanneer het speelt.',

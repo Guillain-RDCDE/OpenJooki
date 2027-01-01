@@ -175,7 +175,7 @@ local function start(doc, pb, playlist_id, opts)
   -- comes (adapters.httpd /relay/), exactly like the UPNP relay but authenticated.
   if now.webdav and type(now.uri) == "string" and now.uri:match("^https?://") then
     local cfg = doc.config or {}
-    local cred = cfg.webdav_cred_file
+    local cred = require("services.webdav").cred_for(doc, now.uri)   -- the login of the song's own server
     if cred and cred ~= "" then
       pb.relay_seq = (tonumber(pb.relay_seq) or 0) % 1000000000 + 1
       now.relay_uri = string.format("http://127.0.0.1:%d/relay/%d", tonumber(cfg.http_port) or 80, pb.relay_seq)

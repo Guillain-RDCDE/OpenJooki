@@ -1,6 +1,6 @@
 # OpenJooki — Changelog
 
-## Next release
+## OpenJooki 2.7.4 (1 January 2027) — Several music servers
 - **Several music servers.** In *Settings → Music server*, a new button, *Add another server*, connects one more: a second Nextcloud, a NAS, another account. The page then lists your servers: tap one to open its folders. The songs of all of them go into the same library and the same playlists. Up to eight servers (#61, thank you scheuerbauer).
 - *Disconnect the server* forgets only the server on the screen. The others stay, and their songs keep playing.
 - **Your server is still there after a restart.** Once the Jooki had been switched off and on, the page asked for the server's address again, although its songs still played. It now remembers your servers. If you connected one with an earlier version, it comes back by itself with this update.

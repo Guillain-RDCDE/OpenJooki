@@ -45,8 +45,8 @@ Free, made by a parent, not affiliated with Muuselabs / Jooki.
 | The lights, the battery, the charger | **[What they mean](guide/lights-and-battery.md)** |
 | Anything else | **[Questions](guide/questions.md)** |
 
-**New in 2.7.3:** a music server's folder can put its songs in the library, to pick them one by one into any playlist.
-2.7.2: Spotify music can be saved as a playlist without a token.
+**New in 2.7.4:** several music servers at once: in Settings → Music server, Add another server.
+2.7.3: a music server's folder can put its songs in the library, to pick them one by one into any playlist.
 [All the changes](CHANGELOG.md)
 
 ---
